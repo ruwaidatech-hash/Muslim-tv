@@ -145,6 +145,7 @@ the `game_day` key (`config.xml` or a theme); there is no card prompt for it.
    | `turn_seconds` | integer | Seconds per turn, 10 to 120; anything else means 30. Read from the first row. |
    | `sub_line` | text | Optional. Shown under the top line instead of the start's day and time, for example the weather. Leave the column out, or empty, for the day and time. |
    | `live_line` | text | Optional. Shown after the red dot between `start_ms` and `end_ms`, instead of "Live now", for example "It's time for Maghrib". |
+   | `day_line` | text | Optional. The day's stops as a line under the panel, for example the five prayers: one stop a line (`\n`), each `name`, `time as shown`, `epoch ms` and `now` (on the current stop only) separated by tabs. Two to eight stops; the line fills up to the time now. Leave it out, or empty, for no line. |
 
    An empty cursor hides the panel. Keep it to what Home shows anyway: the provider is exported without a
    permission, so it must hold no links, accounts or other private data.

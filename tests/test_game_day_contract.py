@@ -35,7 +35,7 @@ JAVA_DIR = ROOT / "launcher" / "app" / "src" / "main" / "java" / "com" / "gathin
 GAME_DAY = JAVA_DIR / "GameDay.java"
 ADDON = ROOT / "addons" / "game-day"
 # The optional columns: an add-on that leaves them out keeps the day-and-time line and "Live now".
-OPTIONAL = ("sub_line", "live_line")
+OPTIONAL = ("sub_line", "live_line", "day_line")
 PROVIDER = ADDON / "app" / "src" / "main" / "java" / "io" / "github" / "justinnewman" / "gameday" / "GamesProvider.java"
 REPOSITORY = ADDON / "app" / "src" / "main" / "java" / "io" / "github" / "justinnewman" / "gameday" / "Repository.java"
 MANIFEST = ADDON / "app" / "src" / "main" / "AndroidManifest.xml"
@@ -220,9 +220,9 @@ class TheContractTest(unittest.TestCase):
 
     def test_the_columns_are_seven_and_have_no_duplicate(self):
         asked = columns_of(self.game_day)
-        # Seven required, plus the optional sub_line and live_line last.
-        self.assertEqual(9, len(asked), f"GameDay.java asks for {len(asked)} columns: {asked}")
-        self.assertEqual(list(OPTIONAL), asked[-2:], f"the optional columns are not last: {asked}")
+        # Seven required, plus the optional sub_line, live_line and day_line last.
+        self.assertEqual(10, len(asked), f"GameDay.java asks for {len(asked)} columns: {asked}")
+        self.assertEqual(list(OPTIONAL), asked[-3:], f"the optional columns are not last: {asked}")
         self.assertEqual(len(asked), len(set(asked)),
                          f"GameDay.COLUMNS names a column twice: {asked}")
 

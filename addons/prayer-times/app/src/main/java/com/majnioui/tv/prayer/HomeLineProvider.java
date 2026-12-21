@@ -16,14 +16,14 @@ import java.util.Locale;
 /**
  * One line for the Clean Your TV home screen, under the clock (the launcher's game_day contract,
  * docs/modules.md): the current prayer, today's weather under it, then "Maghrib in 1h 20m" counting down to the
- * next prayer. The owner turns it on by naming this
+ * next prayer, and under it the day's five prayers as a line (day_line). The owner turns it on by naming this
  * package in the launcher's game_day key. Read-only, exported without a permission: it holds only prayer
  * names and times, nothing private.
  */
 public class HomeLineProvider extends ContentProvider {
     public static final String AUTHORITY = "com.majnioui.tv.prayer.homeline";
     public static final Uri TURNS = Uri.parse("content://" + AUTHORITY + "/turns");
-    private static final String[] COLUMNS = {"top_line", "word", "start_ms", "end_ms", "colour", "calendar", "turn_seconds", "sub_line", "live_line"};
+    private static final String[] COLUMNS = {"top_line", "word", "start_ms", "end_ms", "colour", "calendar", "turn_seconds", "sub_line", "live_line", "day_line"};
 
     /** Tell the home screen the line changed (new times, or a prayer just began). */
     public static void changed(Context ctx) {
@@ -94,7 +94,7 @@ public class HomeLineProvider extends ContentProvider {
                 long s0 = at(day, iq[i]);
                 out.addRow(new Object[] {ctx.getString(R.string.home_line_iqamah, pname, clock(ctx, iq[i])), pname, s0,
                         at(day, iq[i] + liveMin), ctx.getColor(R.color.accent), "prayer", 30, HomeWeather.get(ctx),
-                        ctx.getString(R.string.home_line_time_for, pname)});
+                        ctx.getString(R.string.home_line_time_for, pname), dayLine(ctx, day, adhan, i)});
                 scheduleTick(ctx, at(day, iq[i] + liveMin) + 2_000L);
                 return out;
             }
@@ -133,7 +133,8 @@ public class HomeLineProvider extends ContentProvider {
         String name = ctx.getString(R.string.home_line_next_at, ctx.getString(PrayerScheduler.NAME_RES[k]),
                 clock(ctx, target));
         out.addRow(new Object[] {top, name, startMs, startMs + 60_000L,
-                ctx.getColor(R.color.accent), "prayer", 30, weather, ""});
+                ctx.getColor(R.color.accent), "prayer", 30, weather, "",
+                dayLine(ctx, day, adhan, cur >= 1 && cur <= 5 ? w[cur][0] : -1)});
 
         // Redraw at the next change: a window opening or closing, or the adhan.
         int change = Integer.MAX_VALUE;
@@ -145,6 +146,23 @@ public class HomeLineProvider extends ContentProvider {
         for (int i = 0; i < n; i++) if (iq[i] > nowMin) change = Math.min(change, iq[i]);
         if (change != Integer.MAX_VALUE) scheduleTick(ctx, at(day, change) + 2_000L);
         return out;
+    }
+
+    /** The five prayers in order, Sunrise left out. */
+    private static final int[] DAY = {0, 2, 3, 4, 5};
+
+    /**
+     * day_line for the home screen: one prayer a line, "Asr TAB 3:39 PM TAB epoch ms TAB now", with "now" on the
+     * current prayer ({@code current}, a NAMES index; -1 for none, e.g. after Isha's time has ended).
+     */
+    static String dayLine(Context ctx, Calendar day, int[] adhan, int current) {
+        StringBuilder b = new StringBuilder();
+        for (int k : DAY) {
+            if (b.length() > 0) b.append('\n');
+            b.append(ctx.getString(PrayerScheduler.NAME_RES[k])).append('\t').append(clock(ctx, adhan[k])).append('\t')
+                    .append(at(day, adhan[k])).append('\t').append(k == current ? "now" : "");
+        }
+        return b.toString();
     }
 
     private static long at(Calendar day, int minutes) {

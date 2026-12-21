@@ -204,6 +204,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private GameDay gameDay;
     private View raceBar;
     private LinearLayout racePager;
+    /** game_day's day_line under the panel; gone without one. */
+    private DayTimeline dayTimeline;
     private long rotationStart;
     private long lastEndedRead;
     private final Runnable turnTick = this::updatePanel;
@@ -214,6 +216,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** config.xml inputs_cec_state_only: only CEC device rows show a connection state, bare HDMI ports none. */
     private boolean inputsCecStateOnly;
     private boolean shamsi;
+    /** hijri_date: the Hijri date on the Shamsi date's line. */
+    private boolean hijri;
+    private int hijriOffset;
     /** greeting_name: said after the greeting, which is shown in capitals. */
     private String greetingName = "";
     /** Optional time-of-day backdrop (config.xml, sky_intensity); 0 keeps it hidden. */
@@ -561,7 +566,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         greetingColor = greeting.getCurrentTextColor();
         if (!cfg.showGreeting) greeting.setVisibility(View.GONE);
         // Keep the other header layouts as designed: their extra lines change the block's centre.
-        if (!cfg.showGreeting && !cfg.dateBelowClock && !cfg.shamsiDate && !cfg.lunarDate
+        if (!cfg.showGreeting && !cfg.dateBelowClock && !cfg.shamsiDate && !cfg.hijriDate && !cfg.lunarDate
                 && !cfg.topMenu && !getResources().getBoolean(R.bool.rtl_menu_bar)) {
             centerCompactHeader();
         }
@@ -597,6 +602,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         raceWhen = findViewById(R.id.raceWhen);
         raceBar = findViewById(R.id.raceBar);
         racePager = findViewById(R.id.racePager);
+        dayTimeline = findViewById(R.id.dayTimeline);
         gameDay = GameDay.create(this, cfg.gameDay, handler, this::updatePanel);
         // The rotation runs on the clock that never jumps: setting the TV's time must not stall or stretch a turn.
         rotationStart = SystemClock.elapsedRealtime();
@@ -604,6 +610,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         inputsConnectedOnly = cfg.inputsConnectedOnly;
         inputsCecStateOnly = cfg.inputsCecStateOnly;
         shamsi = cfg.shamsiDate;
+        hijri = cfg.hijriDate;
+        hijriOffset = cfg.hijriOffset;
         lunarDate = findViewById(R.id.lunarDate);
         lunar = cfg.lunarDate;
         lunarOffset = Lunar.offsetFor(cfg.lunarUtcOffset, Locale.getDefault());
@@ -614,7 +622,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 && !getResources().getBoolean(R.bool.rtl_menu_bar)) {
             alignDateBelowIconsWithClock();
         }
-        if (shamsi) {
+        if (shamsi || hijri) {
+            // The Hijri date takes the Shamsi date's line: the same place above the date, the same sizes.
             shamsiDate.setVisibility(View.VISIBLE);
             TextView date = findViewById(R.id.date);
             date.setTextSize(11f);
@@ -2858,6 +2867,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             greeting.setTextColor(greetingColor);
         }
         if (shamsi) shamsiDate.setText(Shamsi.today(getResources()));
+        else if (hijri) shamsiDate.setText(Hijri.today(Locale.getDefault(), hijriOffset));
         if (lunar) lunarDate.setText(Lunar.today(getResources(), lunarOffset));
     }
 
@@ -2925,6 +2935,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             setRaceBarHeight(Math.round(13 * density));
             raceWhen.setVisibility(View.GONE);
             raceSessions.setVisibility(View.VISIBLE);
+            dayTimeline.setVisibility(View.GONE);
             updateRace();
         } else {
             GradientDrawable bar = new GradientDrawable();
@@ -2949,6 +2960,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             raceWhen.setVisibility(View.VISIBLE);
             setRaceBarHeight(ViewGroup.LayoutParams.MATCH_PARENT);
             raceSessions.setVisibility(View.GONE);
+            if (t.day.isEmpty()) {
+                dayTimeline.setVisibility(View.GONE);
+            } else {
+                dayTimeline.set(t.day, now, t.colour);
+                dayTimeline.setVisibility(View.VISIBLE);
+            }
             racePanel.setVisibility(View.VISIBLE);
         }
         showPager(turns.size(), on);

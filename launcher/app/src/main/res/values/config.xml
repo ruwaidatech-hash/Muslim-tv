@@ -302,6 +302,11 @@
     <!-- Show the Solar Hijri (Shamsi) date used in Iran and Afghanistan, e.g. "27 Mehr 1405", above the
          Gregorian date. -->
     <bool name="shamsi_date">false</bool>
+    <!-- Show the Hijri date (Umm al-Qura, offline, month names in the TV's language), e.g. "11 Rajab 1448", above the
+         Gregorian date. hijri_offset moves it -2 to 2 days to follow the local moon sighting (-1 is common in South
+         Asia). Theme keys "hijri_date" and "hijri_offset". Not with shamsi_date, which uses the same line. -->
+    <bool name="hijri_date">false</bool>
+    <integer name="hijri_offset">0</integer>
     <!-- Lunisolar (Vietnamese / Chinese / Korean) date under the date; config.json lunar_date, lunar_utc_offset (7, 8 or 9, default by locale). -->
     <bool name="lunar_date">false</bool>
     <!-- The date (with the Shamsi and lunar lines) on its own line under the clock instead of beside it, for a top bar

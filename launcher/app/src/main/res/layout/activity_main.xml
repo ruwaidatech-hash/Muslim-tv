@@ -113,6 +113,14 @@
             android:fontFamily="@string/font_medium"
             android:letterSpacing="0.12" />
 
+        <!-- game_day's day_line: the day's stops (a prayer add-on's five prayers) under the panel. -->
+        <com.gathin.tvhome.DayTimeline
+            android:id="@+id/dayTimeline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:visibility="gone" />
+
         <!-- game_day: one dot per turn when the panel rotates between games (and the F1 weekend). -->
         <LinearLayout
             android:id="@+id/racePager"

@@ -31,7 +31,7 @@ import java.util.concurrent.RejectedExecutionException;
 final class GameDay {
     static final String META = "com.gathin.tvhome.games";
     static final int TURN_DEFAULT = 30;
-    private static final String[] COLUMNS = {"top_line", "word", "start_ms", "end_ms", "colour", "calendar", "turn_seconds", "sub_line", "live_line"};
+    private static final String[] COLUMNS = {"top_line", "word", "start_ms", "end_ms", "colour", "calendar", "turn_seconds", "sub_line", "live_line", "day_line"};
 
     private final Context ctx;
     private final Uri uri;
@@ -110,10 +110,11 @@ final class GameDay {
                     // sub_line is optional: an add-on that leaves it out keeps the day-and-time line.
                     int sub = c != null ? c.getColumnIndex("sub_line") : -1;
                     int live = c != null ? c.getColumnIndex("live_line") : -1;
+                    int day = c != null ? c.getColumnIndex("day_line") : -1;
                     while (c != null && c.moveToNext()) {
                         rows.add(new Object[] {c.getString(0), c.getString(1), c.getLong(2), c.getLong(3), c.getInt(4),
                                 c.getString(5), c.getInt(6), sub >= 0 ? c.getString(sub) : null,
-                                live >= 0 ? c.getString(live) : null});
+                                live >= 0 ? c.getString(live) : null, day >= 0 ? c.getString(day) : null});
                     }
                 } catch (RuntimeException gone) {
                     // Uninstalled or crashed mid-query: keep what is on screen.
@@ -152,7 +153,8 @@ final class GameDay {
             int colour = r[4] instanceof Number ? ((Number) r[4]).intValue() : 0xFFFFFFFF;
             String sub = r.length > 7 && r[7] instanceof String ? (String) r[7] : "";
             String live = r.length > 8 && r[8] instanceof String ? (String) r[8] : "";
-            out.add(new Turn((String) r[0], word, start, end, colour, false, sub, live));
+            List<DayTimeline.Stop> day = DayTimeline.parse(r.length > 9 && r[9] instanceof String ? (String) r[9] : null);
+            out.add(new Turn((String) r[0], word, start, end, colour, false, sub, live, day));
         }
         return out;
     }
@@ -179,19 +181,22 @@ final class GameDay {
         final String sub;
         /** The add-on's words while the row is live (live_line), shown instead of "Live now" when not empty. */
         final String live;
+        /** The day's stops under the panel (day_line), such as the five prayers; empty: no line. */
+        final List<DayTimeline.Stop> day;
 
         Turn(String topLine, String word, long startMs, long endMs, int colour) {
-            this(topLine, word, startMs, endMs, colour, false, "", "");
+            this(topLine, word, startMs, endMs, colour, false, "", "", Collections.emptyList());
         }
 
         private Turn(String topLine, String word, long startMs, long endMs, int colour, boolean f1) {
-            this(topLine, word, startMs, endMs, colour, f1, "", "");
+            this(topLine, word, startMs, endMs, colour, f1, "", "", Collections.emptyList());
         }
 
         private Turn(String topLine, String word, long startMs, long endMs, int colour, boolean f1, String sub,
-                String live) {
+                String live, List<DayTimeline.Stop> day) {
             this.sub = sub;
             this.live = live;
+            this.day = day;
             this.topLine = topLine;
             this.word = word;
             this.startMs = startMs;

@@ -117,9 +117,11 @@ base=${THEME_BASE:-}
 if [ -z "$base" ] && [ -n "${EXAMPLE:-}" ]; then base="examples/$EXAMPLE/config.json"; fi
 if [ -n "$base" ] && [ ! -f "$base" ]; then echo "No $base: starting from the launcher's own settings."; base=""; fi
 "$PY" -I - "$base" "$OUT/config.json" "$ROTATE" "${WALLPAPER:-1}" "${KEEP_GOOGLE_HOME:-0}" <<'PYEOF'
-import json, sys
+import json, os, sys
 src, dst, rotate, wallpaper = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4] == "1"
 cfg = json.load(open(src, encoding="utf-8")) if src else {}
+# The Hijri date above the date (hijri_offset moves it a day for the local moon sighting: HIJRI_OFFSET=-1).
+cfg.update({"hijri_date": True, "hijri_offset": int(os.environ.get("HIJRI_OFFSET", "0"))})
 if sys.argv[5] == "1":
     cfg.update({"stock_home_redirect": "com.google.android.apps.tv.launcherx", "key_filter": False,
                 "restore_key_services": True})
