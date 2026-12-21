@@ -1,2 +1,6 @@
 theme/
 my-pictures/
+# muslim-tv/setup.sh: your answers (they include the TV's address), where it stopped, and your copy of the TV's list
+setup-answers.txt
+setup-resume.txt
+my-tv-list.txt

@@ -25,6 +25,42 @@ This project is built on [CleanYourTV](https://github.com/Gathin23/cleanyourtv).
 
 ---
 
+## The quick way: one command
+
+Do these first: **step 1** (the tools), the two commands at the top of **step 2** (`git clone` and `cd muslim-tv`),
+**step 3** items 1 to 3 (USB debugging on, the TV's address written down) and, if you have them, your azan
+recordings (**step 5**). Then, in Git Bash (Windows) or a terminal (Mac, Linux), run:
+
+```bash
+muslim-tv/setup.sh
+```
+
+It asks a few questions first and **changes nothing on the TV until you answer yes**:
+
+1. The TV's address. The first time, the TV asks **"Allow USB debugging?"**: tick **Always allow from this computer** and press **OK**.
+2. Your TV's list. It reads the TV's brand and model and suggests the closest tested lists from `examples/`; pick one by its number, or type other words to search.
+3. Which of that list's apps your family uses (a streaming app, the screensaver, Play Games): type their numbers and they stay on.
+4. On a Google TV, whether to set it up the Google TV way (recommended: the remote's app buttons keep working).
+5. Your city, for example *Dhanmondi*: pick it from the matches, so Prayer Times shows its times straight away. Type `-` to pick it on the TV instead.
+6. The language under the Arabic on the hadith pictures (Bangla, Urdu, Indonesian, Turkish, French, English or Arabic alone). It suggests the TV's language.
+7. Whether your Hijri date is usually a day behind Saudi Arabia's, and whether you want the Calendar card.
+
+Then it shows what it will do and asks **Go ahead?**. After your yes it saves a backup of the TV's app list and
+settings in `backup/`, and does steps 4, 6, 7 and 8 below by itself: switches off the apps you don't use (disabled,
+never deleted), builds and installs the clean home screen (10 to 15 minutes the first time), installs Prayer
+Times, Calendar and Weather, and sends the hadith wallpapers. At the end it tells you what to press on the TV and
+walks you through closing ADB (step 9).
+
+- **If it stops on a problem**, it says what went wrong. Fix it and run `muslim-tv/setup.sh` again: it offers your
+  answers from last time and goes on from the step that stopped.
+- **It keeps two files on your computer** (git ignores them): `muslim-tv/setup-answers.txt` (your answers) and
+  `muslim-tv/my-tv-list.txt` (your copy of the TV's list). Keep the list: going back needs it (see the end of this guide).
+- **Test with the real remote** afterwards: Home, Back, the app buttons, holding volume up and down.
+
+The steps below do the same thing by hand, one at a time, with more choices.
+
+---
+
 ## Step 1. Install the tools on your computer (once)
 
 1. **Git**: https://git-scm.com/downloads. On Windows this also installs **Git Bash**. Run every command below in Git Bash.
@@ -236,7 +272,8 @@ One command puts the TV back the way it was. It turns every built-in app back on
    LIST=examples/sony-bravia-vu31/debloat.txt muslim-tv/go-back.sh
    ```
 
-   Run it on **the same computer** that switched the apps off, because it keeps the record of what was switched off. If your TV is not a Google TV, add `STOCK=` with the home app named on the "Stock launcher:" line at the top of your list. To keep Prayer Times, Calendar and Weather and only give back the home screen, add `KEEP_APPS=1`.
+   If you used `muslim-tv/setup.sh`, your list is `LIST=muslim-tv/my-tv-list.txt` (the script printed the whole
+   command at the end). Run it on **the same computer** that switched the apps off, because it keeps the record of what was switched off. If your TV is not a Google TV, add `STOCK=` with the home app named on the "Stock launcher:" line at the top of your list. To keep Prayer Times, Calendar and Weather and only give back the home screen, add `KEEP_APPS=1`.
 3. Close ADB again (step 9).
 
 The script removes the clean home screen only after the TV's own home screen is back as Home. If the TV asks you to choose a home app, pick the TV's own and **Always**, then run the command again.

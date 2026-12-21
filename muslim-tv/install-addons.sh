@@ -11,6 +11,11 @@
 #   azan_fajr.mp3   Fajr only; also azan_dhuhr / azan_asr / azan_maghrib / azan_isha
 # They are built into the Prayer Times app on your computer. None ship with this repo (recordings have their own
 # rights), and .gitignore keeps muslim-tv/azan/ out of git.
+#
+# A starting city, so the TV shows its times straight away (muslim-tv/setup.sh fills these in for you):
+#   CITY_LAT=23.7104 CITY_LON=90.4074 CITY_CC=BD CITY_NAME="Dhaka, Bangladesh"
+# HIJRI_OFFSET=-1 moves the Calendar's Hijri date a day for the local moon sighting (-2 to 2).
+# Both go into this build only; the config files are put back as they were, so git sees no change.
 set -euo pipefail
 # Git Bash on Windows: don't turn TV paths such as /data/local/tmp into C:/Program Files/Git/... paths.
 export MSYS_NO_PATHCONV=1
@@ -26,6 +31,7 @@ rm -f "$RAW"/azan*.mp3 "$RAW"/azan*.m4a "$RAW"/azan*.ogg
 found=0
 for f in muslim-tv/azan/*; do
   [ -f "$f" ] || continue
+  case "$(basename "$f")" in README.md) continue ;; esac   # the folder's own note, not a recording
   name=$(basename "$f" | tr 'A-Z' 'a-z')
   case "$name" in
     azan.mp3|azan.m4a|azan.ogg|azan_fajr.*|azan_dhuhr.*|azan_asr.*|azan_maghrib.*|azan_isha.*)
@@ -34,6 +40,58 @@ for f in muslim-tv/azan/*; do
   esac
 done
 [ "$found" = 1 ] || echo "WARNING: no azan file in muslim-tv/azan/: the TV's notification sound will play instead."
+
+# 2. The starting city and the Hijri offset, for this build only. The two config files are copied aside and put
+# back when the script ends, even after an error or Ctrl+C.
+PRAYER_CFG=addons/prayer-times/app/src/main/res/values/config.xml
+CAL_CFG=addons/calendar/app/src/main/res/values/config.xml
+KEEP=$(mktemp -d)
+cp "$PRAYER_CFG" "$KEEP/prayer.xml"
+cp "$CAL_CFG" "$KEEP/calendar.xml"
+put_back() { cp "$KEEP/prayer.xml" "$PRAYER_CFG"; cp "$KEEP/calendar.xml" "$CAL_CFG"; rm -rf "$KEEP"; }
+trap put_back EXIT
+"$PY" -I - "$PRAYER_CFG" "$CAL_CFG" <<'PYEOF'
+import os, re, sys
+from xml.sax.saxutils import escape
+
+def android(s):
+    # XML first, then the characters Android's string parser treats specially.
+    return escape(s).replace("\\", "\\\\").replace("'", "\\'").replace('"', '\\"').replace("@", "\\@")
+
+def put(path, kind, name, value):
+    with open(path, encoding="utf-8", newline="") as f:
+        text = f.read()
+    pat = re.compile(r'(<%s name="%s"[^>]*>)[^<]*(</%s>)' % (kind, name, kind))
+    text, n = pat.subn(lambda m: m.group(1) + value + m.group(2), text, count=1)
+    if n != 1:
+        sys.exit("%s has no <%s name=\"%s\">" % (path, kind, name))
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+
+e = os.environ
+if e.get("CITY_LAT") or e.get("CITY_LON"):
+    try:
+        lat, lon = float(e.get("CITY_LAT", "")), float(e.get("CITY_LON", ""))
+    except ValueError:
+        sys.exit("CITY_LAT and CITY_LON must be numbers, e.g. CITY_LAT=23.7104 CITY_LON=90.4074")
+    cc = e.get("CITY_CC", "").strip().upper()
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180) or (cc and not re.fullmatch(r"[A-Z]{2}", cc)):
+        sys.exit("CITY_LAT/CITY_LON out of range, or CITY_CC is not a two-letter country code")
+    name = e.get("CITY_NAME", "").strip() or "%.4f, %.4f" % (lat, lon)
+    put(sys.argv[1], "string", "latitude", "%.4f" % lat)
+    put(sys.argv[1], "string", "longitude", "%.4f" % lon)
+    put(sys.argv[1], "string", "place", android(name))
+    put(sys.argv[1], "string", "country", cc)
+    print("Starting city: %s (%s); the TV can still change it in Prayer Times." % (name, cc or "country unknown"))
+if e.get("HIJRI_OFFSET", "").strip():
+    try:
+        off = int(e["HIJRI_OFFSET"])
+    except ValueError:
+        off = 99
+    if not -2 <= off <= 2:
+        sys.exit("HIJRI_OFFSET must be a whole number from -2 to 2")
+    put(sys.argv[2], "integer", "hijri_offset", str(off))
+PYEOF
 
 install_addon() {
   local dir=$1 pkg=$2
@@ -48,7 +106,7 @@ install_addon prayer-times com.majnioui.tv.prayer
 if [ "${CALENDAR:-1}" = 1 ]; then install_addon calendar io.github.cleanyourtv.calendar; else echo "== calendar skipped (CALENDAR=0)"; fi
 install_addon weather io.github.sumyabazar1.weather
 
-# 2. Permissions the azan needs on Google TV 14: show over other apps, exact alarm times, notifications.
+# 3. Permissions the azan needs on Google TV 14: show over other apps, exact alarm times, notifications.
 P=com.majnioui.tv.prayer
 "$PY" -I tools/tv.py "appops set $P SYSTEM_ALERT_WINDOW allow"
 "$PY" -I tools/tv.py "appops set $P SCHEDULE_EXACT_ALARM allow"
@@ -56,9 +114,13 @@ P=com.majnioui.tv.prayer
 # Keep the TV's battery saver from delaying the alarms.
 "$PY" -I tools/tv.py "cmd deviceidle whitelist +$P" || true
 
-# 3. Open Prayer Times once: that loads today's times and schedules the first azan.
+# 4. Open Prayer Times once: that loads today's times and schedules the first azan.
 "$PY" -I tools/tv.py "am start -n $P/.MainActivity"
 echo
-echo "Done. On the TV, pick your city in Prayer Times (it asks the first time), then press Home and answer"
-echo "'Show card' for each app"
+if [ -n "${CITY_LAT:-}" ]; then
+  echo "Done. Prayer Times shows your city's times. On the TV, press Home and answer 'Show card' for each app"
+else
+  echo "Done. On the TV, pick your city in Prayer Times (it asks the first time), then press Home and answer"
+  echo "'Show card' for each app"
+fi
 echo "('Keep hidden' for any you don't want). Open Weather once to pick your city."
