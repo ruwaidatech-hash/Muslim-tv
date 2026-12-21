@@ -17,8 +17,11 @@ import android.media.MediaPlayer;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.Log;
 
 import java.io.File;
@@ -42,6 +45,19 @@ public class AzanService extends Service {
     private static final int NOTIFICATION_ID = 2001;
 
     private static volatile boolean playing;
+    /**
+     * When the azan playing now must have ended (elapsedRealtime): its length plus half a minute. Past it, the
+     * azan counts as over whatever the player says, so a player that never reports its end cannot silence every
+     * later prayer (it did on a Sony VU31: one stuck azan, then Fajr, Dhuhr and Asr all skipped as "still playing").
+     */
+    private static volatile long playingUntil;
+    /** The longest any azan may hold the TV, when the file's length is unknown or absurd. */
+    private static final long MAX_MS = 15 * 60_000L;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable overrun = () -> {
+        Log.w(TAG, "Azan ran past its length: stopped");
+        finishPlayback();
+    };
     private MediaPlayer player;
     private AudioManager audio;
     private AudioFocusRequest focusRequest;
@@ -60,7 +76,7 @@ public class AzanService extends Service {
     }
 
     public static boolean isPlaying() {
-        return playing;
+        return playing && SystemClock.elapsedRealtime() < playingUntil;
     }
 
     public static void play(Context ctx, String prayerName) {
@@ -74,7 +90,7 @@ public class AzanService extends Service {
     }
 
     public static void stop(Context ctx) {
-        if (!playing) return;
+        if (!isPlaying()) return;
         try {
             ctx.startService(new Intent(ctx, AzanService.class).setAction(ACTION_STOP));
         } catch (Exception e) {
@@ -97,7 +113,12 @@ public class AzanService extends Service {
         }
         String name = intent != null ? intent.getStringExtra(PrayerScheduler.EXTRA_PRAYER_NAME) : null;
         goForeground(name);
-        if (playing) return START_NOT_STICKY;
+        if (isPlaying() && player != null) return START_NOT_STICKY;
+        if (playing) {
+            // Marked as playing, but past its end or without a player in this service: let it go and play this one.
+            Log.w(TAG, "A stuck azan was let go before " + name);
+            releasePlayer();
+        }
         if (getResources().getBoolean(R.bool.azan_only_when_screen_on) && !screenOn(this)) {
             Log.i(TAG, "Screen is off, azan skipped");
             finishPlayback();
@@ -168,7 +189,11 @@ public class AzanService extends Service {
             });
             player.prepare();
             player.start();
+            int length = player.getDuration();
+            long limit = length > 0 ? Math.min(MAX_MS, length + 30_000L) : MAX_MS;
+            playingUntil = SystemClock.elapsedRealtime() + limit;
             playing = true;
+            main.postDelayed(overrun, limit);
             Log.i(TAG, "Azan started for " + name);
         } catch (Exception e) {
             Log.w(TAG, "play: " + e);
@@ -202,7 +227,17 @@ public class AzanService extends Service {
     }
 
     private void finishPlayback() {
+        releasePlayer();
+        sendBroadcast(new Intent(ACTION_FINISHED).setPackage(getPackageName()));
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
+    /** Stops and frees the player, the sound and the screen-off watch, and marks the azan as over. */
+    private void releasePlayer() {
         playing = false;
+        playingUntil = 0;
+        main.removeCallbacks(overrun);
         if (screenOffRegistered) {
             try {
                 unregisterReceiver(screenOff);
@@ -219,13 +254,11 @@ public class AzanService extends Service {
             player = null;
         }
         if (audio != null && focusRequest != null) audio.abandonAudioFocusRequest(focusRequest);
-        sendBroadcast(new Intent(ACTION_FINISHED).setPackage(getPackageName()));
-        stopForeground(STOP_FOREGROUND_REMOVE);
-        stopSelf();
     }
 
     @Override
     public void onDestroy() {
+        main.removeCallbacks(overrun);
         if (player != null) finishPlayback();
         super.onDestroy();
     }
