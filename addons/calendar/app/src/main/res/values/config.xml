@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Days added to the Umm al-Qura (Saudi) Hijri date to match local moon sighting. 0 follows Saudi
+         Arabia; -1 is one day behind (common in South Asia). -->
+    <integer name="hijri_offset">0</integer>
+    <!-- Also list Ontario's (Canada) public holidays (blue dot), apart from the Islamic occasions (green dot).
+         Off: the Islamic occasions alone. No other country's holidays are built in yet. -->
+    <bool name="ontario_holidays">false</bool>
+    <color name="accent">#E8C468</color>
+    <color name="islamic_day">#34D399</color>
+    <color name="holiday">#60A5FA</color>
+</resources>

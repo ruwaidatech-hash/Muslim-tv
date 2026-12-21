@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings menu and first-run prompt. English only for now; other languages fall back to these. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="choose_city">Choose your city</string>
+    <string name="choose_city_hint">Press Menu or ◀ and type your city to see its prayer times.</string>
+    <string name="settings_title">Prayer Times settings</string>
+    <string name="setting_city">City: %1$s</string>
+    <string name="setting_method">Calculation: %1$s</string>
+    <string name="setting_method_title">Calculation method</string>
+    <string name="setting_asr">Asr: %1$s</string>
+    <string name="setting_asr_title">Asr time</string>
+    <string name="asr_standard">Standard (Shafi\'i, Maliki, Hanbali)</string>
+    <string name="asr_hanafi">Hanafi (later)</string>
+    <string name="setting_azan_delay">Azan delay: %1$s</string>
+    <string name="setting_azan_delay_title">Play the azan this long after the prayer starts</string>
+    <string name="setting_iqamah">Iqamah: %1$s</string>
+    <string name="setting_iqamah_title">Iqamah after the azan</string>
+    <string name="setting_jumuah">Jumu\'ah: %1$s</string>
+    <string name="setting_jumuah_title">Friday azan for Jumu\'ah</string>
+    <string name="choice_automatic">Automatic</string>
+    <string name="choice_off">Off</string>
+    <string name="choice_minutes">%1$d min</string>
+    <string name="choice_after_azan">%1$d min after the azan</string>
+    <string name="choice_jumuah_dhuhr">At Dhuhr time</string>
+    <string name="zone_warning">The TV\'s time zone is not %1$s: set it in TV Settings</string>
+</resources>

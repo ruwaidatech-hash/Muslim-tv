@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A starting city for this build, in decimal degrees, with its ISO country code. Empty: a new TV asks
+         for its city the first time Prayer Times opens (Menu or Left on the page changes it later). -->
+    <string name="latitude" translatable="false"></string>
+    <string name="longitude" translatable="false"></string>
+    <string name="place" translatable="false"></string>
+    <string name="country" translatable="false"></string>
+    <!-- Aladhan's calculation method (https://aladhan.com/calculation-methods), e.g. 1 Karachi, 2 ISNA,
+         3 Muslim World League, 4 Umm al-Qura, 5 Egyptian, 13 Turkey, 20 Indonesia (Kemenag), 21 Morocco.
+         auto: the one the chosen city's country uses (Choices.methodFor). The TV's settings can change it. -->
+    <string name="method" translatable="false">auto</string>
+    <!-- Juristic school for Asr: 0 standard (Shafi'i, Maliki, Hanbali), 1 Hanafi, auto by country. -->
+    <string name="school" translatable="false">auto</string>
+    <!-- Starting values for the TV's settings: minutes the azan plays after the calculated time, minutes from
+         the azan to the iqamah (0 off), and Friday's Jumu'ah azan as minutes after midnight (-1: at Dhuhr). -->
+    <integer name="azan_delay_minutes">0</integer>
+    <integer name="iqamah_after_minutes">0</integer>
+    <integer name="jumuah_minutes">-1</integer>
+    <!-- Optional: a masjid's own timetable, so the azan plays at its adhan times (iqamah minus a few minutes)
+         and each card shows its iqamah. It must serve the JSON Masjid.java describes (the format of
+         mccmasjid.ca/api/content). Empty: the calculated times and the TV's settings above. -->
+    <string name="masjid_timetable_url" translatable="false"></string>
+    <string name="masjid_name" translatable="false"></string>
+    <color name="accent">#2BB673</color>
+    <!-- Show an on-screen alert card when a prayer time arrives. Off by default. -->
+    <bool name="reminders">true</bool>
+    <!-- A prayer line under the home screen's clock (the next prayer, its time and "Asr in 1h 20m", taking turns with the prayer whose time is open, "Live now"). Also needs the launcher's
+         game_day key set to com.majnioui.tv.prayer. -->
+    <bool name="home_line">true</bool>
+    <!-- From each iqamah (the TV's iqamah setting or a masjid timetable), the home line says
+         "MAGHRIB · IQAMAH 6:05 PM / weather / ● Pray Maghrib now" for this many minutes, then moves on. -->
+    <integer name="iqamah_live_minutes">10</integer>
+    <!-- Play the azan at each prayer (needs reminders). Sound file: see README "Azan". -->
+    <bool name="azan">true</bool>
+    <!-- Only when the TV is on: in standby nothing plays and the TV is not woken. -->
+    <bool name="azan_only_when_screen_on">true</bool>
+    <!-- Mandatory azan: a centred card over a blurred, paused picture (videos and live TV pause) and only the
+         volume keys work until the recording ends. Switching the TV off still stops it. false: any key stops it. -->
+    <bool name="azan_mandatory">true</bool>
+    <!-- Azan loudness relative to the TV volume, 0 to 100. -->
+    <integer name="azan_volume">100</integer>
+</resources>

@@ -1,0 +1,237 @@
+package com.majnioui.tv.prayer;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.BroadcastReceiver;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.ServiceInfo;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.IBinder;
+import android.os.PowerManager;
+import android.util.Log;
+
+import java.io.File;
+
+/**
+ * Plays the azan once, in the foreground, while the screen is on. It asks for transient audio focus, so
+ * the app that was playing (Netflix, YouTube, live TV) pauses or ducks and resumes when the azan ends.
+ *
+ * The sound is looked up in this order, first "azan_<prayer>" (azan_fajr, azan_dhuhr...) and then "azan":
+ *   1. a file pushed to the TV: /sdcard/Android/data/com.majnioui.tv.prayer/files/azan.mp3 (no rebuild needed)
+ *   2. a file built into the APK: app/src/main/res/raw/azan.mp3
+ *   3. the TV's notification sound, so a missing file still gives a signal
+ */
+public class AzanService extends Service {
+    private static final String TAG = "AzanService";
+    public static final String ACTION_PLAY = "com.majnioui.tv.prayer.AZAN_PLAY";
+    public static final String ACTION_STOP = "com.majnioui.tv.prayer.AZAN_STOP";
+    /** Sent when playback ends, so the alert card can close. */
+    public static final String ACTION_FINISHED = "com.majnioui.tv.prayer.AZAN_FINISHED";
+    private static final String CHANNEL_ID = "azan_playing";
+    private static final int NOTIFICATION_ID = 2001;
+
+    private static volatile boolean playing;
+    private MediaPlayer player;
+    private AudioManager audio;
+    private AudioFocusRequest focusRequest;
+    /** Switching the TV off ends the azan, mandatory or not. */
+    private final BroadcastReceiver screenOff = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            if (playing) finishPlayback();
+        }
+    };
+    private boolean screenOffRegistered;
+
+    /** Mandatory azan: only the volume keys work while it plays, and nothing else can take the sound. */
+    public static boolean mandatory(Context ctx) {
+        return ctx.getResources().getBoolean(R.bool.azan) && ctx.getResources().getBoolean(R.bool.azan_mandatory);
+    }
+
+    public static boolean isPlaying() {
+        return playing;
+    }
+
+    public static void play(Context ctx, String prayerName) {
+        Intent i = new Intent(ctx, AzanService.class).setAction(ACTION_PLAY)
+                .putExtra(PrayerScheduler.EXTRA_PRAYER_NAME, prayerName);
+        try {
+            ctx.startForegroundService(i);
+        } catch (Exception e) {
+            Log.w(TAG, "start: " + e);
+        }
+    }
+
+    public static void stop(Context ctx) {
+        if (!playing) return;
+        try {
+            ctx.startService(new Intent(ctx, AzanService.class).setAction(ACTION_STOP));
+        } catch (Exception e) {
+            Log.w(TAG, "stop: " + e);
+        }
+    }
+
+    /** The screen is on: the TV is being used (not standby). */
+    public static boolean screenOn(Context ctx) {
+        PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+        return pm == null || pm.isInteractive();
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        String action = intent != null ? intent.getAction() : null;
+        if (ACTION_STOP.equals(action)) {
+            finishPlayback();
+            return START_NOT_STICKY;
+        }
+        String name = intent != null ? intent.getStringExtra(PrayerScheduler.EXTRA_PRAYER_NAME) : null;
+        goForeground(name);
+        if (playing) return START_NOT_STICKY;
+        if (getResources().getBoolean(R.bool.azan_only_when_screen_on) && !screenOn(this)) {
+            Log.i(TAG, "Screen is off, azan skipped");
+            finishPlayback();
+            return START_NOT_STICKY;
+        }
+        start(name);
+        return START_NOT_STICKY;
+    }
+
+    private void goForeground(String name) {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        NotificationChannel ch = new NotificationChannel(CHANNEL_ID, getString(R.string.azan_channel),
+                NotificationManager.IMPORTANCE_LOW);
+        ch.setSound(null, null);
+        nm.createNotificationChannel(ch);
+        PendingIntent stopPi = PendingIntent.getService(this, 0,
+                new Intent(this, AzanService.class).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE);
+        int idx = PrayerScheduler.getPrayerIndex(name);
+        String label = idx >= 0 ? getString(PrayerScheduler.NAME_RES[idx]) : getString(R.string.app_name);
+        Notification.Builder nb = new Notification.Builder(this, CHANNEL_ID)
+                .setSmallIcon(R.drawable.icon)
+                .setContentTitle(getString(R.string.azan_playing, label))
+                .setOngoing(true);
+        if (!mandatory(this)) {
+            nb.setContentIntent(stopPi)
+                    .addAction(new Notification.Action.Builder(null, getString(R.string.azan_stop), stopPi).build());
+        }
+        Notification n = nb.build();
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(NOTIFICATION_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        } else {
+            startForeground(NOTIFICATION_ID, n);
+        }
+    }
+
+    private void start(String name) {
+        AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build();
+        audio = getSystemService(AudioManager.class);
+        focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                .setAudioAttributes(attrs)
+                .setOnAudioFocusChangeListener(change -> {
+                    // Another app took the sound for good: stop politely, unless the azan is mandatory.
+                    if (change == AudioManager.AUDIOFOCUS_LOSS && !mandatory(this)) finishPlayback();
+                })
+                .build();
+        audio.requestAudioFocus(focusRequest);
+        try {
+            registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED);
+            screenOffRegistered = true;
+        } catch (Exception e) {
+            Log.w(TAG, "screen-off receiver: " + e);
+        }
+
+        player = new MediaPlayer();
+        player.setAudioAttributes(attrs);
+        try {
+            setSource(player, name);
+            float vol = Math.max(0, Math.min(100, getResources().getInteger(R.integer.azan_volume))) / 100f;
+            player.setVolume(vol, vol);
+            player.setOnCompletionListener(mp -> finishPlayback());
+            player.setOnErrorListener((mp, what, extra) -> {
+                Log.w(TAG, "MediaPlayer error " + what + "/" + extra);
+                finishPlayback();
+                return true;
+            });
+            player.prepare();
+            player.start();
+            playing = true;
+            Log.i(TAG, "Azan started for " + name);
+        } catch (Exception e) {
+            Log.w(TAG, "play: " + e);
+            finishPlayback();
+        }
+    }
+
+    private void setSource(MediaPlayer mp, String prayer) throws Exception {
+        // A file for this prayer (azan_fajr, azan_dhuhr, azan_asr, azan_maghrib, azan_isha) wins over "azan".
+        String own = prayer != null ? "azan_" + prayer.toLowerCase(java.util.Locale.ROOT) : "azan";
+        String[] names = {own, "azan"};
+        File dir = getExternalFilesDir(null);
+        for (String n : names) {
+            if (dir != null) {
+                for (String ext : new String[] {".mp3", ".m4a", ".ogg"}) {
+                    File f = new File(dir, n + ext);
+                    if (f.canRead() && f.length() > 0) {
+                        mp.setDataSource(f.getAbsolutePath());
+                        return;
+                    }
+                }
+            }
+            int res = getResources().getIdentifier(n, "raw", getPackageName());
+            if (res != 0) {
+                mp.setDataSource(this, Uri.parse("android.resource://" + getPackageName() + "/" + res));
+                return;
+            }
+        }
+        Log.w(TAG, "No azan file found, using the notification sound");
+        mp.setDataSource(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION));
+    }
+
+    private void finishPlayback() {
+        playing = false;
+        if (screenOffRegistered) {
+            try {
+                unregisterReceiver(screenOff);
+            } catch (Exception ignored) {
+            }
+            screenOffRegistered = false;
+        }
+        if (player != null) {
+            try {
+                player.stop();
+            } catch (Exception ignored) {
+            }
+            player.release();
+            player = null;
+        }
+        if (audio != null && focusRequest != null) audio.abandonAudioFocusRequest(focusRequest);
+        sendBroadcast(new Intent(ACTION_FINISHED).setPackage(getPackageName()));
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
+    @Override
+    public void onDestroy() {
+        if (player != null) finishPlayback();
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}

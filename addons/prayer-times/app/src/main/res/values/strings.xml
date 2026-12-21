@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prayer Times</string>
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Sunrise</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="prayer_in">%1$s in %2$s</string>
+    <string name="prayer_tomorrow">%1$s tomorrow</string>
+    <string name="prayer_alert_badge">PRAYER TIME</string>
+    <string name="prayer_alert_title">Prayer time: %1$s</string>
+    <string name="prayer_alert_dismiss">%1$ds</string>
+    <string name="notification_title">Prayer time: %1$s</string>
+    <string name="notification_body">Time for %1$s prayer (%2$s) in %3$s</string>
+    <string name="reminders_active">Reminders active</string>
+    <string name="updated_at">updated %1$s</string>
+    <string name="loading">Loading…</string>
+    <string name="offline">Can’t reach Aladhan. Showing the last times, if any.</string>
+    <string name="unexpected_error">Unexpected answer from Aladhan.</string>
+    <string name="azan_channel">Azan</string>
+    <string name="azan_playing">Azan: %1$s</string>
+    <string name="azan_stop">Stop azan</string>
+    <string name="azan_press_to_stop">Any key stops azan</string>
+    <string name="azan_volume_only">Volume keys adjust</string>
+    <string name="azan_test_hint">OK: test azan</string>
+    <string name="city_title">Choose your city</string>
+    <string name="city_hint">City name, e.g. Dhaka</string>
+    <string name="city_search">Search</string>
+    <string name="city_searching">Searching…</string>
+    <string name="city_none">No city by that name</string>
+    <string name="city_change_hint">◀ Settings</string>
+    <string name="iqamah">Iqamah %1$s</string>
+    <string name="home_line_next">Next prayer</string>
+    <string name="home_line_iqamah">%1$s · Iqamah %2$s</string>
+    <string name="home_line_next_at">%1$s %2$s ·</string>
+    <string name="home_line_time_for">Pray %1$s now</string>
+</resources>

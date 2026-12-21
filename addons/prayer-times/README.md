@@ -1,0 +1,143 @@
+# Prayer Times
+
+Today's five prayer times and sunrise for one city, full screen on the TV, with the next prayer highlighted and a
+countdown to it, plus today's Gregorian and Hijri dates. Each prayer shows its name, adhan time and, with a masjid timetable, its iqamah. For the
+[Clean Your TV](../../README.md) launcher it declares a [module card](../../docs/modules.md), so once you answer
+**Show card** its tile reads "Prayer Times" with a green glow; on any other Android TV home it is an ordinary app.
+
+![The prayer times page](screenshot.jpg)
+
+- **Data** comes from [Aladhan](https://aladhan.com/), which needs no account or key.
+- **The city** is picked on the TV: the first time the page opens it asks for it (type with the remote's
+  keyboard or voice, pick from the matches, from Open-Meteo's geocoding, no key). There is no built-in city, so
+  nothing is scheduled until one is picked. Dhaka and Chittagong, or Toronto and Montreal, get their own times
+  and weather: the times are calculated from the city's coordinates.
+- **Settings on the TV** (**Menu** or **Left** on the page):
+
+  | Setting | Choices | Starts at |
+  |---|---|---|
+  | City | any city or town | asked on first start |
+  | Calculation | Automatic, or one of Aladhan's [methods](https://aladhan.com/calculation-methods) | Automatic: the city's country (Karachi for Bangladesh, Pakistan and India; ISNA for the US and Canada; Umm al-Qura for Saudi Arabia; Kemenag for Indonesia; Diyanet for Turkey; ... the Muslim World League elsewhere) |
+  | Asr | Automatic, Standard (Shafi'i, Maliki, Hanbali), Hanafi | Automatic: Hanafi in South Asia, Turkey and Central Asia |
+  | Azan delay | Off, 2 to 15 minutes after the prayer starts | Off |
+  | Iqamah | Off, 5 to 30 minutes after the azan (Maghrib's at most 5) | Off |
+  | Jumu'ah | At Dhuhr time, or 12:00 to 14:00 | At Dhuhr time |
+
+  With an iqamah set, each card shows it and the home screen's line says "Pray Maghrib now" from the iqamah.
+  If the TV's time zone is not the city's, the page says so: set the TV's time zone in its Settings.
+- **Starting values for a build** are in `app/src/main/res/values/config.xml`: a starting city (`latitude`,
+  `longitude`, `place`, `country`), `method` and `school` (`auto` or a number), `azan_delay_minutes`,
+  `iqamah_after_minutes` and `jumuah_minutes`. All are empty, `auto` or off in this copy.
+- **Reminders switch**: In `app/src/main/res/values/config.xml`, `reminders` controls whether to schedule
+  on-screen alert cards and notifications when a prayer time arrives. It is `false` (off) by default. When
+  enabled (`true`), an unobtrusive, frameless compact card appears at the top-right corner of the screen
+  displaying the prayer name, time, and city, accompanied by a single notification chime.
+  It dismisses automatically after 10 seconds or immediately on any remote button press.
+- It reads Aladhan when the page opens and again after midnight. The countdown updates every minute.
+  Offline, the last times stay on screen.
+- **Keys on the page:** OK plays or stops the azan (to try it), Left or Menu opens the settings.
+- 24-hour times, localized prayer names and strings for English, Indonesian (`values-in`), and Arabic (`values-ar`).
+
+## Azan
+
+With `azan` set to `true` in `config.xml` (it is, along with `reminders`), the azan plays at each of the five prayers,
+but **only while the TV is on**: in standby nothing plays and the TV is not woken (`azan_only_when_screen_on`).
+Whatever is playing (Netflix, YouTube, live TV) pauses or goes quiet for the azan and resumes after it.
+
+With `azan_mandatory` (`true` in this copy) the azan can't be skipped: a centred box shows the prayer and its time,
+and the picture behind it is blurred (where the TV allows window blur; otherwise it is dimmed). Only the
+volume keys work until the recording ends. Back does nothing, and if Home or an app button pushes the box away it comes
+straight back. Another app can't take the sound from it. Switching the TV off still stops it. With `azan_mandatory`
+`false`, a small card shows in the corner and any remote key except volume stops the azan.
+
+On the Prayer Times page, **OK** plays it now, to try the sound and the volume (`azan_volume`, 0 to 100, relative to
+the TV volume); OK again stops this test.
+
+No recording is bundled (rights). Supply your own MP3, M4A or OGG, named by prayer; a prayer without its own file uses
+`azan`, and with no file at all the TV's notification sound plays:
+
+| File | Used for |
+|---|---|
+| `azan_fajr.mp3` | Fajr |
+| `azan_dhuhr.mp3`, `azan_asr.mp3`, `azan_maghrib.mp3`, `azan_isha.mp3` | That prayer |
+| `azan.mp3` | Every prayer without its own file |
+
+Put them either in `app/src/main/res/raw/` before building (they become part of the APK), or on the TV without
+rebuilding, in `/sdcard/Android/data/com.majnioui.tv.prayer/files/` (a file there wins over the built-in one).
+
+## Masjid timetable (optional)
+
+A masjid that publishes its timetable as JSON in the format `Masjid.java` describes (as MCC Masjid in Toronto
+does at `mccmasjid.ca/api/content`) can drive the azan: set `masjid_timetable_url` and `masjid_name` in
+`config.xml` before building. The azan then plays at the masjid's own adhan times (its iqamah minus its
+`adhanBeforeIqamah` minutes; Maghrib's at sunset; on Fridays at the Jumu'ah khutbah), each card shows the
+iqamah, and the TV's azan delay, iqamah and Jumu'ah settings are not used. The timetable is read at most once a
+day and kept on the TV. Empty in this copy: calculated times and the TV's settings.
+
+## Home screen line
+
+With `home_line` on and the launcher's `game_day` key set to `com.majnioui.tv.prayer` (in
+`launcher/app/src/main/res/values/config.xml` or a theme), the Clean Your TV home screen shows one line under its
+clock: the current prayer and its time ("ASR 4:35 PM"), the weather, and the next prayer with a countdown
+("Maghrib 5:00 PM · in 25m"). From each iqamah, for `iqamah_live_minutes`, it reads "MAGHRIB · IQAMAH 5:05 PM"
+over a pulsing "● Pray Maghrib now". The provider behind it is
+exported without a permission and holds only prayer names and times.
+
+## Permissions
+
+| Permission | Why |
+|---|---|
+| `INTERNET` | Aladhan: today's times for the chosen city's coordinates; Open-Meteo: the city search, and the current weather for the home screen's prayer line (every 30 minutes). |
+| `SCHEDULE_EXACT_ALARM` | Exact alarm scheduling for prayer time reminders. |
+| `RECEIVE_BOOT_COMPLETED` | Reschedules prayer alarms automatically when the TV boots. |
+| `WAKE_LOCK` | Briefly wakes the screen to deliver the on-screen alert card. |
+| `SYSTEM_ALERT_WINDOW` | Displays the unobtrusive top-right alert card over other apps and video playback on Android 10+. |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Plays the azan to the end after the alarm, as a foreground service (with a Stop button unless `azan_mandatory`). |
+| `POST_NOTIFICATIONS` | The prayer notification and the azan's Stop button (Android 13+; grant with `pm grant`). |
+
+That is all. What is sent: to Aladhan, today's date, the chosen city's latitude and longitude, the method number and
+the Asr school number; to Open-Meteo, the city name you type when choosing the city and, for the home line's weather, the city's latitude and longitude. No account, no telemetry, no ads, no location permission; the only background service is the azan player, while an azan plays. Backups are off.
+
+## Build and install
+
+JDK 17 and Android SDK platform 34 with build-tools 34.0.0, as for the launcher:
+
+```bash
+cd addons/prayer-times && ./gradlew assembleRelease
+TV_HOST=<tv ip> ../../tools/venv/bin/python -I ../../tools/tv.py --push app/build/outputs/apk/release/app-release.apk /data/local/tmp/addon.apk
+TV_HOST=<tv ip> ../../tools/venv/bin/python -I ../../tools/tv.py 'pm install -r /data/local/tmp/addon.apk; rm -f /data/local/tmp/addon.apk'
+```
+
+If `reminders` is set to `true`, grant the overlay permission so the on-screen alert card can display over playing video and other apps:
+
+```bash
+TV_HOST=<tv ip> ../../tools/venv/bin/python -I ../../tools/tv.py 'appops set com.majnioui.tv.prayer SYSTEM_ALERT_WINDOW allow'
+```
+
+On Android 14+ (API 34), exact alarms are off by default. The add-on safely falls back to `setAndAllowWhileIdle`, or exact timing can be explicitly granted via:
+
+```bash
+TV_HOST=<tv ip> ../../tools/venv/bin/python -I ../../tools/tv.py 'appops set com.majnioui.tv.prayer SCHEDULE_EXACT_ALARM allow'
+```
+
+> **Note:** Force-stopping the app (`am force-stop com.majnioui.tv.prayer`) removes all pending alarms scheduled in Android's `AlarmManager`. When testing real alarms, do not force-stop the app.
+
+Press Home: the launcher asks once whether to show the card. Change the answer later by holding OK on
+Settings, then Module cards.
+
+The release build is signed with the debug key so it installs over ADB like the launcher. Sign your own builds
+with your own key if you hand them out; the launcher pins its Show answer to the signing key.
+
+## Credits
+
+Prayer icons: [Lucide](https://lucide.dev) (ISC) and [Feather](https://feathericons.com) (MIT). Font: Outfit
+(SIL Open Font License, `FONT-LICENSE-OFL.txt`).
+
+## Tested on
+
+- Xiaomi TV (MiTV-MOOR2), Google TV 11, RTM5.220609.003: the page, the countdown, the card prompt and the card shown in the launcher's dock.
+- TCL 43A50 (Smart TV Pro), Android 11 (build RP1A.200622.001): background prayer alarms, top-right unobtrusive alert card over active apps and home screen, and auto-dismiss after 10 seconds.
+
+## Maintainer
+
+[@majnioui](https://github.com/majnioui)

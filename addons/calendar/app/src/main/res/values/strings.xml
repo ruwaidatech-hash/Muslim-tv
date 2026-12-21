@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Calendar</string>
+    <string name="coming_up">COMING UP</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="ev_new_year">Islamic New Year</string>
+    <string name="ev_ashura">Day of Ashura</string>
+    <string name="ev_ramadan">Ramadan begins</string>
+    <string name="ev_fitr">Eid al-Fitr</string>
+    <string name="ev_arafah">Day of Arafah</string>
+    <string name="ev_adha">Eid al-Adha</string>
+</resources>

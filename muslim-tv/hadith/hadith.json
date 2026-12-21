@@ -1,0 +1,815 @@
+{
+ "about": "Short hadith for the home-screen wallpapers: the Arabic words of the Prophet (peace be upon him) and their meaning in English, Bangla, Urdu, Indonesian, Turkish and French. Arabic and translations follow the public-domain hadith-api collection (github.com/fawazahmed0/hadith-api) and Sunnah.com, trimmed to the saying itself and lightly edited for length. Numbers are Sunnah.com's. Corrections are welcome: open an issue with the source.",
+ "hadith": [
+  {
+   "source": "Sahih al-Bukhari 1",
+   "ar": "إنما الأعمال بالنيات",
+   "en": "Actions are only by intentions.",
+   "bn": "সকল কাজ নিয়্যাত অনুযায়ী হয়।",
+   "ur": "اعمال کا دارومدار نیتوں پر ہے۔",
+   "id": "Sesungguhnya setiap amal perbuatan tergantung pada niatnya.",
+   "tr": "Ameller ancak niyetlere göredir.",
+   "fr": "Les actes ne valent que par les intentions."
+  },
+  {
+   "source": "Sahih al-Bukhari 13",
+   "ar": "لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه",
+   "en": "None of you truly believes until he loves for his brother what he loves for himself.",
+   "bn": "তোমাদের কেউ প্রকৃত মু’মিন হতে পারবে না, যতক্ষণ না সে তার ভাইয়ের জন্য সেটাই পছন্দ করবে, যা তার নিজের জন্য পছন্দ করে।",
+   "ur": "تم میں سے کوئی مومن نہیں ہو سکتا جب تک اپنے بھائی کے لیے وہی پسند نہ کرے جو اپنے لیے پسند کرتا ہے۔",
+   "id": "Tidaklah beriman seseorang di antara kalian hingga ia mencintai untuk saudaranya apa yang ia cintai untuk dirinya sendiri.",
+   "tr": "Sizden biriniz, kendisi için istediğini kardeşi için de istemedikçe gerçekten iman etmiş olmaz.",
+   "fr": "Aucun de vous n'est vraiment croyant tant qu'il n'aime pas pour son frère ce qu'il aime pour lui-même."
+  },
+  {
+   "source": "Sahih al-Bukhari 5027",
+   "ar": "خيركم من تعلم القرآن وعلمه",
+   "en": "The best of you are those who learn the Qur'an and teach it.",
+   "bn": "তোমাদের মধ্যে সেই ব্যক্তি সবচেয়ে উত্তম, যে কুরআন শিখে এবং অন্যকে শিখায়।",
+   "ur": "تم میں سب سے بہتر وہ ہے جو قرآن سیکھے اور سکھائے۔",
+   "id": "Sebaik-baik kalian adalah orang yang belajar Al-Qur'an dan mengajarkannya.",
+   "tr": "Sizin en hayırlınız Kur'an'ı öğrenen ve öğretendir.",
+   "fr": "Le meilleur d'entre vous est celui qui apprend le Coran et l'enseigne."
+  },
+  {
+   "source": "Sahih al-Bukhari 6018",
+   "ar": "من كان يؤمن بالله واليوم الآخر فليقل خيرا أو ليصمت",
+   "en": "Whoever believes in Allah and the Last Day, let him speak good or remain silent.",
+   "bn": "যে আল্লাহ ও শেষ দিনে বিশ্বাস রাখে, সে যেন ভালো কথা বলে অথবা চুপ থাকে।",
+   "ur": "جو اللہ اور آخرت کے دن پر ایمان رکھتا ہو وہ اچھی بات کہے یا خاموش رہے۔",
+   "id": "Barangsiapa beriman kepada Allah dan hari akhir, hendaklah ia berkata baik atau diam.",
+   "tr": "Allah'a ve ahiret gününe iman eden ya hayır söylesin ya da sussun.",
+   "fr": "Que celui qui croit en Allah et au Jour dernier dise du bien ou se taise."
+  },
+  {
+   "source": "Sahih al-Bukhari 6114",
+   "ar": "ليس الشديد بالصرعة، إنما الشديد الذي يملك نفسه عند الغضب",
+   "en": "The strong man is not the one who overcomes others by force; the strong man is the one who controls himself when angry.",
+   "bn": "প্রকৃত বীর সে নয়, যে কাউকে কুস্তিতে হারিয়ে দেয়; বরং আসল বীর সে, যে রাগের সময় নিজেকে নিয়ন্ত্রণে রাখে।",
+   "ur": "پہلوان وہ نہیں جو کشتی میں پچھاڑ دے، اصل پہلوان وہ ہے جو غصے کے وقت اپنے آپ پر قابو رکھے۔",
+   "id": "Orang yang kuat bukanlah yang pandai bergulat, tetapi orang yang kuat adalah yang mampu menahan dirinya ketika marah.",
+   "tr": "Güçlü kişi güreşte yenen değil, öfke anında kendine hâkim olandır.",
+   "fr": "Le fort n'est pas celui qui terrasse les autres, mais celui qui se maîtrise lors de la colère."
+  },
+  {
+   "source": "Sahih al-Bukhari 69",
+   "ar": "يسروا ولا تعسروا، وبشروا ولا تنفروا",
+   "en": "Make things easy and do not make them difficult; give good news and do not drive people away.",
+   "bn": "তোমরা সহজ করো, কঠিন করো না; সুসংবাদ দাও, বিরক্তি সৃষ্টি করো না।",
+   "ur": "آسانی پیدا کرو، سختی نہ کرو؛ خوشخبری دو، نفرت نہ دلاؤ۔",
+   "id": "Permudahlah dan jangan mempersulit, berilah kabar gembira dan jangan membuat orang lari.",
+   "tr": "Kolaylaştırın, zorlaştırmayın; müjdeleyin, nefret ettirmeyin.",
+   "fr": "Facilitez et ne rendez pas les choses difficiles ; annoncez la bonne nouvelle et ne faites pas fuir les gens."
+  },
+  {
+   "source": "Sahih al-Bukhari 6464",
+   "ar": "أحب الأعمال أدومها إلى الله وإن قل",
+   "en": "The deeds most loved by Allah are those done regularly, even if they are small.",
+   "bn": "আল্লাহর কাছে সবচেয়ে প্রিয় আমল তা-ই, যা নিয়মিত করা হয়, যদিও তা অল্প হয়।",
+   "ur": "اللہ کے نزدیک سب سے پسندیدہ عمل وہ ہے جو ہمیشہ کیا جائے، اگرچہ تھوڑا ہو۔",
+   "id": "Amalan yang paling dicintai Allah adalah yang paling rutin, meskipun sedikit.",
+   "tr": "Allah'a en sevimli amel, az da olsa devamlı olanıdır.",
+   "fr": "Les œuvres les plus aimées d'Allah sont les plus régulières, même si elles sont peu nombreuses."
+  },
+  {
+   "source": "Sahih Muslim 2564",
+   "ar": "إن الله لا ينظر إلى صوركم وأموالكم ولكن ينظر إلى قلوبكم وأعمالكم",
+   "en": "Allah does not look at your appearance or your wealth, but He looks at your hearts and your deeds.",
+   "bn": "নিশ্চয়ই আল্লাহ তোমাদের চেহারা ও সম্পদের দিকে তাকান না; বরং তিনি তাকান তোমাদের অন্তর ও আমলের দিকে।",
+   "ur": "اللہ تمہاری صورتوں اور مالوں کی طرف نہیں دیکھتا، بلکہ تمہارے دلوں اور اعمال کی طرف دیکھتا ہے۔",
+   "id": "Sesungguhnya Allah tidak melihat rupa dan harta kalian, tetapi Dia melihat hati dan amal kalian.",
+   "tr": "Allah sizin suretlerinize ve mallarınıza bakmaz; kalplerinize ve amellerinize bakar.",
+   "fr": "Allah ne regarde ni vos apparences ni vos biens, mais Il regarde vos cœurs et vos actes."
+  },
+  {
+   "source": "Sahih Muslim 223",
+   "ar": "الطهور شطر الإيمان",
+   "en": "Purity is half of faith.",
+   "bn": "পবিত্রতা ঈমানের অর্ধেক।",
+   "ur": "پاکیزگی نصف ایمان ہے۔",
+   "id": "Bersuci adalah separuh dari iman.",
+   "tr": "Temizlik imanın yarısıdır.",
+   "fr": "La purification est la moitié de la foi."
+  },
+  {
+   "source": "Jami` at-Tirmidhi 1956",
+   "ar": "تبسمك في وجه أخيك لك صدقة",
+   "en": "Your smile for your brother is charity.",
+   "bn": "তোমার ভাইয়ের সামনে তোমার হাসিমুখ তোমার জন্য সদকা।",
+   "ur": "اپنے بھائی کے سامنے تمہارا مسکرانا تمہارے لیے صدقہ ہے۔",
+   "id": "Senyummu di hadapan saudaramu adalah sedekah bagimu.",
+   "tr": "Kardeşinin yüzüne gülümsemen senin için bir sadakadır.",
+   "fr": "Ton sourire à ton frère est une aumône."
+  },
+  {
+   "source": "Sunan Abi Dawud 4811",
+   "ar": "لا يشكر الله من لا يشكر الناس",
+   "en": "Whoever does not thank people has not thanked Allah.",
+   "bn": "যে মানুষের প্রতি কৃতজ্ঞতা প্রকাশ করে না, সে আল্লাহর প্রতিও কৃতজ্ঞতা প্রকাশ করে না।",
+   "ur": "جو لوگوں کا شکریہ ادا نہیں کرتا وہ اللہ کا شکر بھی ادا نہیں کرتا۔",
+   "id": "Tidak bersyukur kepada Allah orang yang tidak berterima kasih kepada manusia.",
+   "tr": "İnsanlara teşekkür etmeyen Allah'a da şükretmez.",
+   "fr": "Celui qui ne remercie pas les gens ne remercie pas Allah."
+  },
+  {
+   "source": "Sahih Muslim 2699",
+   "ar": "من نفس عن مؤمن كربة من كرب الدنيا نفس الله عنه كربة من كرب يوم القيامة",
+   "en": "Whoever relieves a believer of a hardship of this world, Allah will relieve him of a hardship on the Day of Resurrection.",
+   "bn": "যে কোনো মু’মিনের দুনিয়ার একটি কষ্ট দূর করে, আল্লাহ কিয়ামতের দিন তার একটি কষ্ট দূর করবেন।",
+   "ur": "جس نے کسی مومن کی دنیا کی کوئی تکلیف دور کی، اللہ قیامت کے دن اس کی کوئی تکلیف دور کرے گا۔",
+   "id": "Barangsiapa melepaskan satu kesusahan dunia dari seorang mukmin, Allah akan melepaskan darinya satu kesusahan pada hari kiamat.",
+   "tr": "Kim bir müminin dünya sıkıntılarından birini giderirse, Allah da onun kıyamet günü sıkıntılarından birini giderir.",
+   "fr": "Celui qui soulage un croyant d'une détresse de ce monde, Allah le soulagera d'une détresse le Jour de la Résurrection."
+  },
+  {
+   "source": "Sahih al-Bukhari 6927",
+   "ar": "إن الله رفيق يحب الرفق في الأمر كله",
+   "en": "Allah is gentle and loves gentleness in all matters.",
+   "bn": "আল্লাহ কোমল, তিনি সকল কাজে কোমলতা পছন্দ করেন।",
+   "ur": "اللہ نرمی کرنے والا ہے اور ہر معاملے میں نرمی کو پسند کرتا ہے۔",
+   "id": "Sesungguhnya Allah Maha Lembut dan mencintai kelembutan dalam segala urusan.",
+   "tr": "Allah yumuşaktır, her işte yumuşaklığı sever.",
+   "fr": "Allah est Doux et Il aime la douceur en toute chose."
+  },
+  {
+   "source": "Sahih al-Bukhari 3559",
+   "ar": "إن من خياركم أحسنكم أخلاقا",
+   "en": "The best among you are those who have the best manners and character.",
+   "bn": "তোমাদের মধ্যে সেই ব্যক্তিই সর্বোত্তম, যার চরিত্র সর্বোত্তম।",
+   "ur": "تم میں سب سے بہتر وہ ہیں جن کے اخلاق سب سے اچھے ہیں۔",
+   "id": "Sesungguhnya orang terbaik di antara kalian adalah yang paling baik akhlaknya.",
+   "tr": "Sizin en hayırlılarınız, ahlakı en güzel olanlarınızdır.",
+   "fr": "Les meilleurs d'entre vous sont ceux qui ont le meilleur caractère."
+  },
+  {
+   "source": "Sahih al-Bukhari 6021",
+   "ar": "كل معروف صدقة",
+   "en": "Every act of goodness is charity.",
+   "bn": "প্রতিটি ভালো কাজই সদকা।",
+   "ur": "ہر نیکی صدقہ ہے۔",
+   "id": "Setiap kebaikan adalah sedekah.",
+   "tr": "Her iyilik bir sadakadır.",
+   "fr": "Toute bonne action est une aumône."
+  },
+  {
+   "source": "Sahih al-Bukhari 6416",
+   "ar": "كن في الدنيا كأنك غريب أو عابر سبيل",
+   "en": "Be in this world as if you were a stranger or a traveller.",
+   "bn": "দুনিয়াতে এমনভাবে থাকো, যেন তুমি একজন প্রবাসী অথবা পথচারী।",
+   "ur": "دنیا میں ایسے رہو گویا تم اجنبی ہو یا راہ چلتے مسافر۔",
+   "id": "Jadilah engkau di dunia seakan-akan orang asing atau seorang pengembara.",
+   "tr": "Dünyada bir garip ya da bir yolcu gibi ol.",
+   "fr": "Sois dans ce monde comme un étranger ou un voyageur de passage."
+  },
+  {
+   "source": "Jami` at-Tirmidhi 2646",
+   "ar": "من سلك طريقا يلتمس فيه علما سهل الله له طريقا إلى الجنة",
+   "en": "Whoever follows a path seeking knowledge, Allah will make easy for him a path to Paradise.",
+   "bn": "যে জ্ঞানের খোঁজে কোনো পথে চলে, আল্লাহ তার জন্য জান্নাতের পথ সহজ করে দেন।",
+   "ur": "جو علم کی تلاش میں کسی راستے پر چلے، اللہ اس کے لیے جنت کا راستہ آسان کر دیتا ہے۔",
+   "id": "Barangsiapa menempuh suatu jalan untuk mencari ilmu, Allah akan memudahkan baginya jalan menuju surga.",
+   "tr": "Kim ilim öğrenmek için bir yola girerse, Allah ona cennete giden yolu kolaylaştırır.",
+   "fr": "Celui qui emprunte un chemin à la recherche du savoir, Allah lui facilite un chemin vers le Paradis."
+  },
+  {
+   "source": "Sahih al-Bukhari 1429",
+   "ar": "اليد العليا خير من اليد السفلى",
+   "en": "The upper hand is better than the lower hand: the upper hand is the one that gives.",
+   "bn": "উপরের হাত নিচের হাতের চেয়ে উত্তম; উপরের হাত হলো দাতার হাত।",
+   "ur": "اوپر والا ہاتھ نیچے والے ہاتھ سے بہتر ہے، اوپر والا ہاتھ دینے والے کا ہے۔",
+   "id": "Tangan di atas lebih baik daripada tangan di bawah; tangan di atas adalah yang memberi.",
+   "tr": "Üstteki el alttaki elden hayırlıdır; üstteki el veren eldir.",
+   "fr": "La main qui est en haut vaut mieux que celle qui est en bas : celle d'en haut est celle qui donne."
+  },
+  {
+   "source": "Sahih al-Bukhari 2989",
+   "ar": "الكلمة الطيبة صدقة",
+   "en": "A good word is charity.",
+   "bn": "উত্তম কথাও সদকা।",
+   "ur": "اچھی بات صدقہ ہے۔",
+   "id": "Perkataan yang baik adalah sedekah.",
+   "tr": "Güzel söz sadakadır.",
+   "fr": "La bonne parole est une aumône."
+  },
+  {
+   "source": "Sahih Muslim 2626",
+   "ar": "لا تحقرن من المعروف شيئا ولو أن تلقى أخاك بوجه طلق",
+   "en": "Do not belittle any good deed, even meeting your brother with a cheerful face.",
+   "bn": "কোনো ভালো কাজকে তুচ্ছ মনে করো না, এমনকি তোমার ভাইয়ের সাথে হাসিমুখে সাক্ষাৎ করাকেও।",
+   "ur": "کسی نیکی کو حقیر نہ سمجھو، چاہے اپنے بھائی سے خندہ پیشانی سے ملنا ہی ہو۔",
+   "id": "Janganlah engkau meremehkan kebaikan sedikit pun, walaupun hanya bertemu saudaramu dengan wajah yang ceria.",
+   "tr": "İyilikten hiçbir şeyi küçük görme, kardeşini güler yüzle karşılamak bile olsa.",
+   "fr": "Ne méprise aucune bonne action, ne serait-ce qu'accueillir ton frère avec un visage souriant."
+  },
+  {
+   "source": "Sahih al-Bukhari 5649",
+   "ar": "أطعموا الجائع، وعودوا المريض، وفكوا العاني",
+   "en": "Feed the hungry, visit the sick, and free the captive.",
+   "bn": "ক্ষুধার্তকে খাবার দাও, অসুস্থকে দেখতে যাও এবং বন্দিকে মুক্ত করো।",
+   "ur": "بھوکے کو کھانا کھلاؤ، بیمار کی عیادت کرو اور قیدی کو چھڑاؤ۔",
+   "id": "Berilah makan orang yang lapar, jenguklah orang yang sakit, dan bebaskanlah tawanan.",
+   "tr": "Açı doyurun, hastayı ziyaret edin, esiri kurtarın.",
+   "fr": "Nourrissez l'affamé, visitez le malade et libérez le captif."
+  },
+  {
+   "source": "Sahih Muslim 2956",
+   "ar": "الدنيا سجن المؤمن وجنة الكافر",
+   "en": "The world is a prison for the believer and a paradise for the disbeliever.",
+   "bn": "দুনিয়া মু’মিনের জন্য কারাগার এবং কাফিরের জন্য জান্নাত।",
+   "ur": "دنیا مومن کا قید خانہ اور کافر کی جنت ہے۔",
+   "id": "Dunia adalah penjara bagi orang beriman dan surga bagi orang kafir.",
+   "tr": "Dünya müminin zindanı, kâfirin cennetidir.",
+   "fr": "Ce monde est une prison pour le croyant et un paradis pour le mécréant."
+  },
+  {
+   "source": "Sahih al-Bukhari 10",
+   "ar": "المسلم من سلم المسلمون من لسانه ويده",
+   "en": "The Muslim is the one from whose tongue and hand the Muslims are safe.",
+   "bn": "প্রকৃত মুসলিম সে, যার জিহ্বা ও হাত থেকে অন্য মুসলিমরা নিরাপদ থাকে।",
+   "ur": "مسلمان وہ ہے جس کی زبان اور ہاتھ سے مسلمان محفوظ رہیں۔",
+   "id": "Seorang muslim adalah orang yang kaum muslimin selamat dari lisan dan tangannya.",
+   "tr": "Müslüman, dilinden ve elinden Müslümanların emin olduğu kimsedir.",
+   "fr": "Le musulman est celui dont la langue et la main ne font aucun mal aux musulmans."
+  },
+  {
+   "source": "Sahih Muslim 55",
+   "ar": "الدين النصيحة",
+   "en": "The religion is sincerity.",
+   "bn": "দ্বীন হলো কল্যাণ কামনা।",
+   "ur": "دین خیر خواہی کا نام ہے۔",
+   "id": "Agama itu adalah nasihat.",
+   "tr": "Din nasihattir.",
+   "fr": "La religion, c'est le bon conseil."
+  },
+  {
+   "source": "Jami` at-Tirmidhi 2518",
+   "ar": "دع ما يريبك إلى ما لا يريبك",
+   "en": "Leave what makes you doubt for what does not make you doubt.",
+   "bn": "যা তোমাকে সন্দেহে ফেলে তা ছেড়ে দাও, যাতে সন্দেহ নেই তা গ্রহণ করো।",
+   "ur": "جو چیز تمہیں شک میں ڈالے اسے چھوڑ کر وہ اختیار کرو جو شک میں نہ ڈالے۔",
+   "id": "Tinggalkanlah apa yang meragukanmu menuju apa yang tidak meragukanmu.",
+   "tr": "Sana şüphe veren şeyi bırak, şüphe vermeyene bak.",
+   "fr": "Laisse ce qui te fait douter pour ce qui ne te fait pas douter."
+  },
+  {
+   "source": "Jami` at-Tirmidhi 2317",
+   "ar": "من حسن إسلام المرء تركه ما لا يعنيه",
+   "en": "Part of the excellence of a person's Islam is leaving what does not concern him.",
+   "bn": "অনর্থক বিষয় ত্যাগ করা মানুষের ইসলামের সৌন্দর্যের অংশ।",
+   "ur": "آدمی کے اسلام کی خوبی میں سے ہے کہ وہ لایعنی باتیں چھوڑ دے۔",
+   "id": "Di antara tanda baiknya Islam seseorang adalah meninggalkan apa yang tidak bermanfaat baginya.",
+   "tr": "Kişinin kendisini ilgilendirmeyen şeyi terk etmesi, Müslümanlığının güzelliğindendir.",
+   "fr": "Fait partie de l'excellence de l'islam d'une personne le fait de délaisser ce qui ne la regarde pas."
+  },
+  {
+   "source": "Sahih al-Bukhari 6116",
+   "ar": "لا تغضب",
+   "en": "Do not become angry.",
+   "bn": "রাগ করো না।",
+   "ur": "غصہ نہ کرو۔",
+   "id": "Janganlah engkau marah.",
+   "tr": "Öfkelenme.",
+   "fr": "Ne te mets pas en colère."
+  },
+  {
+   "source": "Jami` at-Tirmidhi 1987",
+   "ar": "اتق الله حيثما كنت، وأتبع السيئة الحسنة تمحها، وخالق الناس بخلق حسن",
+   "en": "Fear Allah wherever you are, follow a bad deed with a good one and it will erase it, and treat people with good character.",
+   "bn": "যেখানেই থাকো আল্লাহকে ভয় করো, মন্দ কাজের পর ভালো কাজ করো, তা মন্দকে মুছে দেবে, আর মানুষের সাথে উত্তম আচরণ করো।",
+   "ur": "جہاں بھی رہو اللہ سے ڈرو، برائی کے بعد نیکی کرو وہ اسے مٹا دے گی، اور لوگوں سے اچھے اخلاق سے پیش آؤ۔",
+   "id": "Bertakwalah kepada Allah di mana pun engkau berada, iringilah keburukan dengan kebaikan niscaya ia menghapusnya, dan pergaulilah manusia dengan akhlak yang baik.",
+   "tr": "Nerede olursan ol Allah'tan kork, kötülüğün ardından onu silecek bir iyilik yap ve insanlara güzel ahlakla davran.",
+   "fr": "Crains Allah où que tu sois, fais suivre la mauvaise action d'une bonne qui l'effacera, et comporte-toi avec les gens d'une belle manière."
+  },
+  {
+   "source": "Sahih Muslim 38",
+   "ar": "قل آمنت بالله فاستقم",
+   "en": "Say, \"I believe in Allah,\" and then be steadfast.",
+   "bn": "বলো, আমি আল্লাহর প্রতি ঈমান আনলাম; তারপর এর উপর অবিচল থাকো।",
+   "ur": "کہو: میں اللہ پر ایمان لایا، پھر اس پر ثابت قدم رہو۔",
+   "id": "Katakanlah: Aku beriman kepada Allah, kemudian istiqamahlah.",
+   "tr": "\"Allah'a iman ettim\" de, sonra dosdoğru ol.",
+   "fr": "Dis : « Je crois en Allah », puis sois droit."
+  },
+  {
+   "source": "Sahih Muslim 91",
+   "ar": "إن الله جميل يحب الجمال",
+   "en": "Allah is beautiful and He loves beauty.",
+   "bn": "আল্লাহ সুন্দর, তিনি সৌন্দর্য ভালোবাসেন।",
+   "ur": "اللہ خوبصورت ہے اور خوبصورتی کو پسند کرتا ہے۔",
+   "id": "Sesungguhnya Allah itu indah dan mencintai keindahan.",
+   "tr": "Allah güzeldir, güzelliği sever.",
+   "fr": "Allah est beau et Il aime la beauté."
+  },
+  {
+   "source": "Sahih Muslim 2588",
+   "ar": "ما نقصت صدقة من مال",
+   "en": "Charity does not decrease wealth.",
+   "bn": "সদকা করলে সম্পদ কমে না।",
+   "ur": "صدقہ مال میں کمی نہیں کرتا۔",
+   "id": "Sedekah tidak akan mengurangi harta.",
+   "tr": "Sadaka malı eksiltmez.",
+   "fr": "L'aumône ne diminue en rien les biens."
+  },
+  {
+   "source": "Sahih Muslim 1893",
+   "ar": "من دل على خير فله مثل أجر فاعله",
+   "en": "Whoever guides someone to goodness will have a reward like the one who does it.",
+   "bn": "যে কাউকে কোনো ভালো কাজের পথ দেখায়, সে সেই কাজ সম্পাদনকারীর সমান সওয়াব পায়।",
+   "ur": "جس نے کسی نیکی کی طرف رہنمائی کی، اسے اس نیکی کرنے والے جیسا اجر ملے گا۔",
+   "id": "Barangsiapa menunjukkan kepada kebaikan, maka baginya pahala seperti pahala orang yang mengerjakannya.",
+   "tr": "Kim bir hayra yol gösterirse, ona o hayrı yapanın sevabı kadar sevap vardır.",
+   "fr": "Celui qui guide vers un bien obtient une récompense pareille à celle de celui qui l'accomplit."
+  },
+  {
+   "source": "Sahih al-Bukhari 6117",
+   "ar": "الحياء لا يأتي إلا بخير",
+   "en": "Modesty brings nothing but good.",
+   "bn": "লজ্জাশীলতা কল্যাণ ছাড়া আর কিছুই বয়ে আনে না।",
+   "ur": "حیا خیر ہی لاتی ہے۔",
+   "id": "Rasa malu tidak mendatangkan sesuatu kecuali kebaikan.",
+   "tr": "Hayâ ancak hayır getirir.",
+   "fr": "La pudeur n'apporte que du bien."
+  },
+  {
+   "source": "Sahih al-Bukhari 481",
+   "ar": "إن المؤمن للمؤمن كالبنيان يشد بعضه بعضا",
+   "en": "The believers are like a building whose parts support one another.",
+   "bn": "এক মু’মিন অপর মু’মিনের জন্য একটি দালানের মতো, যার এক অংশ অপর অংশকে মজবুত করে।",
+   "ur": "مومن مومن کے لیے عمارت کی طرح ہے جس کا ایک حصہ دوسرے حصے کو مضبوط کرتا ہے۔",
+   "id": "Seorang mukmin bagi mukmin lainnya seperti bangunan yang saling menguatkan satu sama lain.",
+   "tr": "Mümin mümin için, parçaları birbirini destekleyen bir bina gibidir.",
+   "fr": "Le croyant est pour le croyant comme un édifice dont les parties se soutiennent mutuellement."
+  },
+  {
+   "source": "Sahih al-Bukhari 7376",
+   "ar": "لا يرحم الله من لا يرحم الناس",
+   "en": "Whoever is not merciful to people, Allah will not be merciful to him.",
+   "bn": "যে মানুষের প্রতি দয়া করে না, আল্লাহ তার প্রতি দয়া করেন না।",
+   "ur": "جو لوگوں پر رحم نہیں کرتا اللہ اس پر رحم نہیں کرتا۔",
+   "id": "Allah tidak akan menyayangi orang yang tidak menyayangi manusia.",
+   "tr": "İnsanlara merhamet etmeyene Allah merhamet etmez.",
+   "fr": "Allah ne fait pas miséricorde à celui qui n'est pas miséricordieux envers les gens."
+  },
+  {
+   "source": "Jami` at-Tirmidhi 1924",
+   "ar": "الراحمون يرحمهم الرحمن، ارحموا من في الأرض يرحمكم من في السماء",
+   "en": "The merciful are shown mercy by the Most Merciful. Be merciful to those on earth, and the One above the heavens will be merciful to you.",
+   "bn": "দয়াশীলদের প্রতি পরম দয়াময় দয়া করেন। তোমরা পৃথিবীবাসীর প্রতি দয়া করো, তাহলে আসমানের অধিপতি তোমাদের প্রতি দয়া করবেন।",
+   "ur": "رحم کرنے والوں پر رحمن رحم کرتا ہے۔ تم زمین والوں پر رحم کرو، آسمان والا تم پر رحم کرے گا۔",
+   "id": "Orang-orang yang penyayang akan disayangi oleh Ar-Rahman. Sayangilah yang ada di bumi, niscaya Yang di langit akan menyayangi kalian.",
+   "tr": "Merhametlilere Rahmân merhamet eder. Yerdekilere merhamet edin ki göktekiler de size merhamet etsin.",
+   "fr": "Les miséricordieux, le Tout Miséricordieux leur fait miséricorde. Soyez miséricordieux envers ceux qui sont sur terre, Celui qui est au ciel vous fera miséricorde."
+  },
+  {
+   "source": "Sahih al-Bukhari 6412",
+   "ar": "نعمتان مغبون فيهما كثير من الناس الصحة والفراغ",
+   "en": "There are two blessings that many people lose out on: good health and free time.",
+   "bn": "দুটি নিয়ামত আছে, যাতে অধিকাংশ মানুষ ক্ষতিগ্রস্ত: সুস্থতা ও অবসর।",
+   "ur": "دو نعمتیں ایسی ہیں جن میں اکثر لوگ دھوکے میں ہیں: صحت اور فراغت۔",
+   "id": "Dua kenikmatan yang banyak manusia tertipu padanya: kesehatan dan waktu luang.",
+   "tr": "İki nimet vardır ki insanların çoğu onlarda aldanmıştır: sağlık ve boş vakit.",
+   "fr": "Deux bienfaits dont beaucoup de gens sont lésés : la santé et le temps libre."
+  },
+  {
+   "source": "Sahih Muslim 2999",
+   "ar": "عجبا لأمر المؤمن إن أمره كله خير",
+   "en": "How wonderful is the affair of the believer, for all of it is good for him.",
+   "bn": "মু’মিনের অবস্থা কতই না বিস্ময়কর! তার সব কিছুই তার জন্য কল্যাণকর।",
+   "ur": "مومن کا معاملہ عجیب ہے، اس کا ہر معاملہ اس کے لیے بھلائی ہے۔",
+   "id": "Sungguh menakjubkan urusan seorang mukmin, sesungguhnya semua urusannya adalah baik.",
+   "tr": "Müminin durumu ne hoştur! Onun her işi kendisi için hayırdır.",
+   "fr": "Que l'affaire du croyant est étonnante ! Tout ce qui lui arrive est un bien pour lui."
+  },
+  {
+   "source": "Jami` at-Tirmidhi 3895",
+   "ar": "خيركم خيركم لأهله",
+   "en": "The best of you are those who are best to their families.",
+   "bn": "তোমাদের মধ্যে সে-ই উত্তম, যে তার পরিবারের কাছে উত্তম।",
+   "ur": "تم میں سب سے بہتر وہ ہے جو اپنے گھر والوں کے لیے سب سے بہتر ہو۔",
+   "id": "Sebaik-baik kalian adalah yang paling baik kepada keluarganya.",
+   "tr": "Sizin en hayırlınız, ailesine karşı en hayırlı olanınızdır.",
+   "fr": "Le meilleur d'entre vous est le meilleur envers sa famille."
+  },
+  {
+   "source": "Sunan Ibn Majah 224",
+   "ar": "طلب العلم فريضة على كل مسلم",
+   "en": "Seeking knowledge is an obligation upon every Muslim.",
+   "bn": "জ্ঞান অর্জন করা প্রত্যেক মুসলিমের উপর ফরজ।",
+   "ur": "علم حاصل کرنا ہر مسلمان پر فرض ہے۔",
+   "id": "Menuntut ilmu adalah kewajiban bagi setiap muslim.",
+   "tr": "İlim öğrenmek her Müslümana farzdır.",
+   "fr": "La recherche du savoir est une obligation pour chaque musulman."
+  },
+  {
+   "source": "Jami` at-Tirmidhi 2969",
+   "ar": "الدعاء هو العبادة",
+   "en": "Supplication is worship.",
+   "bn": "দোয়াই হলো ইবাদত।",
+   "ur": "دعا ہی عبادت ہے۔",
+   "id": "Doa adalah ibadah.",
+   "tr": "Dua ibadetin ta kendisidir.",
+   "fr": "L'invocation, c'est l'adoration."
+  },
+  {
+   "source": "Sahih Muslim 482",
+   "ar": "أقرب ما يكون العبد من ربه وهو ساجد فأكثروا الدعاء",
+   "en": "The closest a servant is to his Lord is when he is in prostration, so supplicate much.",
+   "bn": "বান্দা তার রবের সবচেয়ে নিকটে থাকে যখন সে সিজদায় থাকে; তাই তোমরা বেশি বেশি দোয়া করো।",
+   "ur": "بندہ اپنے رب کے سب سے زیادہ قریب سجدے کی حالت میں ہوتا ہے، لہٰذا کثرت سے دعا کرو۔",
+   "id": "Keadaan seorang hamba paling dekat dengan Rabbnya adalah ketika ia sujud, maka perbanyaklah doa.",
+   "tr": "Kulun Rabbine en yakın olduğu an secdede olduğu andır; öyleyse duayı çoğaltın.",
+   "fr": "Le serviteur n'est jamais aussi proche de son Seigneur que lorsqu'il est prosterné : multipliez donc les invocations."
+  },
+  {
+   "source": "Sahih al-Bukhari 574",
+   "ar": "من صلى البردين دخل الجنة",
+   "en": "Whoever prays the two cool prayers, Fajr and Asr, will enter Paradise.",
+   "bn": "যে দুই শীতল সময়ের সালাত (ফজর ও আসর) আদায় করে, সে জান্নাতে প্রবেশ করবে।",
+   "ur": "جس نے دو ٹھنڈے وقتوں کی نمازیں (فجر اور عصر) پڑھیں وہ جنت میں داخل ہوگا۔",
+   "id": "Barangsiapa shalat dua waktu yang sejuk (Subuh dan Ashar), ia akan masuk surga.",
+   "tr": "Kim iki serin vakit namazını (sabah ve ikindi) kılarsa cennete girer.",
+   "fr": "Celui qui prie les deux prières fraîches (Fajr et Asr) entrera au Paradis."
+  },
+  {
+   "source": "Sahih al-Bukhari 7405",
+   "ar": "يقول الله تعالى أنا عند ظن عبدي بي",
+   "en": "Allah says: I am as My servant thinks of Me.",
+   "bn": "আল্লাহ বলেন: আমার বান্দা আমার প্রতি যেমন ধারণা রাখে, আমি তেমনই।",
+   "ur": "اللہ تعالیٰ فرماتا ہے: میں اپنے بندے کے گمان کے مطابق ہوں جو وہ میرے بارے میں رکھتا ہے۔",
+   "id": "Allah berfirman: Aku sesuai dengan persangkaan hamba-Ku kepada-Ku.",
+   "tr": "Allah buyurur: Ben kulumun beni zannettiği gibiyim.",
+   "fr": "Allah dit : Je suis tel que Mon serviteur pense de Moi."
+  },
+  {
+   "source": "Jami` at-Tirmidhi 2485",
+   "ar": "أيها الناس أفشوا السلام وأطعموا الطعام وصلوا والناس نيام تدخلون الجنة بسلام",
+   "en": "O people, spread peace, feed people, and pray at night while people sleep, and you will enter Paradise in peace.",
+   "bn": "হে মানুষ! সালামের প্রসার ঘটাও, খাবার খাওয়াও এবং মানুষ যখন ঘুমিয়ে থাকে তখন সালাত আদায় করো, তাহলে নিরাপদে জান্নাতে প্রবেশ করবে।",
+   "ur": "لوگو! سلام پھیلاؤ، کھانا کھلاؤ اور رات کو جب لوگ سو رہے ہوں نماز پڑھو، تم سلامتی کے ساتھ جنت میں داخل ہو جاؤ گے۔",
+   "id": "Wahai manusia, sebarkanlah salam, berilah makan, dan shalatlah di malam hari ketika manusia tidur, niscaya kalian masuk surga dengan selamat.",
+   "tr": "Ey insanlar! Selamı yayın, yemek yedirin, insanlar uyurken namaz kılın; selametle cennete girersiniz.",
+   "fr": "Ô gens ! Répandez le salut, donnez à manger et priez la nuit pendant que les gens dorment, vous entrerez au Paradis en paix."
+  },
+  {
+   "source": "Sahih Muslim 2664",
+   "ar": "المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف وفي كل خير",
+   "en": "The strong believer is better and more beloved to Allah than the weak believer, and in both there is good.",
+   "bn": "শক্তিশালী মু’মিন দুর্বল মু’মিনের চেয়ে আল্লাহর কাছে উত্তম ও অধিক প্রিয়; তবে উভয়ের মধ্যেই কল্যাণ আছে।",
+   "ur": "طاقتور مومن اللہ کے نزدیک کمزور مومن سے بہتر اور زیادہ محبوب ہے، اور بھلائی دونوں میں ہے۔",
+   "id": "Mukmin yang kuat lebih baik dan lebih dicintai Allah daripada mukmin yang lemah, dan pada keduanya ada kebaikan.",
+   "tr": "Güçlü mümin, Allah katında zayıf müminden daha hayırlı ve daha sevimlidir; ama her ikisinde de hayır vardır.",
+   "fr": "Le croyant fort est meilleur et plus aimé d'Allah que le croyant faible, et en chacun il y a du bien."
+  },
+  {
+   "source": "Sunan Abi Dawud 4833",
+   "ar": "الرجل على دين خليله فلينظر أحدكم من يخالل",
+   "en": "A person follows the way of his close friend, so let each of you look at whom he befriends.",
+   "bn": "মানুষ তার বন্ধুর পথে চলে; তাই তোমাদের প্রত্যেকে যেন দেখে, সে কার সাথে বন্ধুত্ব করছে।",
+   "ur": "آدمی اپنے دوست کے دین پر ہوتا ہے، لہٰذا تم میں سے ہر ایک دیکھے کہ وہ کس سے دوستی کر رہا ہے۔",
+   "id": "Seseorang mengikuti agama teman dekatnya, maka hendaklah setiap kalian melihat siapa yang ia jadikan teman.",
+   "tr": "Kişi dostunun dini üzeredir; o halde her biriniz kiminle dost olduğuna baksın.",
+   "fr": "L'homme suit la religion de son ami intime ; que chacun de vous regarde donc qui il prend pour ami."
+  },
+  {
+   "source": "Sunan Ibn Majah 2443",
+   "ar": "أعطوا الأجير أجره قبل أن يجف عرقه",
+   "en": "Give the worker his wages before his sweat dries.",
+   "bn": "শ্রমিকের ঘাম শুকানোর আগেই তার মজুরি দিয়ে দাও।",
+   "ur": "مزدور کو اس کی مزدوری اس کا پسینہ خشک ہونے سے پہلے دے دو۔",
+   "id": "Berikanlah upah pekerja sebelum keringatnya kering.",
+   "tr": "İşçiye ücretini teri kurumadan verin.",
+   "fr": "Donnez au travailleur son salaire avant que sa sueur ne sèche."
+  },
+  {
+   "source": "Sahih al-Bukhari 450",
+   "ar": "من بنى مسجدا يبتغي به وجه الله بنى الله له مثله في الجنة",
+   "en": "Whoever builds a mosque for the sake of Allah, Allah will build for him a house like it in Paradise.",
+   "bn": "যে আল্লাহর সন্তুষ্টির জন্য একটি মসজিদ নির্মাণ করে, আল্লাহ তার জন্য জান্নাতে অনুরূপ একটি ঘর নির্মাণ করেন।",
+   "ur": "جس نے اللہ کی رضا کے لیے مسجد بنائی، اللہ اس کے لیے جنت میں ویسا ہی گھر بنائے گا۔",
+   "id": "Barangsiapa membangun masjid karena mengharap wajah Allah, Allah akan membangun untuknya yang semisal di surga.",
+   "tr": "Kim Allah rızası için bir mescid yaparsa, Allah da ona cennette benzerini yapar.",
+   "fr": "Celui qui bâtit une mosquée pour la face d'Allah, Allah lui bâtit son pareil au Paradis."
+  },
+  {
+   "source": "Sahih Muslim 2137",
+   "ar": "أحب الكلام إلى الله أربع سبحان الله والحمد لله ولا إله إلا الله والله أكبر",
+   "en": "The words most beloved to Allah are four: SubhanAllah, Alhamdulillah, La ilaha illallah and Allahu Akbar.",
+   "bn": "আল্লাহর কাছে সবচেয়ে প্রিয় বাক্য চারটি: সুবহানাল্লাহ, আলহামদুলিল্লাহ, লা ইলাহা ইল্লাল্লাহ ও আল্লাহু আকবার।",
+   "ur": "اللہ کو سب سے زیادہ محبوب چار کلمے ہیں: سبحان اللہ، الحمد للہ، لا الٰہ الا اللہ اور اللہ اکبر۔",
+   "id": "Ucapan yang paling dicintai Allah ada empat: Subhanallah, Alhamdulillah, La ilaha illallah, dan Allahu Akbar.",
+   "tr": "Allah'a en sevimli söz dörttür: Sübhanallah, Elhamdülillah, Lâ ilâhe illallah ve Allahu ekber.",
+   "fr": "Les paroles les plus aimées d'Allah sont quatre : Subhan Allah, Al-hamdu lillah, La ilaha illa Allah et Allahu akbar."
+  },
+  {
+   "source": "Sahih al-Bukhari 6406",
+   "ar": "كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله العظيم، سبحان الله وبحمده",
+   "en": "Two words are light on the tongue, heavy on the scale and beloved to the Most Merciful: SubhanAllahil-Azim, SubhanAllahi wa bihamdihi.",
+   "bn": "দুটি বাক্য জিহ্বায় হালকা, পাল্লায় ভারী এবং দয়াময়ের কাছে প্রিয়: সুবহানাল্লাহিল আযীম, সুবহানাল্লাহি ওয়া বিহামদিহী।",
+   "ur": "دو کلمے زبان پر ہلکے، ترازو میں بھاری اور رحمن کو محبوب ہیں: سبحان اللہ العظیم، سبحان اللہ وبحمدہ۔",
+   "id": "Dua kalimat ringan di lisan, berat di timbangan, dan dicintai Ar-Rahman: Subhanallahil 'azhim, Subhanallahi wa bihamdihi.",
+   "tr": "İki kelime vardır ki dile hafif, mizanda ağır ve Rahmân'a sevimlidir: Sübhânallâhil-azîm, Sübhânallâhi ve bihamdihî.",
+   "fr": "Deux paroles légères sur la langue, lourdes dans la balance et aimées du Tout Miséricordieux : Subhan Allah al-'Azim, Subhan Allah wa bihamdihi."
+  },
+  {
+   "source": "Sahih al-Bukhari 38",
+   "ar": "من صام رمضان إيمانا واحتسابا غفر له ما تقدم من ذنبه",
+   "en": "Whoever fasts Ramadan out of faith and seeking reward, his past sins will be forgiven.",
+   "bn": "যে ঈমানের সাথে সওয়াবের আশায় রমজানের সিয়াম পালন করে, তার পূর্বের গুনাহ ক্ষমা করে দেওয়া হয়।",
+   "ur": "جس نے ایمان اور ثواب کی نیت سے رمضان کے روزے رکھے، اس کے پچھلے گناہ معاف کر دیے جاتے ہیں۔",
+   "id": "Barangsiapa berpuasa Ramadan karena iman dan mengharap pahala, diampuni dosa-dosanya yang telah lalu.",
+   "tr": "Kim inanarak ve sevabını Allah'tan umarak Ramazan orucunu tutarsa, geçmiş günahları bağışlanır.",
+   "fr": "Celui qui jeûne le Ramadan avec foi et en espérant la récompense, ses péchés passés lui sont pardonnés."
+  },
+  {
+   "source": "Sahih Muslim 2594",
+   "ar": "إن الرفق لا يكون في شيء إلا زانه ولا ينزع من شيء إلا شانه",
+   "en": "Gentleness is not found in anything except that it beautifies it, and it is not taken from anything except that it disfigures it.",
+   "bn": "কোমলতা যে জিনিসে থাকে তাকে সুন্দর করে, আর যে জিনিস থেকে তা সরিয়ে নেওয়া হয় তাকে কলুষিত করে।",
+   "ur": "نرمی جس چیز میں ہو اسے زینت دیتی ہے، اور جس چیز سے نکال دی جائے اسے عیب دار کر دیتی ہے۔",
+   "id": "Kelembutan tidaklah ada pada sesuatu kecuali menghiasinya, dan tidaklah dicabut dari sesuatu kecuali memperburuknya.",
+   "tr": "Yumuşaklık bir şeyde olursa onu güzelleştirir, bir şeyden çekilip alınırsa onu çirkinleştirir.",
+   "fr": "La douceur ne se trouve en aucune chose sans l'embellir, et elle n'est retirée d'aucune chose sans l'enlaidir."
+  },
+  {
+   "source": "Sahih al-Bukhari 35",
+   "ar": "من يقم ليلة القدر إيمانا واحتسابا غفر له ما تقدم من ذنبه",
+   "en": "Whoever establishes the prayers on the night of Qadr out of sincere faith and hoping for Allah's reward, all his past sins will be forgiven.",
+   "bn": "যে ঈমানের সাথে সওয়াবের আশায় কদরের রাতে ইবাদত করে, তার পূর্বের গুনাহ ক্ষমা করে দেওয়া হয়।",
+   "ur": "جس نے ایمان اور ثواب کی نیت سے شب قدر میں قیام کیا، اس کے پچھلے گناہ معاف کر دیے جاتے ہیں۔",
+   "id": "Barangsiapa menghidupkan Lailatul Qadar karena iman dan mengharap pahala, diampuni dosa-dosanya yang telah lalu.",
+   "tr": "Kim inanarak ve sevabını umarak Kadir gecesini ibadetle geçirirse, geçmiş günahları bağışlanır.",
+   "fr": "Celui qui veille la Nuit du Destin avec foi et en espérant la récompense, ses péchés passés lui sont pardonnés."
+  },
+  {
+   "source": "Sahih al-Bukhari 37",
+   "ar": "من قام رمضان إيمانا واحتسابا غفر له ما تقدم من ذنبه",
+   "en": "Whoever prays during the nights of Ramadan out of sincere faith and hoping for Allah's reward, all his past sins will be forgiven.",
+   "bn": "যে ঈমানের সাথে সওয়াবের আশায় রমজানের রাতে সালাত আদায় করে, তার পূর্বের গুনাহ ক্ষমা করে দেওয়া হয়।",
+   "ur": "جس نے ایمان اور ثواب کی نیت سے رمضان کی راتوں میں قیام کیا، اس کے پچھلے گناہ معاف کر دیے جاتے ہیں۔",
+   "id": "Barangsiapa shalat malam di bulan Ramadan karena iman dan mengharap pahala, diampuni dosa-dosanya yang telah lalu.",
+   "tr": "Kim inanarak ve sevabını umarak Ramazan gecelerini namazla geçirirse, geçmiş günahları bağışlanır.",
+   "fr": "Celui qui prie les nuits du Ramadan avec foi et en espérant la récompense, ses péchés passés lui sont pardonnés."
+  },
+  {
+   "source": "Sahih al-Bukhari 1898",
+   "ar": "إذا جاء رمضان فتحت أبواب الجنة",
+   "en": "When Ramadan begins, the gates of Paradise are opened.",
+   "bn": "রমজান এলে জান্নাতের দরজাগুলো খুলে দেওয়া হয়।",
+   "ur": "جب رمضان آتا ہے تو جنت کے دروازے کھول دیے جاتے ہیں۔",
+   "id": "Apabila Ramadan datang, pintu-pintu surga dibuka.",
+   "tr": "Ramazan gelince cennetin kapıları açılır.",
+   "fr": "Quand vient le Ramadan, les portes du Paradis sont ouvertes."
+  },
+  {
+   "source": "Sahih al-Bukhari 2017",
+   "ar": "تحروا ليلة القدر في الوتر من العشر الأواخر من رمضان",
+   "en": "Search for the Night of Qadr in the odd nights of the last ten days of Ramadan.",
+   "bn": "রমজানের শেষ দশকের বেজোড় রাতগুলোতে লাইলাতুল কদর অনুসন্ধান করো।",
+   "ur": "شب قدر کو رمضان کے آخری عشرے کی طاق راتوں میں تلاش کرو۔",
+   "id": "Carilah Lailatul Qadar pada malam-malam ganjil di sepuluh malam terakhir Ramadan.",
+   "tr": "Kadir gecesini Ramazan'ın son on gününün tek gecelerinde arayın.",
+   "fr": "Recherchez la Nuit du Destin dans les nuits impaires des dix dernières nuits du Ramadan."
+  },
+  {
+   "source": "Sahih al-Bukhari 2067",
+   "ar": "من سره أن يبسط له رزقه أو ينسأ له في أثره فليصل رحمه",
+   "en": "Whoever desires more provision and a longer life should keep good relations with his relatives.",
+   "bn": "যে চায় তার রিজিক বাড়ুক এবং আয়ু দীর্ঘ হোক, সে যেন আত্মীয়তার সম্পর্ক বজায় রাখে।",
+   "ur": "جو چاہے کہ اس کی روزی کشادہ ہو اور عمر دراز ہو، وہ صلہ رحمی کرے۔",
+   "id": "Barangsiapa ingin diluaskan rezekinya dan dipanjangkan umurnya, hendaklah ia menyambung silaturahim.",
+   "tr": "Rızkının genişlemesini ve ömrünün uzamasını isteyen, akrabalık bağını gözetsin.",
+   "fr": "Que celui qui aime voir sa subsistance élargie et sa vie prolongée entretienne les liens de parenté."
+  },
+  {
+   "source": "Sahih al-Bukhari 645",
+   "ar": "صلاة الجماعة تفضل صلاة الفذ بسبع وعشرين درجة",
+   "en": "The prayer in congregation is twenty-seven times better than the prayer offered alone.",
+   "bn": "জামাআতে সালাত একাকী সালাতের চেয়ে সাতাশ গুণ বেশি মর্যাদার।",
+   "ur": "جماعت کی نماز اکیلے کی نماز سے ستائیس درجے افضل ہے۔",
+   "id": "Shalat berjamaah lebih utama dua puluh tujuh derajat daripada shalat sendirian.",
+   "tr": "Cemaatle kılınan namaz, tek başına kılınan namazdan yirmi yedi derece daha faziletlidir.",
+   "fr": "La prière en commun surpasse de vingt-sept degrés la prière faite seul."
+  },
+  {
+   "source": "Sahih al-Bukhari 611",
+   "ar": "إذا سمعتم النداء فقولوا مثل ما يقول المؤذن",
+   "en": "Whenever you hear the adhan, say what the mu'adhdhin is saying.",
+   "bn": "যখন তোমরা আযান শোনো, তখন মুয়াজ্জিন যা বলে তোমরাও তা-ই বলো।",
+   "ur": "جب تم اذان سنو تو وہی کہو جو مؤذن کہتا ہے۔",
+   "id": "Apabila kalian mendengar azan, ucapkanlah seperti yang diucapkan muazin.",
+   "tr": "Ezanı işittiğiniz zaman müezzinin söylediğinin aynısını söyleyin.",
+   "fr": "Quand vous entendez l'appel à la prière, répétez ce que dit le muezzin."
+  },
+  {
+   "source": "Sahih al-Bukhari 2374",
+   "ar": "لأن يحتطب أحدكم حزمة على ظهره خير له من أن يسأل أحدا فيعطيه أو يمنعه",
+   "en": "It is better for you to gather a bundle of wood and carry it on your back, and earn your living, than to ask somebody who may give you or not.",
+   "bn": "তোমাদের কারো পিঠে করে এক বোঝা লাকড়ি বহন করা, কারো কাছে চাওয়ার চেয়ে উত্তম, যে তাকে দিতেও পারে, না-ও দিতে পারে।",
+   "ur": "تم میں سے کوئی اپنی پیٹھ پر لکڑیوں کا گٹھا لائے، یہ اس سے بہتر ہے کہ کسی سے مانگے، وہ دے یا نہ دے۔",
+   "id": "Seseorang dari kalian memikul seikat kayu bakar di punggungnya lebih baik baginya daripada meminta-minta kepada orang, baik diberi atau ditolak.",
+   "tr": "Birinizin sırtında bir bağ odun taşıması, kendisine verip vermeyeceği belli olmayan birinden dilenmesinden hayırlıdır.",
+   "fr": "Que l'un de vous porte un fagot de bois sur son dos vaut mieux pour lui que de demander à quelqu'un qui lui donnera ou refusera."
+  },
+  {
+   "source": "Sahih al-Bukhari 2591",
+   "ar": "أنفقي ولا تحصي فيحصي الله عليك",
+   "en": "Give, and do not count, lest Allah count against you.",
+   "bn": "খরচ করো, হিসাব করে দিয়ো না; নইলে আল্লাহও তোমার বেলায় হিসাব করে দেবেন।",
+   "ur": "خرچ کرو اور گن گن کر نہ دو، ورنہ اللہ بھی تمہیں گن گن کر دے گا۔",
+   "id": "Berinfaklah dan jangan menghitung-hitung, nanti Allah akan menghitung-hitung pemberian-Nya kepadamu.",
+   "tr": "Harca, sayıp durma; yoksa Allah da sana sayarak verir.",
+   "fr": "Dépense et ne compte pas, sinon Allah comptera ce qu'Il te donne."
+  },
+  {
+   "source": "Sahih al-Bukhari 3250",
+   "ar": "موضع سوط في الجنة خير من الدنيا وما فيها",
+   "en": "A place in Paradise the size of a whip is better than the whole world and whatever is in it.",
+   "bn": "জান্নাতে একটি চাবুক পরিমাণ জায়গাও দুনিয়া ও তার মধ্যকার সব কিছুর চেয়ে উত্তম।",
+   "ur": "جنت میں ایک کوڑے کے برابر جگہ دنیا اور اس کی ہر چیز سے بہتر ہے۔",
+   "id": "Tempat seukuran cambuk di surga lebih baik daripada dunia dan seisinya.",
+   "tr": "Cennette bir kamçı kadar yer, dünyadan ve içindekilerden daha hayırlıdır.",
+   "fr": "Une place au Paradis de la taille d'un fouet vaut mieux que ce monde et tout ce qu'il contient."
+  },
+  {
+   "source": "Sahih al-Bukhari 5356",
+   "ar": "خير الصدقة ما كان عن ظهر غنى، وابدأ بمن تعول",
+   "en": "The best charity is that which you give when you are rich, and start with those who depend on you.",
+   "bn": "উত্তম সদকা তা-ই, যা সচ্ছল অবস্থায় দেওয়া হয়; আর যাদের ভরণপোষণ তোমার দায়িত্বে, তাদের থেকে শুরু করো।",
+   "ur": "بہترین صدقہ وہ ہے جو مالداری کی حالت میں دیا جائے، اور ان سے شروع کرو جن کی کفالت تمہارے ذمے ہے۔",
+   "id": "Sebaik-baik sedekah adalah yang diberikan dalam keadaan cukup, dan mulailah dari orang yang menjadi tanggunganmu.",
+   "tr": "Sadakanın hayırlısı, ihtiyaç fazlasından verilendir; bakmakla yükümlü olduklarından başla.",
+   "fr": "La meilleure aumône est celle donnée dans l'aisance, et commence par ceux dont tu as la charge."
+  },
+  {
+   "source": "Sahih al-Bukhari 7188",
+   "ar": "أبغض الرجال إلى الله الألد الخصم",
+   "en": "The most hated person in the sight of Allah is the most quarrelsome person.",
+   "bn": "আল্লাহর কাছে সবচেয়ে ঘৃণ্য ব্যক্তি সে, যে সবচেয়ে বেশি ঝগড়াটে।",
+   "ur": "اللہ کے نزدیک سب سے ناپسندیدہ شخص سخت جھگڑالو ہے۔",
+   "id": "Orang yang paling dibenci Allah adalah orang yang paling keras dalam bertengkar.",
+   "tr": "Allah'ın en sevmediği kişi, inatçı ve kavgacı olandır.",
+   "fr": "L'homme le plus détesté d'Allah est le querelleur obstiné."
+  },
+  {
+   "source": "Sahih al-Bukhari 7179",
+   "ar": "إن شر الناس ذو الوجهين، الذي يأتي هؤلاء بوجه وهؤلاء بوجه",
+   "en": "The worst of people is the two-faced one, who comes to some people with one face and to others with another face.",
+   "bn": "সবচেয়ে মন্দ মানুষ দুমুখো ব্যক্তি, যে এদের কাছে এক চেহারায় আসে আর ওদের কাছে আরেক চেহারায়।",
+   "ur": "سب سے برا آدمی دو رخا ہے، جو کچھ لوگوں کے پاس ایک چہرہ لے کر آتا ہے اور دوسروں کے پاس دوسرا۔",
+   "id": "Seburuk-buruk manusia adalah orang bermuka dua, yang datang kepada satu kaum dengan satu wajah dan kepada kaum lain dengan wajah lain.",
+   "tr": "İnsanların en kötüsü iki yüzlü olandır; bunlara bir yüzle, ötekilere başka bir yüzle gelir.",
+   "fr": "Le pire des gens est l'homme à deux visages, qui se présente aux uns avec un visage et aux autres avec un autre."
+  },
+  {
+   "source": "Sahih al-Bukhari 4008",
+   "ar": "الآيتان من آخر سورة البقرة من قرأهما في ليلة كفتاه",
+   "en": "The last two verses of Surat al-Baqarah: whoever recites them at night, they will suffice him.",
+   "bn": "যে রাতে সূরা বাকারার শেষ দুটি আয়াত পাঠ করে, তার জন্য এ দুটিই যথেষ্ট।",
+   "ur": "جس نے رات میں سورۂ بقرہ کی آخری دو آیتیں پڑھ لیں، وہ اس کے لیے کافی ہوں گی۔",
+   "id": "Barangsiapa membaca dua ayat terakhir surat Al-Baqarah pada malam hari, keduanya telah mencukupinya.",
+   "tr": "Kim geceleyin Bakara suresinin son iki ayetini okursa, bu ona yeter.",
+   "fr": "Celui qui récite la nuit les deux derniers versets de la sourate Al-Baqara, ils lui suffiront."
+  },
+  {
+   "source": "Sahih al-Bukhari 868",
+   "ar": "إني لأقوم إلى الصلاة وأنا أريد أن أطول فيها، فأسمع بكاء الصبي، فأتجوز في صلاتي كراهية أن أشق على أمه",
+   "en": "When I stand for prayer I want to make it long, but when I hear a child crying I shorten it, as I dislike to trouble its mother.",
+   "bn": "আমি সালাত দীর্ঘ করার ইচ্ছা নিয়ে দাঁড়াই, কিন্তু শিশুর কান্না শুনে সালাত সংক্ষিপ্ত করি, তার মায়ের কষ্ট হবে বলে।",
+   "ur": "میں نماز لمبی کرنے کے ارادے سے کھڑا ہوتا ہوں، پھر بچے کے رونے کی آواز سن کر نماز مختصر کر دیتا ہوں کہ اس کی ماں کو تکلیف نہ ہو۔",
+   "id": "Aku berdiri shalat dan ingin memanjangkannya, lalu aku mendengar tangisan bayi, maka aku mempersingkat shalatku karena tidak ingin memberatkan ibunya.",
+   "tr": "Namaza uzun tutmak niyetiyle dururum; bir çocuğun ağladığını duyunca annesine zahmet vermemek için namazımı kısa tutarım.",
+   "fr": "Je me lève pour la prière avec l'intention de la prolonger, puis j'entends un enfant pleurer et je l'abrège, ne voulant pas peiner sa mère."
+  },
+  {
+   "source": "Sahih al-Bukhari 908",
+   "ar": "إذا أقيمت الصلاة فلا تأتوها تسعون، وأتوها تمشون عليكم السكينة، فما أدركتم فصلوا، وما فاتكم فأتموا",
+   "en": "When the prayer has begun, do not run to it; walk to it calmly, pray what you catch, and complete what you missed.",
+   "bn": "সালাত শুরু হলে দৌড়ে এসো না; ধীরস্থিরভাবে হেঁটে এসো, যা পাও আদায় করো আর যা ছুটে যায় তা পূর্ণ করো।",
+   "ur": "جب نماز کھڑی ہو جائے تو دوڑتے ہوئے نہ آؤ، سکون سے چل کر آؤ، جو پاؤ پڑھ لو اور جو رہ جائے اسے پورا کر لو۔",
+   "id": "Apabila shalat telah diiqamahkan, janganlah datang dengan berlari; datanglah dengan berjalan tenang, apa yang kalian dapati shalatlah, dan yang tertinggal sempurnakanlah.",
+   "tr": "Namaz kılınmaya başlayınca ona koşarak gelmeyin; vakarla yürüyerek gelin, yetiştiğinizi kılın, kaçırdığınızı tamamlayın.",
+   "fr": "Quand la prière commence, n'y venez pas en courant ; venez en marchant avec calme, priez ce que vous rattrapez et complétez ce que vous avez manqué."
+  },
+  {
+   "source": "Sahih al-Bukhari 1190",
+   "ar": "صلاة في مسجدي هذا خير من ألف صلاة فيما سواه إلا المسجد الحرام",
+   "en": "One prayer in my mosque is better than a thousand prayers in any other mosque, except al-Masjid al-Haram.",
+   "bn": "মসজিদুল হারাম ছাড়া অন্য মসজিদের এক হাজার সালাতের চেয়ে আমার এ মসজিদে একটি সালাত উত্তম।",
+   "ur": "میری اس مسجد میں ایک نماز مسجد حرام کے سوا دوسری مسجدوں کی ہزار نمازوں سے بہتر ہے۔",
+   "id": "Satu shalat di masjidku ini lebih baik daripada seribu shalat di masjid lain, kecuali Masjidil Haram.",
+   "tr": "Benim bu mescidimde kılınan bir namaz, Mescid-i Haram hariç diğer mescidlerde kılınan bin namazdan hayırlıdır.",
+   "fr": "Une prière dans ma mosquée vaut mieux que mille prières ailleurs, sauf à la Mosquée sacrée."
+  },
+  {
+   "source": "Sahih Muslim 85",
+   "ar": "أفضل الأعمال الصلاة لوقتها وبر الوالدين",
+   "en": "The best of deeds is the prayer at its proper time, and kindness to parents.",
+   "bn": "সর্বোত্তম আমল হলো সময়মতো সালাত আদায় করা এবং পিতা-মাতার সাথে সদ্ব্যবহার করা।",
+   "ur": "سب سے افضل عمل وقت پر نماز پڑھنا اور والدین سے حسن سلوک ہے۔",
+   "id": "Amalan yang paling utama adalah shalat pada waktunya dan berbakti kepada orang tua.",
+   "tr": "Amellerin en faziletlisi, vaktinde kılınan namaz ve anne babaya iyiliktir.",
+   "fr": "Les meilleures œuvres sont la prière à son heure et la bonté envers les parents."
+  },
+  {
+   "source": "Sahih Muslim 233",
+   "ar": "الصلاة الخمس والجمعة إلى الجمعة كفارة لما بينهن ما لم تغش الكبائر",
+   "en": "The five prayers, and from one Friday prayer to the next, are an expiation for the sins between them, as long as major sins are avoided.",
+   "bn": "পাঁচ ওয়াক্ত সালাত এবং এক জুমআ থেকে আরেক জুমআ মধ্যবর্তী গুনাহের কাফফারা, যদি কবিরা গুনাহ না করা হয়।",
+   "ur": "پانچ نمازیں اور ایک جمعہ دوسرے جمعہ تک درمیانی گناہوں کا کفارہ ہیں، جب تک کبیرہ گناہوں سے بچا جائے۔",
+   "id": "Shalat lima waktu dan Jumat ke Jumat berikutnya adalah penghapus dosa di antara keduanya selama dosa-dosa besar dijauhi.",
+   "tr": "Beş vakit namaz ve bir cumadan diğer cumaya, büyük günahlardan kaçınıldıkça aralarındaki günahlara kefarettir.",
+   "fr": "Les cinq prières et d'un vendredi à l'autre expient les péchés commis entre eux, tant que les grands péchés sont évités."
+  },
+  {
+   "source": "Sahih Muslim 756",
+   "ar": "أفضل الصلاة طول القنوت",
+   "en": "The most excellent prayer is the one in which the standing is longest.",
+   "bn": "সর্বোত্তম সালাত সেটিই, যাতে দাঁড়িয়ে থাকা দীর্ঘ হয়।",
+   "ur": "سب سے افضل نماز وہ ہے جس میں قیام لمبا ہو۔",
+   "id": "Shalat yang paling utama adalah yang paling lama berdirinya.",
+   "tr": "Namazın en faziletlisi, kıyamı uzun olanıdır.",
+   "fr": "La meilleure prière est celle où la station debout est la plus longue."
+  },
+  {
+   "source": "Sahih Muslim 1163",
+   "ar": "أفضل الصيام بعد رمضان شهر الله المحرم، وأفضل الصلاة بعد الفريضة صلاة الليل",
+   "en": "The best fast after Ramadan is in Allah's month of Muharram, and the best prayer after the obligatory prayers is the prayer at night.",
+   "bn": "রমজানের পর সর্বোত্তম সিয়াম আল্লাহর মাস মুহাররমের সিয়াম, আর ফরজ সালাতের পর সর্বোত্তম সালাত রাতের সালাত।",
+   "ur": "رمضان کے بعد سب سے افضل روزے اللہ کے مہینے محرم کے ہیں، اور فرض کے بعد سب سے افضل نماز رات کی نماز ہے۔",
+   "id": "Puasa yang paling utama setelah Ramadan adalah di bulan Allah, Muharram, dan shalat yang paling utama setelah shalat wajib adalah shalat malam.",
+   "tr": "Ramazan'dan sonra en faziletli oruç Allah'ın ayı Muharrem'de tutulandır; farzdan sonra en faziletli namaz gece namazıdır.",
+   "fr": "Le meilleur jeûne après le Ramadan est celui du mois d'Allah, Muharram, et la meilleure prière après les prières obligatoires est la prière de nuit."
+  },
+  {
+   "source": "Sahih Muslim 1390",
+   "ar": "ما بين بيتي ومنبري روضة من رياض الجنة",
+   "en": "What lies between my house and my pulpit is a garden from the gardens of Paradise.",
+   "bn": "আমার ঘর ও আমার মিম্বারের মধ্যবর্তী স্থান জান্নাতের বাগানসমূহের একটি বাগান।",
+   "ur": "میرے گھر اور میرے منبر کے درمیان کی جگہ جنت کے باغوں میں سے ایک باغ ہے۔",
+   "id": "Tempat antara rumahku dan mimbarku adalah salah satu taman dari taman-taman surga.",
+   "tr": "Evimle minberim arası cennet bahçelerinden bir bahçedir.",
+   "fr": "Ce qui se trouve entre ma maison et ma chaire est un jardin parmi les jardins du Paradis."
+  },
+  {
+   "source": "Sahih Muslim 2184",
+   "ar": "إذا كنتم ثلاثة فلا يتناجى اثنان دون صاحبهما فإن ذلك يحزنه",
+   "en": "When you are three, two should not talk secretly leaving out the third, for that hurts his feelings.",
+   "bn": "যখন তোমরা তিনজন থাকো, তখন তৃতীয়জনকে বাদ দিয়ে দুজন কানাকানি করো না, কারণ এতে সে কষ্ট পায়।",
+   "ur": "جب تم تین ہو تو دو آدمی تیسرے کو چھوڑ کر سرگوشی نہ کریں، کیونکہ یہ اسے غمگین کرے گا۔",
+   "id": "Apabila kalian bertiga, janganlah dua orang berbisik tanpa melibatkan yang ketiga, karena hal itu membuatnya sedih.",
+   "tr": "Üç kişi olduğunuzda, ikiniz üçüncüyü bırakıp gizlice konuşmasın; çünkü bu onu üzer.",
+   "fr": "Quand vous êtes trois, que deux ne se parlent pas en aparté sans le troisième, car cela l'attristerait."
+  },
+  {
+   "source": "Sahih Muslim 2552",
+   "ar": "إن أبر البر صلة الولد أهل ود أبيه",
+   "en": "The finest act of goodness is to treat kindly the loved ones of one's father.",
+   "bn": "সর্বোত্তম সদাচরণ হলো পিতার প্রিয়জনদের সাথে সন্তানের সুসম্পর্ক বজায় রাখা।",
+   "ur": "سب سے بڑی نیکی یہ ہے کہ آدمی اپنے والد کے دوستوں سے حسن سلوک کرے۔",
+   "id": "Kebaikan yang paling utama adalah seorang anak menyambung hubungan dengan orang-orang yang dicintai ayahnya.",
+   "tr": "İyiliğin en güzeli, çocuğun babasının dostlarıyla ilgilenmesidir.",
+   "fr": "La plus belle des bontés est que l'enfant garde le lien avec les amis de son père."
+  },
+  {
+   "source": "Sahih Muslim 2561",
+   "ar": "لا يحل للمؤمن أن يهجر أخاه فوق ثلاثة أيام",
+   "en": "It is not permissible for a believer to stay away from his brother for more than three days.",
+   "bn": "কোনো মু’মিনের জন্য তার ভাইকে তিন দিনের বেশি ত্যাগ করে থাকা বৈধ নয়।",
+   "ur": "مومن کے لیے جائز نہیں کہ اپنے بھائی سے تین دن سے زیادہ قطع تعلق رکھے۔",
+   "id": "Tidak halal bagi seorang mukmin mendiamkan saudaranya lebih dari tiga hari.",
+   "tr": "Bir müminin, kardeşine üç günden fazla küsmesi helal değildir.",
+   "fr": "Il n'est pas permis au croyant de bouder son frère plus de trois jours."
+  },
+  {
+   "source": "Sahih Muslim 2563",
+   "ar": "لا تحاسدوا ولا تباغضوا ولا تدابروا وكونوا عباد الله إخوانا",
+   "en": "Do not envy one another, do not hate one another, do not turn away from one another, and be servants of Allah, as brothers.",
+   "bn": "তোমরা পরস্পর হিংসা করো না, বিদ্বেষ পোষণ করো না, একে অপর থেকে মুখ ফিরিয়ে নিয়ো না; আল্লাহর বান্দা হিসেবে ভাই ভাই হয়ে যাও।",
+   "ur": "آپس میں حسد نہ کرو، بغض نہ رکھو، ایک دوسرے سے منہ نہ پھیرو، اور اللہ کے بندے بھائی بھائی بن جاؤ۔",
+   "id": "Janganlah saling mendengki, jangan saling membenci, jangan saling membelakangi, dan jadilah hamba-hamba Allah yang bersaudara.",
+   "tr": "Birbirinizi kıskanmayın, birbirinize buğz etmeyin, birbirinize sırt çevirmeyin; ey Allah'ın kulları, kardeş olun.",
+   "fr": "Ne vous enviez pas, ne vous haïssez pas, ne vous tournez pas le dos, et soyez, serviteurs d'Allah, des frères."
+  },
+  {
+   "source": "Sahih Muslim 2579",
+   "ar": "إن الظلم ظلمات يوم القيامة",
+   "en": "Oppression will be darkness on the Day of Resurrection.",
+   "bn": "নিশ্চয়ই জুলুম কিয়ামতের দিন অন্ধকারে পরিণত হবে।",
+   "ur": "ظلم قیامت کے دن تاریکیاں ہوگا۔",
+   "id": "Sesungguhnya kezaliman adalah kegelapan pada hari kiamat.",
+   "tr": "Zulüm, kıyamet gününde karanlıklardır.",
+   "fr": "L'injustice sera ténèbres le Jour de la Résurrection."
+  },
+  {
+   "source": "Sahih Muslim 2948",
+   "ar": "العبادة في الهرج كهجرة إلي",
+   "en": "Worship in a time of turmoil is like emigrating to me.",
+   "bn": "ফিতনা-ফাসাদের সময় ইবাদত করা আমার কাছে হিজরত করার মতো।",
+   "ur": "فتنوں کے زمانے میں عبادت میری طرف ہجرت کرنے کی طرح ہے۔",
+   "id": "Beribadah di masa kekacauan seperti berhijrah kepadaku.",
+   "tr": "Kargaşa zamanında ibadet etmek, bana hicret etmek gibidir.",
+   "fr": "L'adoration en période de troubles est comme une émigration vers moi."
+  }
+ ]
+}

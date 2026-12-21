@@ -1,0 +1,7 @@
+.gradle/
+build/
+app/build/
+local.properties
+azan*.mp3
+azan*.m4a
+azan*.ogg

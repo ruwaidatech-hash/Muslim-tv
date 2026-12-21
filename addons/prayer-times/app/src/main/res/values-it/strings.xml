@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Orari di preghiera</string>
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Sorgere del sole</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="prayer_in">%1$s tra %2$s</string>
+    <string name="prayer_tomorrow">%1$s domani</string>
+    <string name="prayer_alert_badge">ORA DI PREGHIERA</string>
+    <string name="prayer_alert_title">Ora di preghiera: %1$s</string>
+    <string name="prayer_alert_dismiss">%1$d s</string>
+    <string name="notification_title">Ora di preghiera: %1$s</string>
+    <string name="notification_body">È l’ora della preghiera di %1$s (%2$s) a %3$s</string>
+    <string name="reminders_active">Promemoria attivi</string>
+    <string name="updated_at">aggiornato %1$s</string>
+    <string name="loading">Caricamento…</string>
+    <string name="offline">Impossibile raggiungere Aladhan. Mostro gli ultimi orari, se ci sono.</string>
+    <string name="unexpected_error">Risposta inattesa da Aladhan.</string>
+    <string name="azan_channel">Adhan</string>
+    <string name="azan_playing">Adhan: %1$s</string>
+    <string name="azan_stop">Ferma adhan</string>
+    <string name="azan_press_to_stop">Un tasto ferma l\’adhan</string>
+    <string name="azan_volume_only">I tasti volume regolano l\’audio</string>
+    <string name="azan_test_hint">OK: prova adhan</string>
+    <string name="city_title">Scegli la città</string>
+    <string name="city_hint">Nome della città</string>
+    <string name="city_search">Cerca</string>
+    <string name="city_searching">Ricerca…</string>
+    <string name="city_none">Nessuna città con questo nome</string>
+    <string name="city_change_hint">◀ Impostazioni</string>
+    <string name="iqamah">Iqama %1$s</string>
+    <string name="home_line_next">Prossima preghiera</string>
+    <string name="home_line_iqamah">%1$s · Iqamah %2$s</string>
+    <string name="home_line_next_at">%1$s %2$s ·</string>
+    <string name="home_line_time_for">Prega %1$s ora</string>
+</resources>
