@@ -35,5 +35,6 @@
     <string name="home_line_next">الصلاة القادمة</string>
     <string name="home_line_iqamah">%1$s · الإقامة %2$s</string>
     <string name="home_line_next_at">%1$s %2$s ·</string>
+    <string name="home_line_iqamah_at">الإقامة %1$s ·</string>
     <string name="home_line_time_for">صلِّ %1$s الآن</string>
 </resources>

@@ -11,7 +11,7 @@ TV, and the calculation method and Asr time follow your country.
 
 | | |
 |---|---|
-| **Prayer line on Home** | "ASR 3:52 PM", today's weather, "Maghrib 5:41 PM · in 1h 49m"; at iqamah, a gently pulsing "● Pray Maghrib now". |
+| **Prayer line on Home** | "DHUHR 12:20 PM", today's weather, "Dhuhr in 5h 15m"; then the countdown to iqamah; at iqamah a gently pulsing "● Pray Dhuhr now" for 10 minutes; then on to Asr. |
 | **Prayer times** | Your city's times from [Aladhan](https://aladhan.com), with the method and Asr school set by country (Karachi + Hanafi in Bangladesh, Pakistan and India; ISNA in North America; Umm al-Qura in Saudi Arabia; MWL elsewhere) and changeable on the TV, plus azan delay, iqamah and Jumu'ah settings. |
 | **Azan** | Mandatory, only while the TV is on: what's playing pauses behind a blur, a small box names the prayer, only volume works. Your own recordings. |
 | **Hadith wallpapers** | 81 short hadith from Bukhari, Muslim, Tirmidhi, Abu Dawud and Ibn Majah, Arabic plus Bangla, Urdu, Indonesian, Turkish, French or English, rotating without repeats. |

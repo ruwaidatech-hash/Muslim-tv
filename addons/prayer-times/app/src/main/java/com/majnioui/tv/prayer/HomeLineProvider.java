@@ -15,8 +15,9 @@ import java.util.Locale;
 
 /**
  * One line for the Clean Your TV home screen, under the clock (the launcher's game_day contract,
- * docs/modules.md): the current prayer, today's weather under it, then "Maghrib in 1h 20m" counting down to the
- * next prayer, and under it the day's five prayers as a line (day_line). The owner turns it on by naming this
+ * docs/modules.md): the prayer it is on with its azan time, today's weather under it, then the countdown to its
+ * azan, then to its iqamah, then "Pray Dhuhr now" for iqamah_live_minutes, before it moves on to the next prayer
+ * ({@link HomeLineStage#stage}); and the day's five prayers as a line (day_line). The owner turns it on by naming this
  * package in the launcher's game_day key. Read-only, exported without a permission: it holds only prayer
  * names and times, nothing private.
  */
@@ -50,34 +51,16 @@ public class HomeLineProvider extends ContentProvider {
             if (ctx.getResources().getBoolean(R.bool.reminders)) PrayerScheduler.fetchTimingsAndSchedule(ctx);
             return out;
         }
-        // Today's times as minutes after midnight: Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha. begin_: when each prayer's
-        // time begins (calculated); min_: the adhan the azan plays at (a masjid's, often later), shown on the line.
+        // Today's adhan times (the azan plays at these) and iqamah times, as minutes after midnight. Iqamah is -1
+        // where there is none (no masjid timetable and the Iqamah setting off).
         int n = PrayerScheduler.NAMES.length;
-        int[] m = new int[n], adhan = new int[n];
+        int[] adhan = new int[n], iq = new int[n];
         for (int i = 0; i < n; i++) {
             adhan[i] = p.getInt("min_" + PrayerScheduler.NAMES[i], -1);
-            m[i] = p.getInt("begin_" + PrayerScheduler.NAMES[i], adhan[i]);
-            if (m[i] < 0 || adhan[i] < 0) return out;
+            if (adhan[i] < 0) return out;
+            iq[i] = p.getInt("iqamah_" + PrayerScheduler.NAMES[i], -1);
         }
-        int fajr = m[0], sunrise = m[1], dhuhr = m[2], asr = m[3], maghrib = m[4], isha = m[5];
-        // The masjid's iqamah (-1 where there is none, e.g. a city without a masjid timetable).
-        int[] iq = new int[n];
-        for (int i = 0; i < n; i++) iq[i] = p.getInt("iqamah_" + PrayerScheduler.NAMES[i], -1);
-        int liveMin = Math.max(1, ctx.getResources().getInteger(R.integer.iqamah_live_minutes));
-        // Each prayer's window, as in Sahih Muslim 612: Fajr from true dawn until sunrise, Dhuhr from zawal until
-        // Asr, Asr until sunset, Maghrib until the twilight is gone (Isha), and Isha until the middle of the night
-        // (halfway from sunset to the next Fajr). Yesterday's Isha and tomorrow's Fajr use today's times.
-        // {name index, start, end} in minutes after today's midnight; the next prayer is the following row.
-        int midnight = maghrib + (fajr + 1440 - maghrib) / 2;
-        int[][] w = {
-            {5, isha - 1440, midnight - 1440},
-            {0, fajr, sunrise},
-            {2, dhuhr, asr},
-            {3, asr, maghrib},
-            {4, maghrib, isha},
-            {5, isha, midnight},
-            {0, fajr + 1440, sunrise + 1440},
-        };
+        int live = Math.max(1, ctx.getResources().getInteger(R.integer.iqamah_live_minutes));
         Calendar now = Calendar.getInstance();
         int nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
         Calendar day = (Calendar) now.clone();
@@ -86,70 +69,39 @@ public class HomeLineProvider extends ContentProvider {
         day.set(Calendar.SECOND, 0);
         day.set(Calendar.MILLISECOND, 0);
 
-        // From the iqamah, for iqamah_live_minutes: "MAGHRIB · IQAMAH 4:50 PM / the weather / ● Pray Maghrib now" (pulsing).
-        for (int i = 0; i < n; i++) {
-            if (iq[i] < 0 || i == 1) continue;
-            if (iq[i] <= nowMin && nowMin < iq[i] + liveMin) {
-                String pname = ctx.getString(PrayerScheduler.NAME_RES[i]);
-                long s0 = at(day, iq[i]);
-                out.addRow(new Object[] {ctx.getString(R.string.home_line_iqamah, pname, clock(ctx, iq[i])), pname, s0,
-                        at(day, iq[i] + liveMin), ctx.getColor(R.color.accent), "prayer", 30, HomeWeather.get(ctx),
-                        ctx.getString(R.string.home_line_time_for, pname), dayLine(ctx, day, adhan, i)});
-                scheduleTick(ctx, at(day, iq[i] + liveMin) + 2_000L);
-                return out;
-            }
-        }
-
-        int cur = -1, next = -1;
-        for (int i = 0; i < w.length; i++) {
-            if (w[i][1] <= nowMin && nowMin < w[i][2]) cur = i;
-        }
-        if (cur >= 0 && cur + 1 < w.length) {
-            next = cur + 1;
-        } else {
-            for (int i = 0; i < w.length; i++) {
-                if (w[i][1] > nowMin) {
-                    next = i;
-                    break;
-                }
-            }
-        }
-        if (next < 0) return out;
-
-        // Top line: the current prayer, or "Next prayer" between windows,
-        // with its adhan time: "ASR 4:35 PM".
-        String top = cur >= 0
-                ? ctx.getString(PrayerScheduler.NAME_RES[w[cur][0]]) + " " + clock(ctx, adhan[w[cur][0]])
-                : ctx.getString(R.string.home_line_next);
-        // Second line: today's weather ("-2°, feels like -7° · Wind 15 km/h NW · Cloudy").
+        int[] st = HomeLineStage.stage(adhan, iq, live, nowMin);
+        int k = st[0];
+        String pname = ctx.getString(PrayerScheduler.NAME_RES[k]);
         String weather = HomeWeather.get(ctx);
-
-        // The countdown runs to the next prayer's adhan; the home screen shows that day and time under the top line.
-        int k = w[next][0];
-        int target = adhan[k] + (w[next][1] >= 1440 ? 1440 : 0) - (w[next][1] < 0 ? 1440 : 0);
-        if (target <= nowMin) target = w[next][1];   // its adhan already passed: count to when its time begins
-        long startMs = at(day, target);
-        // Bottom line: "Maghrib 5:00 PM · in 25m" (the home screen adds "in 25m" after the word).
-        String name = ctx.getString(R.string.home_line_next_at, ctx.getString(PrayerScheduler.NAME_RES[k]),
-                clock(ctx, target));
-        out.addRow(new Object[] {top, name, startMs, startMs + 60_000L,
-                ctx.getColor(R.color.accent), "prayer", 30, weather, "",
-                dayLine(ctx, day, adhan, cur >= 1 && cur <= 5 ? w[cur][0] : -1)});
-
-        // Redraw at the next change: a window opening or closing, or the adhan.
-        int change = Integer.MAX_VALUE;
-        for (int[] x : w) {
-            if (x[1] > nowMin) change = Math.min(change, x[1]);
-            if (x[2] > nowMin) change = Math.min(change, x[2]);
+        int lit = st[4] == 0 ? k : -1;   // tomorrow's Fajr is not on today's line
+        String dayLine = dayLine(ctx, day, adhan, lit);
+        if (st[1] == HomeLineStage.LIVE) {
+            // From the iqamah (or the azan, without one), for iqamah_live_minutes:
+            // "DHUHR · IQAMAH 12:45 PM / the weather / ● Pray Dhuhr now" (pulsing).
+            String top = iq[k] >= 0 && st[2] == iq[k]
+                    ? ctx.getString(R.string.home_line_iqamah, pname, clock(ctx, st[2]))
+                    : pname + " " + clock(ctx, adhan[k]);
+            out.addRow(new Object[] {top, pname, at(day, st[2]), at(day, st[3]), ctx.getColor(R.color.accent), "prayer",
+                    30, weather, ctx.getString(R.string.home_line_time_for, pname), dayLine});
+        } else {
+            // Waiting for the azan: "DHUHR 12:20 PM / weather / Dhuhr in 5h 15m". From the azan until the iqamah:
+            // "DHUHR 12:20 PM / weather / Iqamah 12:45 PM · in 25m". The home screen adds "in 25m" after the word.
+            String word = st[1] == HomeLineStage.TO_IQAMAH ? ctx.getString(R.string.home_line_iqamah_at, clock(ctx, st[2])) : pname;
+            long startMs = at(day, st[2]);
+            out.addRow(new Object[] {pname + " " + clock(ctx, adhan[k]), word, startMs, startMs + 60_000L,
+                    ctx.getColor(R.color.accent), "prayer", 30, weather, "", dayLine});
         }
-        if (target > nowMin) change = Math.min(change, target);
-        for (int i = 0; i < n; i++) if (iq[i] > nowMin) change = Math.min(change, iq[i]);
-        if (change != Integer.MAX_VALUE) scheduleTick(ctx, at(day, change) + 2_000L);
+        // Redraw at the next change: an azan, an iqamah, or the end of a "Pray now".
+        int change = Integer.MAX_VALUE;
+        for (int i : HomeLineStage.DAY) {
+            for (int t : new int[] {adhan[i], iq[i], (iq[i] > adhan[i] ? iq[i] : adhan[i]) + live}) {
+                if (t > nowMin) change = Math.min(change, t);
+            }
+        }
+        if (change == Integer.MAX_VALUE) change = 1440;   // midnight: tomorrow's times
+        scheduleTick(ctx, at(day, change) + 2_000L);
         return out;
     }
-
-    /** The five prayers in order, Sunrise left out. */
-    private static final int[] DAY = {0, 2, 3, 4, 5};
 
     /**
      * day_line for the home screen: one prayer a line, "Asr TAB 3:39 PM TAB epoch ms TAB now", with "now" on the
@@ -157,7 +109,7 @@ public class HomeLineProvider extends ContentProvider {
      */
     static String dayLine(Context ctx, Calendar day, int[] adhan, int current) {
         StringBuilder b = new StringBuilder();
-        for (int k : DAY) {
+        for (int k : HomeLineStage.DAY) {
             if (b.length() > 0) b.append('\n');
             b.append(ctx.getString(PrayerScheduler.NAME_RES[k])).append('\t').append(clock(ctx, adhan[k])).append('\t')
                     .append(at(day, adhan[k])).append('\t').append(k == current ? "now" : "");

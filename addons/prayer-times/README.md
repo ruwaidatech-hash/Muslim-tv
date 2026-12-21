@@ -78,9 +78,17 @@ day and kept on the TV. Empty in this copy: calculated times and the TV's settin
 
 With `home_line` on and the launcher's `game_day` key set to `com.majnioui.tv.prayer` (in
 `launcher/app/src/main/res/values/config.xml` or a theme), the Clean Your TV home screen shows one line under its
-clock: the current prayer and its time ("ASR 4:35 PM"), the weather, and the next prayer with a countdown
-("Maghrib 5:00 PM · in 25m"). From each iqamah, for `iqamah_live_minutes`, it reads "MAGHRIB · IQAMAH 5:05 PM"
-over a pulsing "● Pray Maghrib now". The provider behind it is
+clock, and it walks through each prayer in turn:
+
+| When | It reads |
+|---|---|
+| Until the azan | "DHUHR 12:20 PM", the weather, "Dhuhr in 5h 15m" |
+| From the azan until the iqamah | "DHUHR 12:20 PM", the weather, "Iqamah 12:45 PM · in 25m" |
+| From the iqamah, for `iqamah_live_minutes` (10) | "DHUHR · IQAMAH 12:45 PM", the weather, a pulsing "● Pray Dhuhr now" |
+| Then | the next prayer: "ASR 3:10 PM", the weather, "Asr in 2h 15m" (after Isha, tomorrow's Fajr) |
+
+Without an iqamah, "Pray Dhuhr now" starts at the azan. Sunrise is skipped. Under it, the new Home's line of the
+five prayers lights the same prayer. The provider behind it is
 exported without a permission and holds only prayer names and times.
 
 ## Permissions

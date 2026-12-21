@@ -35,5 +35,6 @@
     <string name="home_line_next">Next prayer</string>
     <string name="home_line_iqamah">%1$s · Iqamah %2$s</string>
     <string name="home_line_next_at">%1$s %2$s ·</string>
+    <string name="home_line_iqamah_at">Iqamah %1$s ·</string>
     <string name="home_line_time_for">Pray %1$s now</string>
 </resources>
