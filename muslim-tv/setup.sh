@@ -324,6 +324,10 @@ fi
 [ "$FROM" -ge 5 ] || [ -f "$MYLIST" ] || die "No answers saved yet: run muslim-tv/setup.sh without FROM first."
 STOCK=""
 [ -f "$MYLIST" ] && STOCK=$("$PY" -I muslim-tv/setup_helper.py stock "$MYLIST")
+# An update (FROM=5 and on) skips the questions, so fill what they would have set: "-" means "choose the city on the TV".
+CITY_LAT=${CITY_LAT:-}; CITY_LON=${CITY_LON:-}; CITY_CC=${CITY_CC:-}; CITY_NAME=${CITY_NAME:-}
+[ "$CITY_LAT" = "-" ] && { CITY_LAT=""; CITY_LON=""; CITY_CC=""; CITY_NAME=""; }
+CALENDAR=${CALENDAR:-1}; GOOGLE_TV=${GOOGLE_TV:-0}; HIJRI_OFFSET=${HIJRI_OFFSET:-0}; HADITH_LANG=${HADITH_LANG:-en}
 export HIJRI_OFFSET HADITH_LANG EXAMPLE
 
 # ---------------------------------------------------------------------------------------------------------------
