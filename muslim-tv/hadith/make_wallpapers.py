@@ -151,7 +151,7 @@ def bg_arch():
     img.paste(glow, (0, 0), glow)
     d = ImageDraw.Draw(img, "RGBA")
     # A pointed arch: two arcs, each centred on the other side's springing point, on two columns.
-    cx, base, hw0, spring = 1420 * S, 1040 * S, 360 * S, 660 * S
+    cx, base, hw0, spring = 1525 * S, 1040 * S, 285 * S, 660 * S
     for inset, a in ((0, 150), (24 * S, 80)):
         hw = hw0 - inset
         lx, rx, r = cx - hw, cx + hw, 2 * hw
@@ -176,9 +176,9 @@ def bg_night():
         r = rnd.choice((1, 1, 1, 2)) * S
         d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rnd.randrange(60, 200)))
     # Crescent: a moon with a darker disc over it.
-    mx, my, mr = 1720 * S, 150 * S, 60 * S
+    mx, my, mr = 1180 * S, 95 * S, 40 * S   # between the date and the buttons, clear of both
     d.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=(246, 226, 170, 255))
-    d.ellipse([mx - mr + 26 * S, my - mr - 12 * S, mx + mr + 26 * S, my + mr - 12 * S], fill=(14, 18, 48, 255))
+    d.ellipse([mx - mr + 17 * S, my - mr - 8 * S, mx + mr + 17 * S, my + mr - 8 * S], fill=(14, 18, 48, 255))
     # Domes and minarets along the bottom, behind the dock.
     sil = (3, 4, 12, 255)
     y0 = 905 * S
@@ -198,15 +198,21 @@ def bg_night():
 
 def bg_photo(path):
     """One of the pictures in backgrounds/, made for this: the upper right calm, the bottom and left darker."""
-    return Image.open(path).convert("RGB").resize((W * S, H * S), Image.LANCZOS)
+    img = Image.open(path).convert("RGB").resize((W * S, H * S), Image.LANCZOS)
+    # Darker on the left (the clock and the prayer line) and along the bottom (the apps), so they read over any
+    # picture; the upper right, where the hadith goes, keeps its light.
+    small = Image.new("L", (192, 108))
+    small.putdata([round(255 * max(0.72 * max(0.0, 1 - x / 150) ** 0.9, 0.6 * max(0.0, (y - 60) / 48) ** 1.3))
+                   for y in range(108) for x in range(192)])
+    return Image.composite(Image.new("RGB", img.size, (0, 0, 0)), img, small.resize(img.size, Image.BICUBIC))
 
 
 # Each background with the box its hadith goes in: (left, right, top, alignment). The pictures in backgrounds/ come
 # first, with one of the three drawn in code after every fifth, so most hadith land on a picture and some on a pattern.
-DRAWN = [(bg_lattice, (1000, 1800, 250, "right")), (bg_arch, (1130, 1710, 330, "center")),
-         (bg_night, (1000, 1800, 250, "right"))]
+DRAWN = [(bg_lattice, (1250, 1800, 280, "right")), (bg_arch, (1290, 1760, 340, "center")),
+         (bg_night, (1250, 1800, 280, "right"))]
 PHOTO_DIR = os.path.join(HERE, "backgrounds")
-PHOTOS = [((lambda p=os.path.join(PHOTO_DIR, n): bg_photo(p)), (1000, 1800, 250, "right"))
+PHOTOS = [((lambda p=os.path.join(PHOTO_DIR, n): bg_photo(p)), (1250, 1800, 280, "right"))
           for n in sorted(os.listdir(PHOTO_DIR)) if n.lower().endswith((".jpg", ".jpeg", ".png"))] \
     if os.path.isdir(PHOTO_DIR) else []
 BACKGROUNDS = []
@@ -233,7 +239,7 @@ def wrap(draw, text, f, width, **kw):
 
 
 # The lowest the words may reach: below it come the prayer line's neighbours and the dock.
-BOTTOM = 860
+BOTTOM = 690   # the top of the dock on Home: the words never run behind the apps
 
 
 def layout(d, text, paths, width, sizes, max_lines, kw, line_gap):

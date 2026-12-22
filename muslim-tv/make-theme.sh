@@ -126,12 +126,17 @@ cfg.update({"hijri_date": True, "hijri_offset": int(os.environ.get("HIJRI_OFFSET
 # (docs/TROUBLESHOOTING.md, volume_pauses_filter). With key_filter off (the Google TV way) it does nothing.
 cfg["volume_pauses_filter"] = True
 if sys.argv[5] == "1":
-    cfg.update({"stock_home_redirect": "com.google.android.apps.tv.launcherx", "key_filter": False,
-                "restore_key_services": True})
+    # With the TV's app buttons in app_keys (the Sony lists have them), the helper filters keys and catches Home
+    # itself, so Google's home screen never flashes up first; volume_pauses_filter keeps a held volume key ramping.
+    # Without app_keys the filter stays off and Google's home app answers the buttons, with a brief flash on Home.
+    cfg.update({"stock_home_redirect": "com.google.android.apps.tv.launcherx",
+                "key_filter": bool(cfg.get("app_keys")), "restore_key_services": True})
 if wallpaper:
     cfg.update({"wallpaper": True, "wallpaper_rotation_minutes": rotate, "wallpaper_order": "sequential",
                 "wallpaper_captions": True, "wallpaper_dim": 30, "ambient_glow": False,
-                "dock_glass": True, "dock_opacity": 60})
+                "dock_glass": True, "dock_opacity": 60,
+                # No big app name over the prayer line, and round Wi-Fi and Settings buttons clear of the hadith.
+                "dock_title": False, "icon_only_buttons": True})
 json.dump(cfg, open(dst, "w", encoding="utf-8"), indent=2)
 PYEOF
 if [ "$n" = 0 ]; then echo "Theme in $OUT: the remote buttons and dock, no pictures."; else echo "Theme in $OUT: $n pictures, a new one every $ROTATE minutes in a mixed order, each once before any repeats."; fi
