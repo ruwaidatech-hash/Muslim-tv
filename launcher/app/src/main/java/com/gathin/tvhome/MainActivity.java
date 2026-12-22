@@ -656,7 +656,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
             // The year on the date too ("Tuesday 22 December 2026"), as the Hijri line has its own.
             if (date instanceof android.widget.TextClock) {
-                String withYear = getString(R.string.date_format_home).trim() + " y";
+                // TextClock reads "y" as a two-digit year ("26"); "yyyy" is the full one.
+                String withYear = getString(R.string.date_format_home).trim() + " yyyy";
                 ((android.widget.TextClock) date).setFormat12Hour(withYear);
                 ((android.widget.TextClock) date).setFormat24Hour(withYear);
             }
