@@ -230,10 +230,10 @@ EXAMPLE=sony-bravia-vu31 muslim-tv/make-theme.sh
 
 Use your own TV's folder name from step 4 in `EXAMPLE` (some folders have a `config.json` with that TV's remote buttons and dock; if yours doesn't, the launcher's own settings are used). On Google TV, installed the Google TV way in step 4, add `KEEP_GOOGLE_HOME=1` in front.
 
-The wallpaper changes every 20 minutes in a mixed order, and every picture shows once before any comes back: the hadith pictures plus free pictures from the repo's themes.
+The wallpaper changes every 5 minutes in a mixed order, and every picture shows once before any comes back: the hadith pictures plus free pictures from the repo's themes.
 
 - **Your own photos:** put them in `muslim-tv/my-pictures/` and run the command again. They are cropped to fit and darkened a little, so the clock stays readable. They stay on your computer.
-- **A different pace:** `ROTATE=10` changes the picture every 10 minutes.
+- **A different pace:** `ROTATE=10` changes the picture every 10 minutes instead.
 - **No hadith:** `HADITH=0`. **Fewer sets:** `SETS="twilight aerial"`. **No pictures at all:** `WALLPAPER=0`.
 - **Everything back to the launcher's defaults:** `tools/theme.sh --reset`.
 

@@ -5,7 +5,7 @@
 #
 #   TV_HOST=<tv ip> muslim-tv/make-theme.sh                  build and push
 #   TV_HOST=<tv ip> muslim-tv/make-theme.sh --build-only     build muslim-tv/theme/ only, to look at it first
-#   TV_HOST=<tv ip> ROTATE=10 muslim-tv/make-theme.sh        a new picture every 10 minutes (default 20)
+#   TV_HOST=<tv ip> ROTATE=10 muslim-tv/make-theme.sh        a new picture every 10 minutes (default 5)
 #   TV_HOST=<tv ip> WALLPAPER=0 muslim-tv/make-theme.sh      no pictures: only your TV's buttons and dock settings
 #
 # Pictures:
@@ -23,7 +23,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SETS=${SETS:-"twilight aerial scenes ridgelines"}
-ROTATE=${ROTATE:-20}
+ROTATE=${ROTATE:-5}
 PY=tools/venv/bin/python
 [ -x "$PY" ] || PY=tools/venv/Scripts/python.exe   # Windows (Git Bash)
 [ -x "$PY" ] || { echo "Run first: python3 -m venv tools/venv && tools/venv/bin/pip install -r tools/requirements.txt"; exit 2; }
