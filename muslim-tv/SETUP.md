@@ -7,7 +7,7 @@ What this sets up:
 | Clean home screen | The TV maker's and Google's ads, promos and tracking switched off (disabled, not deleted, so you can undo it), and a simple home screen: clock, date, your apps along the bottom, rotating wallpapers. |
 | Prayer line on Home | Under the clock: the **coming prayer and its azan time** (e.g. **"DHUHR 12:20 PM"**), **today's weather** under it, and a countdown (**"Dhuhr in 5h 15m"**, then from the azan **"Iqamah 12:45 PM · in 25m"** if you set an iqamah). At the iqamah it says **"DHUHR · IQAMAH 12:45 PM"** and a gently pulsing **"● Pray Dhuhr now"** for 10 minutes, then moves on to the next prayer. |
 | Prayer Times | **Your city's times**, calculated by the [Aladhan](https://aladhan.com) service. You pick the city on the TV the first time. The calculation method and the Asr time follow your country (Karachi with Hanafi Asr in Bangladesh, Pakistan and India, ISNA in North America, Umm al-Qura in Saudi Arabia, and so on), and you can change both on the TV. |
-| Azan | Plays at each prayer **only while the TV is on**. Whatever is playing pauses behind a blurred background and a clean box showing the prayer and its time. It is mandatory: only the volume keys work until the azan ends, then you are back where you were. Three Fajr azan voices come with it (one is the default); for the other prayers it plays your own recording. |
+| Azan | Plays at each prayer **only while the TV is on**. Whatever is playing pauses behind a blurred background and a clean box showing the prayer and its time. It is mandatory: only the volume keys work until the azan ends, then you are back where you were. Four Fajr azan voices and a regular azan for the other prayers come with it; your own recordings can replace them. |
 | Hadith wallpapers | 81 short hadith from Bukhari, Muslim, Tirmidhi, Abu Dawud and Ibn Majah, **in Arabic with the meaning in your TV's language** (Bangla, Urdu, Indonesian, Turkish, French or English), drawn over Islamic patterns. Each shows once before any comes back. |
 | Calendar (optional) | One card: today's date, the Hijri date and the next 3 Islamic occasions. |
 | Weather | Your city now and the next days. |
@@ -174,7 +174,9 @@ You can undo all of this at any time: see **Going back to the old setup** at the
 which one you want; the default is `fajr`. With the step-by-step guide, add `AZAN_FAJR_VOICE=fajr-mishary-alafasy`
 (or another file name from that folder) in front of the command in step 6.
 
-For the other prayers, put your own recordings in `muslim-tv/azan/` (they stay on your computer; git ignores them).
+**The other four prayers** get the regular azan from the same folder (`AZAN_VOICE=regular`, the default).
+
+To use your own recordings instead, put them in `muslim-tv/azan/` (they stay on your computer; git ignores them).
 A file of your own always wins over a voice:
 
 | File name | Plays at |

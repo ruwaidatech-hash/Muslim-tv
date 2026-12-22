@@ -200,6 +200,16 @@ class SetupScriptTest(unittest.TestCase):
         self.assertIn('if ! ls "$RAW"/azan_fajr.* >/dev/null 2>&1; then', text)
         self.assertIn("${AZAN_FAJR_VOICE:-fajr}", text)
 
+    def test_regular_azan_is_the_default_for_the_other_prayers(self):
+        self.assertTrue((MT / "azan-voices" / "regular.mp3").is_file())
+        text = (MT / "install-addons.sh").read_text(encoding="utf-8")
+        self.assertIn("${AZAN_VOICE:-regular}", text)
+        self.assertLess(text.index('for f in muslim-tv/azan/*; do'),
+                        text.index('cp "muslim-tv/azan-voices/$voice.mp3" "$RAW/azan.mp3"'),
+                        "your own azan.mp3 is copied first, so it wins")
+        setup = (MT / "setup.sh").read_text(encoding="utf-8")
+        self.assertIn("muslim-tv/azan-voices/fajr*.mp3", setup, "the Fajr question lists Fajr voices only")
+
     def test_docs_point_at_the_one_command(self):
         self.assertIn("muslim-tv/setup.sh", (MT / "SETUP.md").read_text(encoding="utf-8"))
         self.assertIn("muslim-tv/setup.sh", (ROOT / "README.md").read_text(encoding="utf-8"))

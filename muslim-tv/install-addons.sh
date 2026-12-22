@@ -10,7 +10,8 @@
 #   azan.mp3        used for every prayer without its own file
 #   azan_fajr.mp3   Fajr only; also azan_dhuhr / azan_asr / azan_maghrib / azan_isha
 # They are built into the Prayer Times app on your computer, and .gitignore keeps muslim-tv/azan/ out of git.
-# Without your own azan_fajr, a Fajr voice from muslim-tv/azan-voices/ is used: AZAN_FAJR_VOICE=<name> picks one.
+# Without your own azan_fajr, a Fajr voice from muslim-tv/azan-voices/ is used: AZAN_FAJR_VOICE=<name> picks one;
+# without your own azan.mp3, the regular azan there plays at the other prayers (AZAN_VOICE=<name>).
 #
 # A starting city, so the TV shows its times straight away (muslim-tv/setup.sh fills these in for you):
 #   CITY_LAT=23.7104 CITY_LON=90.4074 CITY_CC=BD CITY_NAME="Dhaka, Bangladesh"
@@ -51,9 +52,18 @@ if ! ls "$RAW"/azan_fajr.* >/dev/null 2>&1; then
     echo "Fajr azan: $voice (muslim-tv/azan-voices/)"
   fi
 fi
+# Dhuhr, Asr, Maghrib and Isha: with no azan.mp3 of your own, the regular azan that comes with Muslim TV
+# (AZAN_VOICE=<file name in muslim-tv/azan-voices/>, default regular; AZAN_VOICE=none: the TV's notification sound).
 if ! ls "$RAW"/azan.* >/dev/null 2>&1; then
-  if [ "$found" = 1 ] || ls "$RAW"/azan_fajr.* >/dev/null 2>&1; then
-    echo "Note: no azan.mp3 in muslim-tv/azan/: prayers without their own file play the TV's notification sound."
+  voice=${AZAN_VOICE:-regular}
+  voice=${voice%.mp3}
+  case "$voice" in *[!a-z0-9-]*|"") echo "AZAN_VOICE takes a file name from muslim-tv/azan-voices/, e.g. regular"; exit 2 ;; esac
+  if [ "$voice" != none ]; then
+    [ -f "muslim-tv/azan-voices/$voice.mp3" ] || { echo "No voice $voice in muslim-tv/azan-voices/ (see its README.md)"; exit 2; }
+    cp "muslim-tv/azan-voices/$voice.mp3" "$RAW/azan.mp3"
+    echo "Azan for the other prayers: $voice (muslim-tv/azan-voices/)"
+  elif ls "$RAW"/azan_fajr.* >/dev/null 2>&1; then
+    echo "Note: prayers without their own file play the TV's notification sound."
   else
     echo "WARNING: no azan file at all: the TV's notification sound will play instead."
   fi

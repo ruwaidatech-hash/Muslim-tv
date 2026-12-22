@@ -258,7 +258,7 @@ if [ "$FROM" -le 3 ]; then
 
   # The Fajr azan voice, unless you put your own azan_fajr in muslim-tv/azan/.
   if [ -z "${AZAN_FAJR_VOICE:-}" ] && ! ls muslim-tv/azan/[Aa][Zz][Aa][Nn]_[Ff][Aa][Jj][Rr].* >/dev/null 2>&1; then
-    voices=$(ls muslim-tv/azan-voices/*.mp3 2>/dev/null | sed 's#.*/##; s#\.mp3$##' | sort | awk '$0 == "fajr" { print; next } { rest = rest $0 "\n" } END { printf "%s", rest }')
+    voices=$(ls muslim-tv/azan-voices/fajr*.mp3 2>/dev/null | sed 's#.*/##; s#\.mp3$##' | sort | awk '$0 == "fajr" { print; next } { rest = rest $0 "\n" } END { printf "%s", rest }')
     if [ -n "$voices" ]; then
       say
       say "The Fajr azan (muslim-tv/azan-voices/README.md has who recited each):"
