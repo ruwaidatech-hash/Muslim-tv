@@ -1,6 +1,6 @@
 """Draws hadith wallpapers for the home screen: a short hadith in Arabic with its meaning in the TV's language and its
 source, over an Islamic-style background drawn in code (an eight-pointed star lattice, a lit arch, or a crescent night
-over domes). No photos or third-party art. The hadith are in hadith.json beside this file.
+over domes), or on one of the pictures in backgrounds/ (made for Muslim TV; its README.md says how). The hadith are in hadith.json beside this file.
 
     tools/venv/bin/python -I muslim-tv/hadith/make_wallpapers.py OUT_DIR [LANG]
 
@@ -196,9 +196,25 @@ def bg_night():
     return img
 
 
-# Each background with the box its hadith goes in: (left, right, top, alignment).
-BACKGROUNDS = [(bg_lattice, (1000, 1800, 250, "right")), (bg_arch, (1130, 1710, 330, "center")),
-               (bg_night, (1000, 1800, 250, "right"))]
+def bg_photo(path):
+    """One of the pictures in backgrounds/, made for this: the upper right calm, the bottom and left darker."""
+    return Image.open(path).convert("RGB").resize((W * S, H * S), Image.LANCZOS)
+
+
+# Each background with the box its hadith goes in: (left, right, top, alignment). The pictures in backgrounds/ come
+# first, with one of the three drawn in code after every fifth, so most hadith land on a picture and some on a pattern.
+DRAWN = [(bg_lattice, (1000, 1800, 250, "right")), (bg_arch, (1130, 1710, 330, "center")),
+         (bg_night, (1000, 1800, 250, "right"))]
+PHOTO_DIR = os.path.join(HERE, "backgrounds")
+PHOTOS = [((lambda p=os.path.join(PHOTO_DIR, n): bg_photo(p)), (1000, 1800, 250, "right"))
+          for n in sorted(os.listdir(PHOTO_DIR)) if n.lower().endswith((".jpg", ".jpeg", ".png"))] \
+    if os.path.isdir(PHOTO_DIR) else []
+BACKGROUNDS = []
+for _n, _photo in enumerate(PHOTOS):
+    BACKGROUNDS.append(_photo)
+    if _n % 5 == 4 and _n // 5 < len(DRAWN):
+        BACKGROUNDS.append(DRAWN[_n // 5])
+BACKGROUNDS += [b for b in DRAWN if b not in BACKGROUNDS]
 
 
 def wrap(draw, text, f, width, **kw):
@@ -268,11 +284,23 @@ def draw_hadith(img, item, lang, box):
     src = source_in(lang, item["source"])
     src = src + " \u2014" if spec["rtl"] else "\u2014 " + src
     bottom = box_t + height
-    # A soft shade behind the words, so a pattern never runs through them.
+    # A soft shade behind the words, so a pattern never runs through them; darker on a bright picture (a sunlit sky).
+    from PIL import ImageStat
+    lum = ImageStat.Stat(img.crop((int(box_l), int(box_t), int(box_r), int(bottom))).convert("L")).mean[0]
+    alpha = 160 + max(0, min(70, round((lum - 60) * 1.2)))
     shade = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(shade).rounded_rectangle([box_l - 60 * S, box_t - 50 * S, box_r + 60 * S, bottom + 50 * S],
-                                            radius=60 * S, fill=(0, 0, 0, 160))
-    shade = shade.filter(ImageFilter.GaussianBlur(40 * S))
+    if lum < 60:
+        ImageDraw.Draw(shade).rounded_rectangle([box_l - 60 * S, box_t - 50 * S, box_r + 60 * S, bottom + 50 * S],
+                                                radius=60 * S, fill=(0, 0, 0, alpha))
+        shade = shade.filter(ImageFilter.GaussianBlur(40 * S))
+    else:
+        # A bright picture (a sunlit sky): the whole upper right darkens smoothly toward its corner, like evening
+        # light, instead of a box that would show its edges.
+        small = Image.new("L", (192, 108))
+        far = math.hypot(192 * 0.80, 108 * 1.25)
+        small.putdata([round(min(alpha + 25, 235) * max(0.0, 1 - math.hypot(192 - x, y * 0.85) / far) ** 1.2)
+                       for y in range(108) for x in range(192)])
+        shade.putalpha(small.resize(img.size, Image.BICUBIC))
     img.paste(shade, (0, 0), shade)
     d = ImageDraw.Draw(img)
 
