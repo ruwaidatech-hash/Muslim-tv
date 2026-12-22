@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Calendar</string>
-    <string name="coming_up">COMING UP</string>
-    <string name="today">Today</string>
-    <string name="tomorrow">Tomorrow</string>
+    <string name="this_month">THIS MONTH</string>
+    <string name="nothing_this_month">No holidays or occasions this month.</string>
+    <string name="islamic_days">Islamic days</string>
+    <string name="public_holidays">Public holidays</string>
+    <string name="ev_ramadan_month">Ramadan</string>
+    <string name="ev_qadr">27th night (Laylat al-Qadr)</string>
+    <string name="keys_hint">Left, Right: month  ·  OK: this month  ·  Back: close</string>
     <string name="ev_new_year">Islamic New Year</string>
     <string name="ev_ashura">Day of Ashura</string>
     <string name="ev_ramadan">Ramadan begins</string>

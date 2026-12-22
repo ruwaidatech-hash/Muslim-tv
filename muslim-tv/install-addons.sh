@@ -112,6 +112,11 @@ if e.get("CITY_LAT") or e.get("CITY_LON"):
     put(sys.argv[1], "string", "place", android(name))
     put(sys.argv[1], "string", "country", cc)
     print("Starting city: %s (%s); the TV can still change it in Prayer Times." % (name, cc or "country unknown"))
+    # The Calendar's public holidays follow the city's country (Ontario's own for a city there).
+    hol = {"CA": "CA-ON" if "ontario" in name.lower() else "CA", "US": "US", "BD": "BD", "PK": "PK", "IN": "IN"}.get(cc, "")
+    put(sys.argv[2], "string", "holidays", hol)
+    if hol:
+        print("Calendar holidays: %s" % hol)
 if e.get("HIJRI_OFFSET", "").strip():
     try:
         off = int(e["HIJRI_OFFSET"])

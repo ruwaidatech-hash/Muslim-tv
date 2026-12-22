@@ -10,6 +10,7 @@ import android.os.Looper;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -20,10 +21,10 @@ import java.util.Calendar;
 import java.util.Locale;
 
 /**
- * Today, on one glass card over the home screen: the weekday, the date, the Hijri date and the next three
- * Islamic occasions (and Ontario holidays, if switched on). Offline. The Hijri date is Umm al-Qura from Android's ICU, with the
- * month names in Egypt's Dar al-Ifta spelling, moved by hijri_offset
- * days (config.xml) if the local moon sighting differs.
+ * A full month: each day with its Hijri day, the Islamic occasions in green with Ramadan shaded, the public holidays
+ * of the country in config.xml in blue, today framed, and on the right the month's own occasions. Left and Right
+ * change the month; Back closes. Offline. The Hijri date is Umm al-Qura from Android's ICU, with the month names in
+ * Egypt's Dar al-Ifta spelling, moved by hijri_offset days (config.xml) if the local moon sighting differs.
  */
 public class MainActivity extends Activity {
     /** Egypt's Dar al-Ifta spelling. */
@@ -33,10 +34,12 @@ public class MainActivity extends Activity {
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private int accent, islamicColor, holidayColor, hijriOffset;
-    private boolean ontario;
+    private String country;
     private String renderedFor = "";
-    private TextView weekday, day, monthYear, hijri;
-    private LinearLayout upcoming;
+    /** The month on screen: its first day. */
+    private final Calendar shown = Calendar.getInstance();
+    private TextView title, subtitle;
+    private LinearLayout grid, list;
 
     private final Runnable midnight = new Runnable() {
         @Override
@@ -53,39 +56,58 @@ public class MainActivity extends Activity {
         islamicColor = getColor(R.color.islamic_day);
         holidayColor = getColor(R.color.holiday);
         hijriOffset = getResources().getInteger(R.integer.hijri_offset);
-        ontario = getResources().getBoolean(R.bool.ontario_holidays);
+        country = getString(R.string.holidays).trim();
+        if (country.isEmpty() && getResources().getBoolean(R.bool.ontario_holidays)) country = "CA-ON";
 
-        // The window is translucent: the home screen shows through, dimmed, around the card.
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0x66000000);
+        GradientDrawable sky = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {0xF20E1528, 0xF2182640});
+        root.setBackground(sky);
 
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(48), dp(44), dp(48), dp(40));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(32));
-        bg.setColor(0xF21C1F26);
-        bg.setStroke(dp(1), 0x40FFFFFF);
-        card.setBackground(bg);
-        root.addView(card, new FrameLayout.LayoutParams(dp(420), FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(56), dp(32), dp(56), dp(24));
+        root.addView(page, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
 
-        weekday = text(18, Typeface.NORMAL, 0xB3FFFFFF);
-        weekday.setLetterSpacing(0.2f);
-        card.addView(weekday);
-        day = text(96, Typeface.BOLD, 0xFFFFFFFF);
-        day.setPadding(0, dp(12), 0, dp(8));
-        card.addView(day);
-        monthYear = text(26, Typeface.NORMAL, 0xF2FFFFFF);
-        card.addView(monthYear);
-        hijri = text(22, Typeface.NORMAL, accent);
-        hijri.setPadding(0, dp(14), 0, dp(36));
-        card.addView(hijri);
+        title = text(32, Typeface.BOLD, 0xFFFFFFFF);
+        page.addView(title);
+        subtitle = text(16, Typeface.NORMAL, accent);
+        subtitle.setPadding(0, dp(6), 0, dp(14));
+        page.addView(subtitle);
 
-        upcoming = new LinearLayout(this);
-        upcoming.setOrientation(LinearLayout.VERTICAL);
-        card.addView(upcoming);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.HORIZONTAL);
+        page.addView(body, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        body.addView(grid, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+
+        list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(dp(20), dp(18), dp(20), dp(18));
+        list.setBackground(round(0x14FFFFFF, 0x28FFFFFF, 16));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(220), LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = dp(24);
+        lp.topMargin = dp(26);
+        body.addView(list, lp);
+
+        LinearLayout legend = new LinearLayout(this);
+        legend.setGravity(Gravity.CENTER_VERTICAL);
+        legend.setPadding(0, dp(12), 0, 0);
+        legendItem(legend, islamicColor, getString(R.string.islamic_days));
+        if (!country.isEmpty()) legendItem(legend, holidayColor, getString(R.string.public_holidays));
+        legendItem(legend, 0xFF2D6B5A, getString(R.string.ev_ramadan_month));
+        View gap = new View(this);
+        legend.addView(gap, new LinearLayout.LayoutParams(0, 1, 1f));
+        TextView keys = text(12, Typeface.NORMAL, 0x99FFFFFF);
+        keys.setText(getString(R.string.keys_hint));
+        legend.addView(keys);
+        page.addView(legend);
 
         setContentView(root);
+        toThisMonth();
         render();
     }
 
@@ -100,6 +122,28 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         main.removeCallbacks(midnight);
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
+                || keyCode == KeyEvent.KEYCODE_CHANNEL_DOWN || keyCode == KeyEvent.KEYCODE_CHANNEL_UP) {
+            boolean back = keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_CHANNEL_DOWN;
+            shown.add(Calendar.MONTH, back ? -1 : 1);
+            render();
+            return true;
+        }
+        if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) {
+            toThisMonth();
+            render();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    private void toThisMonth() {
+        shown.setTimeInMillis(System.currentTimeMillis());
+        shown.set(Calendar.DAY_OF_MONTH, 1);
     }
 
     private static String todayKey() {
@@ -117,11 +161,14 @@ public class MainActivity extends Activity {
                 ic.get(IslamicCalendar.DAY_OF_MONTH)};
     }
 
-    /** The occasions: Ramadan, Eid al-Fitr, Day of Arafah, Eid al-Adha, Islamic New Year, Day of Ashura. */
-    private String occasion(Calendar g) {
-        int[] h = hijriOf(g);
+    /**
+     * The Islamic occasions: Ramadan, the 27th night of Ramadan, Eid al-Fitr, Day of Arafah, Eid al-Adha, Islamic
+     * New Year, Day of Ashura.
+     */
+    private String occasion(int[] h) {
         int m = h[1], d = h[2];
         if (m == 8 && d == 1) return getString(R.string.ev_ramadan);
+        if (m == 8 && d == 26) return getString(R.string.ev_qadr);
         if (m == 9 && d == 1) return getString(R.string.ev_fitr);
         if (m == 11 && d == 9) return getString(R.string.ev_arafah);
         if (m == 11 && d == 10) return getString(R.string.ev_adha);
@@ -131,60 +178,121 @@ public class MainActivity extends Activity {
     }
 
     private void render() {
-        Calendar now = Calendar.getInstance();
         renderedFor = todayKey();
         Locale l = Locale.getDefault();
-        weekday.setText(new SimpleDateFormat("EEEE", l).format(now.getTime()).toUpperCase(l));
-        day.setText(Integer.toString(now.get(Calendar.DAY_OF_MONTH)));
-        monthYear.setText(new SimpleDateFormat("MMMM yyyy", l).format(now.getTime()));
-        int[] h = hijriOf(now);
-        hijri.setText(h[2] + " " + HIJRI_MONTHS[h[1]] + " " + h[0]);
+        Calendar today = Calendar.getInstance();
+        title.setText(new SimpleDateFormat("LLLL yyyy", l).format(shown.getTime()));
 
-        upcoming.removeAllViews();
-        TextView head = text(14, Typeface.BOLD, 0x99FFFFFF);
-        head.setLetterSpacing(0.2f);
-        head.setText(getString(R.string.coming_up));
-        head.setPadding(0, 0, 0, dp(8));
-        upcoming.addView(head);
-        Calendar c = (Calendar) now.clone();
-        int found = 0;
-        for (int i = 0; i < 400 && found < 3; i++) {
-            String isl = occasion(c);
-            String hol = ontario ? Holidays.ontario(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1,
-                    c.get(Calendar.DAY_OF_MONTH)) : null;
-            String name = isl != null ? isl : hol;
-            if (name != null) {
-                LinearLayout line = new LinearLayout(this);
-                line.setGravity(Gravity.CENTER_VERTICAL);
-                line.setPadding(0, dp(6), 0, dp(6));
-                line.addView(dot(isl != null ? islamicColor : holidayColor));
-                TextView what = text(19, Typeface.NORMAL, 0xF2FFFFFF);
-                what.setText(name);
-                what.setMaxLines(1);
-                what.setEllipsize(TextUtils.TruncateAt.END);
-                line.addView(what, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-                TextView when = text(17, Typeface.NORMAL, 0xA6FFFFFF);
-                when.setPadding(dp(16), 0, 0, 0);
-                when.setText(i == 0 ? getString(R.string.today) : i == 1 ? getString(R.string.tomorrow)
-                        : new SimpleDateFormat("d MMM", l).format(c.getTime()));
-                line.addView(when);
-                upcoming.addView(line);
-                found++;
+        Calendar last = (Calendar) shown.clone();
+        last.set(Calendar.DAY_OF_MONTH, shown.getActualMaximum(Calendar.DAY_OF_MONTH));
+        int[] h0 = hijriOf(shown), h1 = hijriOf(last);
+        subtitle.setText(h0[1] == h1[1] ? HIJRI_MONTHS[h0[1]] + " " + h0[0]
+                : HIJRI_MONTHS[h0[1]] + (h0[0] == h1[0] ? "" : " " + h0[0]) + " \u2013 " + HIJRI_MONTHS[h1[1]] + " " + h1[0]);
+
+        grid.removeAllViews();
+        LinearLayout head = new LinearLayout(this);
+        Calendar wd = Calendar.getInstance();
+        for (int i = 0; i < 7; i++) {
+            wd.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY + i);
+            TextView t = text(12, Typeface.BOLD, i == 5 ? accent : 0x99FFFFFF);
+            t.setLetterSpacing(0.15f);
+            t.setText(new SimpleDateFormat("EEE", l).format(wd.getTime()).toUpperCase(l));
+            t.setPadding(dp(8), 0, 0, dp(8));
+            head.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        grid.addView(head);
+
+        list.removeAllViews();
+        TextView listHead = text(12, Typeface.BOLD, 0x99FFFFFF);
+        listHead.setLetterSpacing(0.2f);
+        listHead.setText(getString(R.string.this_month));
+        listHead.setPadding(0, 0, 0, dp(10));
+        list.addView(listHead);
+        int listed = 0;
+
+        int lead = shown.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY;
+        int days = shown.getActualMaximum(Calendar.DAY_OF_MONTH);
+        int rows = (lead + days + 6) / 7;
+        Calendar c = (Calendar) shown.clone();
+        int day = 1 - lead;
+        for (int r = 0; r < rows; r++) {
+            LinearLayout row = new LinearLayout(this);
+            for (int col = 0; col < 7; col++, day++) {
+                FrameLayout cell = new FrameLayout(this);
+                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+                cp.setMargins(dp(3), dp(3), dp(3), dp(3));
+                row.addView(cell, cp);
+                if (day < 1 || day > days) continue;
+                c.set(Calendar.DAY_OF_MONTH, day);
+                int[] h = hijriOf(c);
+                String isl = occasion(h);
+                String hol = Holidays.of(country, c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, day);
+                boolean isToday = c.get(Calendar.YEAR) == today.get(Calendar.YEAR)
+                        && c.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR);
+                cell.setBackground(round(h[1] == 8 ? 0x4D2D6B5A : 0x12FFFFFF, isToday ? 0xFFFFFFFF : 0, 10));
+                cell.setPadding(dp(8), dp(5), dp(8), dp(5));
+                TextView num = text(18, Typeface.BOLD, 0xFFFFFFFF);
+                num.setText(Integer.toString(day));
+                cell.addView(num, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START));
+                TextView hd = text(11, Typeface.NORMAL, accent);
+                hd.setText(Integer.toString(h[2]));
+                cell.addView(hd, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END));
+                String name = isl != null ? isl : hol;
+                if (name != null) {
+                    int color = isl != null ? islamicColor : holidayColor;
+                    TextView ev = text(10, Typeface.BOLD, color);
+                    ev.setText(name);
+                    ev.setMaxLines(1);
+                    ev.setEllipsize(TextUtils.TruncateAt.END);
+                    cell.addView(ev, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
+                            FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START));
+                    listed += listItem(c, name, color, l, isl != null && hol != null ? hol : null);
+                }
             }
-            c.add(Calendar.DAY_OF_MONTH, 1);
+            grid.addView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        }
+        if (listed == 0) {
+            TextView none = text(14, Typeface.NORMAL, 0xB3FFFFFF);
+            none.setText(getString(R.string.nothing_this_month));
+            list.addView(none);
         }
     }
 
-    private View dot(int color) {
+    /** One line in "This month": the date in its colour, the name under it; a holiday on the same day after it. */
+    private int listItem(Calendar c, String name, int color, Locale l, String alsoHoliday) {
+        TextView when = text(13, Typeface.BOLD, color);
+        when.setText(new SimpleDateFormat("EEE d MMM", l).format(c.getTime()));
+        when.setPadding(0, dp(8), 0, dp(2));
+        list.addView(when);
+        TextView what = text(16, Typeface.NORMAL, 0xF2FFFFFF);
+        what.setText(alsoHoliday == null ? name : name + " \u00b7 " + alsoHoliday);
+        list.addView(what);
+        return 1;
+    }
+
+    private void legendItem(LinearLayout legend, int color, String label) {
         View d = new View(this);
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
         g.setColor(color);
         d.setBackground(g);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(10), dp(10));
-        lp.rightMargin = dp(14);
-        d.setLayoutParams(lp);
-        return d;
+        lp.rightMargin = dp(8);
+        legend.addView(d, lp);
+        TextView t = text(13, Typeface.NORMAL, 0xCCFFFFFF);
+        t.setText(label);
+        t.setPadding(0, 0, dp(28), 0);
+        legend.addView(t);
+    }
+
+    private GradientDrawable round(int fill, int stroke, int radiusDp) {
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(radiusDp));
+        g.setColor(fill);
+        if (stroke != 0) g.setStroke(dp(2), stroke);
+        return g;
     }
 
     private TextView text(float sp, int style, int color) {

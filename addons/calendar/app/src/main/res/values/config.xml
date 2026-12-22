@@ -3,8 +3,11 @@
     <!-- Days added to the Umm al-Qura (Saudi) Hijri date to match local moon sighting. 0 follows Saudi
          Arabia; -1 is one day behind (common in South Asia). -->
     <integer name="hijri_offset">0</integer>
-    <!-- Also list Ontario's (Canada) public holidays (blue dot), apart from the Islamic occasions (green dot).
-         Off: the Islamic occasions alone. No other country's holidays are built in yet. -->
+    <!-- Public holidays in blue, apart from the Islamic occasions in green: CA-ON (Ontario), CA (Canada, federal),
+         US (federal), BD, PK or IN (their national days with a fixed date). Empty: the Islamic occasions alone.
+         muslim-tv/install-addons.sh fills it in from your city's country. -->
+    <string name="holidays" translatable="false"></string>
+    <!-- Older switch: true is the same as holidays CA-ON. -->
     <bool name="ontario_holidays">false</bool>
     <color name="accent">#E8C468</color>
     <color name="islamic_day">#34D399</color>

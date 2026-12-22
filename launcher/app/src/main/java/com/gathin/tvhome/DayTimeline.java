@@ -41,6 +41,11 @@ public final class DayTimeline extends View {
     private List<Stop> stops = Collections.emptyList();
     private long nowMs;
     private int accent = 0xFFE8C468;
+    /** day_card: one cell per stop (name over a larger time, the current one framed) instead of the line. */
+    private boolean cells;
+    private final Paint cellTime = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint frame = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.RectF box = new android.graphics.RectF();
 
     public DayTimeline(Context ctx, AttributeSet attrs) {
         super(ctx, attrs);
@@ -65,6 +70,16 @@ public final class DayTimeline extends View {
         time.setTypeface(medium);
         time.setTextSize(12 * sp);
         time.setTextAlign(Paint.Align.CENTER);
+        cellTime.setTypeface(medium);
+        cellTime.setTextSize(17 * sp);
+        cellTime.setTextAlign(Paint.Align.CENTER);
+        frame.setStrokeWidth(1.5f * density);
+    }
+
+    void setCells(boolean on) {
+        cells = on;
+        requestLayout();
+        invalidate();
     }
 
     /** The stops to draw, the time now, and the panel's colour for the lit part. */
@@ -114,8 +129,8 @@ public final class DayTimeline extends View {
 
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
-        int w = Math.round(540 * density);
-        int h = Math.round(62 * density);
+        int w = Math.round((cells ? 430 : 540) * density);
+        int h = Math.round((cells ? 66 : 62) * density);
         setMeasuredDimension(resolveSize(w, widthSpec), resolveSize(h, heightSpec));
     }
 
@@ -123,6 +138,10 @@ public final class DayTimeline extends View {
     protected void onDraw(Canvas c) {
         int n = stops.size();
         if (n < 2) return;
+        if (cells) {
+            drawCells(c, n);
+            return;
+        }
         // The labels are centred on their dots, so the line starts and ends half a label in.
         float side = 30 * density;
         float left = side, right = getWidth() - side;
@@ -152,6 +171,34 @@ public final class DayTimeline extends View {
             time.setColor(s.now ? 0xFFFFFFFF : past ? 0x80FFFFFF : 0xB3FFFFFF);
             c.drawText(s.name, x, y - 14 * density - fm.descent, name);
             c.drawText(s.time, x, y + 14 * density - fm.ascent, time);
+        }
+    }
+
+    /** day_card: the stops side by side, each a name over its time; the current one in a framed, tinted box. */
+    private void drawCells(Canvas c, int n) {
+        float w = getWidth() / (float) n;
+        float h = getHeight();
+        Paint.FontMetrics nf = name.getFontMetrics();
+        Paint.FontMetrics tf = cellTime.getFontMetrics();
+        float nameY = h * 0.36f - (nf.ascent + nf.descent) / 2f;
+        float timeY = h * 0.70f - (tf.ascent + tf.descent) / 2f;
+        for (int i = 0; i < n; i++) {
+            Stop s = stops.get(i);
+            float cx = w * i + w / 2f;
+            boolean past = s.atMs <= nowMs && !s.now;
+            if (s.now) {
+                box.set(w * i + 3 * density, 1 * density, w * (i + 1) - 3 * density, h - 1 * density);
+                frame.setStyle(Paint.Style.FILL);
+                frame.setColor((accent & 0x00FFFFFF) | 0x2E000000);
+                c.drawRoundRect(box, 10 * density, 10 * density, frame);
+                frame.setStyle(Paint.Style.STROKE);
+                frame.setColor(accent);
+                c.drawRoundRect(box, 10 * density, 10 * density, frame);
+            }
+            name.setColor(s.now ? accent : past ? 0x80FFFFFF : 0xCCFFFFFF);
+            cellTime.setColor(s.now ? 0xFFFFFFFF : past ? 0x80FFFFFF : 0xE6FFFFFF);
+            c.drawText(s.name, cx, nameY, name);
+            c.drawText(s.time, cx, timeY, cellTime);
         }
     }
 }

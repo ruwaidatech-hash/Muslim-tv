@@ -2,33 +2,127 @@ package io.github.cleanyourtv.calendar;
 
 import java.util.Calendar;
 
-/** Ontario's public holidays (Employment Standards Act), worked out for any year. */
+/**
+ * Public holidays worked out for any year, offline, for the country set in config.xml (holidays): CA-ON (Ontario),
+ * CA (Canada's federal holidays), US (federal), BD, PK and IN (the national days with a fixed date; their Eid
+ * holidays are the Islamic occasions MainActivity already marks). Anything else: none.
+ */
 public final class Holidays {
     private Holidays() {
     }
 
-    /** The holiday's name for a date (month 1-12), or null. */
+    /** The holiday's name for a date (month 1-12) in that country, or null. */
+    public static String of(String country, int y, int m, int d) {
+        switch (country == null ? "" : country.trim().toUpperCase(java.util.Locale.ROOT)) {
+            case "CA-ON":
+                return ontario(y, m, d);
+            case "CA":
+                return canada(y, m, d);
+            case "US":
+                return us(y, m, d);
+            case "BD":
+                return bangladesh(m, d);
+            case "PK":
+                return pakistan(m, d);
+            case "IN":
+                return india(m, d);
+            default:
+                return null;
+        }
+    }
+
+    /** Ontario's public holidays (Employment Standards Act), with the Civic Holiday most employers give. */
     public static String ontario(int y, int m, int d) {
         if (m == 1 && d == 1) return "New Year's Day";
-        if (m == 2 && d == nthMonday(y, 2, 3)) return "Family Day";
+        if (m == 2 && d == nthWeekday(y, 2, Calendar.MONDAY, 3)) return "Family Day";
         int[] gf = goodFriday(y);
         if (m == gf[0] && d == gf[1]) return "Good Friday";
         if (m == 5 && d == victoriaDay(y)) return "Victoria Day";
         if (m == 7 && d == 1) return "Canada Day";
-        if (m == 8 && d == nthMonday(y, 8, 1)) return "Civic Holiday";
-        if (m == 9 && d == nthMonday(y, 9, 1)) return "Labour Day";
-        if (m == 10 && d == nthMonday(y, 10, 2)) return "Thanksgiving";
+        if (m == 8 && d == nthWeekday(y, 8, Calendar.MONDAY, 1)) return "Civic Holiday";
+        if (m == 9 && d == nthWeekday(y, 9, Calendar.MONDAY, 1)) return "Labour Day";
+        if (m == 10 && d == nthWeekday(y, 10, Calendar.MONDAY, 2)) return "Thanksgiving";
         if (m == 12 && d == 25) return "Christmas Day";
         if (m == 12 && d == 26) return "Boxing Day";
         return null;
     }
 
-    static int nthMonday(int y, int m, int n) {
+    /** Canada's federal statutory holidays. */
+    static String canada(int y, int m, int d) {
+        if (m == 1 && d == 1) return "New Year's Day";
+        int[] gf = goodFriday(y);
+        if (m == gf[0] && d == gf[1]) return "Good Friday";
+        if (m == 5 && d == victoriaDay(y)) return "Victoria Day";
+        if (m == 7 && d == 1) return "Canada Day";
+        if (m == 9 && d == nthWeekday(y, 9, Calendar.MONDAY, 1)) return "Labour Day";
+        if (m == 9 && d == 30) return "Truth and Reconciliation Day";
+        if (m == 10 && d == nthWeekday(y, 10, Calendar.MONDAY, 2)) return "Thanksgiving";
+        if (m == 11 && d == 11) return "Remembrance Day";
+        if (m == 12 && d == 25) return "Christmas Day";
+        if (m == 12 && d == 26) return "Boxing Day";
+        return null;
+    }
+
+    /** United States federal holidays. */
+    static String us(int y, int m, int d) {
+        if (m == 1 && d == 1) return "New Year's Day";
+        if (m == 1 && d == nthWeekday(y, 1, Calendar.MONDAY, 3)) return "Martin Luther King Jr. Day";
+        if (m == 2 && d == nthWeekday(y, 2, Calendar.MONDAY, 3)) return "Presidents' Day";
+        if (m == 5 && d == lastWeekday(y, 5, Calendar.MONDAY)) return "Memorial Day";
+        if (m == 6 && d == 19) return "Juneteenth";
+        if (m == 7 && d == 4) return "Independence Day";
+        if (m == 9 && d == nthWeekday(y, 9, Calendar.MONDAY, 1)) return "Labor Day";
+        if (m == 10 && d == nthWeekday(y, 10, Calendar.MONDAY, 2)) return "Columbus Day";
+        if (m == 11 && d == 11) return "Veterans Day";
+        if (m == 11 && d == nthWeekday(y, 11, Calendar.THURSDAY, 4)) return "Thanksgiving";
+        if (m == 12 && d == 25) return "Christmas Day";
+        return null;
+    }
+
+    static String bangladesh(int m, int d) {
+        if (m == 2 && d == 21) return "Shaheed Dibosh";
+        if (m == 3 && d == 26) return "Independence Day";
+        if (m == 4 && d == 14) return "Pohela Boishakh";
+        if (m == 5 && d == 1) return "May Day";
+        if (m == 12 && d == 16) return "Victory Day";
+        if (m == 12 && d == 25) return "Christmas Day";
+        return null;
+    }
+
+    static String pakistan(int m, int d) {
+        if (m == 2 && d == 5) return "Kashmir Solidarity Day";
+        if (m == 3 && d == 23) return "Pakistan Day";
+        if (m == 5 && d == 1) return "Labour Day";
+        if (m == 5 && d == 28) return "Youm-e-Takbeer";
+        if (m == 8 && d == 14) return "Independence Day";
+        if (m == 11 && d == 9) return "Iqbal Day";
+        if (m == 12 && d == 25) return "Quaid-e-Azam Day";
+        return null;
+    }
+
+    static String india(int m, int d) {
+        if (m == 1 && d == 26) return "Republic Day";
+        if (m == 8 && d == 15) return "Independence Day";
+        if (m == 10 && d == 2) return "Gandhi Jayanti";
+        return null;
+    }
+
+    /** The day of the month of the nth given weekday (Calendar.MONDAY ...) in month m (1-12). */
+    static int nthWeekday(int y, int m, int weekday, int n) {
         Calendar c = Calendar.getInstance();
         c.clear();
         c.set(y, m - 1, 1);
-        int first = (Calendar.MONDAY - c.get(Calendar.DAY_OF_WEEK) + 7) % 7 + 1;
+        int first = (weekday - c.get(Calendar.DAY_OF_WEEK) + 7) % 7 + 1;
         return first + 7 * (n - 1);
+    }
+
+    static int lastWeekday(int y, int m, int weekday) {
+        Calendar c = Calendar.getInstance();
+        c.clear();
+        c.set(y, m - 1, 1);
+        c.set(Calendar.DAY_OF_MONTH, c.getActualMaximum(Calendar.DAY_OF_MONTH));
+        while (c.get(Calendar.DAY_OF_WEEK) != weekday) c.add(Calendar.DAY_OF_MONTH, -1);
+        return c.get(Calendar.DAY_OF_MONTH);
     }
 
     /** The Monday before 25 May. */

@@ -136,7 +136,9 @@ if wallpaper:
                 "wallpaper_captions": True, "wallpaper_dim": 30, "ambient_glow": False,
                 "dock_glass": True, "dock_opacity": 60,
                 # No big app name over the prayer line, and round Wi-Fi and Settings buttons clear of the hadith.
-                "dock_title": False, "icon_only_buttons": True})
+                "dock_title": False, "icon_only_buttons": True,
+                # The next prayer and the day's five on a dark glass card, one cell each.
+                "day_card": True})
 json.dump(cfg, open(dst, "w", encoding="utf-8"), indent=2)
 PYEOF
 if [ "$n" = 0 ]; then echo "Theme in $OUT: the remote buttons and dock, no pictures."; else echo "Theme in $OUT: $n pictures, a new one every $ROTATE minutes in a mixed order, each once before any repeats."; fi

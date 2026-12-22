@@ -603,6 +603,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         raceBar = findViewById(R.id.raceBar);
         racePager = findViewById(R.id.racePager);
         dayTimeline = findViewById(R.id.dayTimeline);
+        if (cfg.dayCard) {
+            // day_card: the panel on a dark glass card, grown outwards by its padding so the text stays where it was.
+            dayTimeline.setCells(true);
+            int pad = Math.round(18 * density);
+            GradientDrawable card = new GradientDrawable();
+            card.setCornerRadius(16 * density);
+            card.setColor(0xA6080E1E);
+            card.setStroke(Math.max(1, Math.round(density)), 0x28FFFFFF);
+            racePanel.setBackground(card);
+            racePanel.setPadding(pad, pad, pad, pad);
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) racePanel.getLayoutParams();
+            lp.setMarginStart(lp.getMarginStart() - pad);
+            lp.topMargin -= pad;
+            racePanel.setLayoutParams(lp);
+        }
         gameDay = GameDay.create(this, cfg.gameDay, handler, this::updatePanel);
         // The rotation runs on the clock that never jumps: setting the TV's time must not stall or stretch a turn.
         rotationStart = SystemClock.elapsedRealtime();
@@ -622,13 +637,32 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 && !getResources().getBoolean(R.bool.rtl_menu_bar)) {
             alignDateBelowIconsWithClock();
         }
-        if (shamsi || hijri) {
-            // The Hijri date takes the Shamsi date's line: the same place above the date, the same sizes.
+        if (shamsi) {
+            // The Shamsi date's line, above the date.
             shamsiDate.setVisibility(View.VISIBLE);
             TextView date = findViewById(R.id.date);
             date.setTextSize(11f);
             lunarDate.setTextSize(11f);
             date.setPadding(0, (int) (4 * density), 0, 0);
+        } else if (hijri) {
+            // The Hijri date under the date: the date keeps its place and size on top, the Hijri line follows it in
+            // the clock's gold, a little smaller.
+            shamsiDate.setVisibility(View.VISIBLE);
+            TextView date = findViewById(R.id.date);
+            ViewGroup column = (ViewGroup) shamsiDate.getParent();
+            if (column == date.getParent()) {
+                column.removeView(shamsiDate);
+                column.addView(shamsiDate, column.indexOfChild(date) + 1);
+            }
+            // The year on the date too ("Tuesday 22 December 2026"), as the Hijri line has its own.
+            if (date instanceof android.widget.TextClock) {
+                String withYear = getString(R.string.date_format_home).trim() + " y";
+                ((android.widget.TextClock) date).setFormat12Hour(withYear);
+                ((android.widget.TextClock) date).setFormat24Hour(withYear);
+            }
+            shamsiDate.setTextSize(13f);
+            shamsiDate.setTextColor(0xE6E8C468);
+            shamsiDate.setPadding(0, (int) (6 * density), 0, 0);
         }
         vpnApp = cfg.vpnApp;
         vpnPill = cfg.vpnPill && !cfg.topMenu;

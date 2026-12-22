@@ -307,6 +307,10 @@
          Asia). Theme keys "hijri_date" and "hijri_offset". Not with shamsi_date, which uses the same line. -->
     <bool name="hijri_date">false</bool>
     <integer name="hijri_offset">0</integer>
+    <!-- true: game_day's panel (the prayer add-on's next prayer and its day line) sits on a dark glass card, and the
+         day line is drawn as one cell per stop, the current one framed, instead of a thin line with dots. Easier to
+         read over a busy wallpaper. Theme key "day_card". -->
+    <bool name="day_card">false</bool>
     <!-- Lunisolar (Vietnamese / Chinese / Korean) date under the date; config.json lunar_date, lunar_utc_offset (7, 8 or 9, default by locale). -->
     <bool name="lunar_date">false</bool>
     <!-- The date (with the Shamsi and lunar lines) on its own line under the clock instead of beside it, for a top bar
