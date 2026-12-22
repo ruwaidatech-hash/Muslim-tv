@@ -1,37 +1,110 @@
 # Muslim TV
 
-**A clean Android TV or Google TV for a Muslim home:** the ads and tracking switched off, a simple home screen with
-the current prayer and the next one under the clock, the azan at each prayer while the TV is on, hadith wallpapers
-in Arabic with the meaning in your TV's language, a Hijri calendar and the weather. For any city: you pick it on the
-TV, and the calculation method and Asr time follow your country.
+**Turn your Android TV or Google TV into a TV for a Muslim home.** Prayer times on the Home screen, the azan at
+every prayer, hadith pictures, the Hijri date and a Calendar of the Islamic days. The ads and tracking are switched
+off. Nothing is deleted from the TV, and it can all be undone.
 
 <p align="center">
-  <img src="muslim-tv/hadith/preview.jpg" alt="Four hadith wallpapers: Arabic with Bangla, Urdu and English meanings, and Arabic alone, over an Islamic star lattice, a lit arch and a crescent night sky." width="800">
+  <img src="docs/muslim-tv/home.jpg" alt="The Muslim TV Home screen: the time, the date with the Hijri date under it, a glass card with the next prayer, today's five prayer times and the weather, and a row of apps, over a mosque at dusk." width="800">
 </p>
+
+## What you get
 
 | | |
 |---|---|
-| **Prayer line on Home** | "DHUHR 12:20 PM", today's weather, "Dhuhr in 5h 15m"; then the countdown to iqamah; at iqamah a gently pulsing "● Pray Dhuhr now" for 10 minutes; then on to Asr. |
-| **Prayer times** | Your city's times from [Aladhan](https://aladhan.com), with the method and Asr school set by country (Karachi + Hanafi in Bangladesh, Pakistan and India; ISNA in North America; Umm al-Qura in Saudi Arabia; MWL elsewhere) and changeable on the TV, plus azan delay, iqamah and Jumu'ah settings. |
-| **Azan** | Mandatory, only while the TV is on: what's playing pauses behind a blur, a small box names the prayer, only volume works. Fajr and regular azan voices included, or your own recordings. |
-| **Hadith wallpapers** | 81 short hadith from Bukhari, Muslim, Tirmidhi, Abu Dawud and Ibn Majah, Arabic plus Bangla, Urdu, Indonesian, Turkish, French or English, rotating without repeats. |
-| **Calendar and Weather** | The Hijri date with the coming Islamic days; your city's weather. |
-| **One-command undo** | Nothing is uninstalled; `muslim-tv/go-back.sh` puts the TV back as it was. |
+| 🕌 **Prayer times on Home** | The next prayer and a countdown, all five times of the day and the weather, on one glass card. |
+| 📢 **The azan** | Plays at each prayer while the TV is on. Choose the voice on the TV: one for Fajr, one for the rest, or a different one for each prayer. |
+| 📜 **Hadith pictures** | 81 short hadith from Bukhari, Muslim and others, in Arabic with the meaning in English, Bangla, Urdu, Indonesian, Turkish or French. |
+| 🌙 **Hijri date and Calendar** | The Hijri date under today's date. A full-month Calendar with Ramadan, Eid and the Islamic days, plus your country's holidays. |
+| 🧹 **A clean TV** | The ads and the apps your family doesn't use are switched off (not deleted). |
+| ↩️ **Easy to undo** | One step puts the TV back exactly as it was. |
 
-**Set it up the easy way (Windows):** download **MuslimTV-Setup.zip** from the
-[latest release](https://github.com/ruwaidatech-hash/Muslim-tv/releases/latest), unzip it, and double-click
-**Muslim TV Setup.exe**. It finds the TV, asks which of the TV's apps your family uses, and does the rest; nothing else
-to install. Your city, the azan voice for each prayer and your country's holidays are then chosen on the TV.
+<p align="center">
+  <img src="docs/muslim-tv/hadith.jpg" alt="Six hadith pictures: Arabic text with its English meaning over mountains, a mosque, a night city, a crescent moon, a lit prayer hall and a starry sky." width="800">
+</p>
 
-**Or from the source** on Windows, Mac or Linux: follow [muslim-tv/SETUP.md](muslim-tv/SETUP.md). After installing the
-tools, one command, `muslim-tv/setup.sh`, asks for your TV, city and language and does the rest.
+## Set it up in 10 minutes (Windows)
+
+You need a Windows computer on the same Wi-Fi as the TV, and the TV's remote. Nothing else to install.
+
+### On the TV: switch on USB debugging (once)
+
+| # | Do this |
+|---|---|
+| 1 | Open **Settings → System → About** |
+| 2 | Press **OK** on **Android TV OS build** 7 times, until it says you are a developer |
+| 3 | Go back to **Settings → System → Developer options** and turn on **USB debugging** |
+
+### On the computer: run Muslim TV Setup
+
+| # | Do this |
+|---|---|
+| 1 | Download **[MuslimTV-Setup.zip](https://github.com/ruwaidatech-hash/Muslim-tv/releases/latest/download/MuslimTV-Setup.zip)** (about 110 MB) |
+| 2 | Right-click the zip → **Extract All** |
+| 3 | Open the folder and double-click **Muslim TV Setup.exe**. If Windows says "Windows protected your PC", click **More info**, then **Run anyway** |
+| 4 | Click **Find my TV**, then **Connect** |
+| 5 | On the TV, a box asks **Allow USB debugging?** Tick **Always allow** and press **Allow** |
+| 6 | Follow the window: check your TV model, tick the apps your family uses, pick the hadith language |
+| 7 | Press **Install** and wait about 5 minutes. Don't touch the remote until it's done |
+
+<p align="center">
+  <img src="docs/muslim-tv/setup-app.jpg" alt="The Muslim TV Setup window: steps to switch on USB debugging, a box for the TV's address, a Find my TV button and a Connect button." width="600">
+</p>
+
+### Back on the TV: three choices
+
+| # | Do this |
+|---|---|
+| 1 | Open **Prayer Times** and pick your city |
+| 2 | In Prayer Times press **Left** → **Azan voices**. Pick a voice to hear it, then **Use this voice** |
+| 3 | Open **Calendar** and press **Up** to choose your country's holidays |
+| 4 | Turn **USB debugging** off again, then press the check button in the setup window |
+
+<p align="center">
+  <img src="docs/muslim-tv/azan-voices.jpg" alt="The Azan voices menu: Fajr, Dhuhr to Isha and each prayer on its own, with a list of voices to hear and choose." width="800">
+</p>
+
+<p align="center">
+  <img src="docs/muslim-tv/calendar.jpg" alt="The Calendar: a full month with the Hijri day in each square, Ramadan and a public holiday marked, and a list of this month's days on the right." width="800">
+</p>
+
+## Update to a new version
+
+Download the newest **MuslimTV-Setup.zip** from the
+[Releases page](https://github.com/ruwaidatech-hash/Muslim-tv/releases/latest), run it the same way and choose
+**Update**. Your apps and choices stay.
+
+## Undo everything
+
+Every app that was switched off comes back, and the TV's own Home screen returns. The steps are in
+[Going back to the old setup](muslim-tv/SETUP.md#going-back-to-the-old-setup). Need a hand? Open an
+[issue](https://github.com/ruwaidatech-hash/Muslim-tv/issues).
+
+## Questions
+
+| Question | Answer |
+|---|---|
+| Which TVs work? | Android TV and Google TV (Sony, TCL, Hisense, Philips, Chromecast with Google TV and others). Not Samsung, LG or Roku: they don't run Android. |
+| Does it need the internet? | For the prayer times, the weather and new azan voices, yes. The azan itself plays without it. |
+| Can I stop the azan? | Only the volume works while it plays. It stops by itself when it ends. |
+| Is anything deleted? | No. Apps are only switched off, and the undo step switches them back on. |
+| Mac or Linux? | Use the guide for those: [muslim-tv/SETUP.md](muslim-tv/SETUP.md). |
+
+## For developers
+
+- Setting it up from the source code, on any computer, with one command (`muslim-tv/setup.sh`): [muslim-tv/SETUP.md](muslim-tv/SETUP.md)
+- How the Windows app is built: [muslim-tv/windows-app/README.md](muslim-tv/windows-app/README.md)
+- The add-on apps: [addons/README.md](addons/README.md)
+
+## Thanks
 
 Muslim TV is built on [CleanYourTV](https://github.com/Gathin23/cleanyourtv) by Gathin23 and its contributors (MIT
-licence, kept in [LICENSE](LICENSE)); the prayer add-on started from its `addons/prayer-times`. Hadith text from the
-public-domain [hadith-api](https://github.com/fawazahmed0/hadith-api), Noto fonts under the SIL Open Font License.
-Everything below is CleanYourTV's own guide, which this project follows for the clean-up and the launcher.
+licence, kept in [LICENSE](LICENSE)); the prayer app started from its `addons/prayer-times`. Hadith text from the
+public-domain [hadith-api](https://github.com/fawazahmed0/hadith-api); prayer times from
+[Aladhan](https://aladhan.com); Noto fonts under the SIL Open Font License.
 
----
+<details>
+<summary><b>CleanYourTV's original guide</b> (the clean-up and the launcher in depth, for developers)</summary>
 
 <p align="center">
   <a href="https://cleanyour.tv"><img src="https://raw.githubusercontent.com/Gathin23/cleanyourtv/main/docs/banner.png" alt="CleanYourTV. Your TV, minus the ads. Strip the bloatware from any Android TV or Google TV over Wi-Fi and replace the ad-filled home screen with a clean launcher that looks like an Apple TV. No root, no cable, nothing uninstalled, and a one-line restore." width="800"></a>
@@ -625,3 +698,5 @@ The people whose work is in this repo:
 
 MIT, see [`LICENSE`](LICENSE). The Outfit typeface is under the SIL Open Font License, see
 `launcher/FONT-LICENSE-OFL.txt`.
+
+</details>
