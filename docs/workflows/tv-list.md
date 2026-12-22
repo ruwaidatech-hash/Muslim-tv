@@ -70,31 +70,12 @@
    exists, and a row that names a list the folder does not ship is refused the same way -
    `tests/test_second_lists_named_in_row.py` holds both directions. Any other
    wording after the name claims nothing, which is
-   how `notes` stays free prose. `readme_os` is the one optional key: it is the OS cell of the two-column
-   table in `README.nl.md`,
-   for a set whose row there should read shorter than the same set's row in `examples/README.md` - that table
-   has room for `Google TV launcher on Android TV 11`, the short one for `Google TV 11`.
+   how `notes` stays free prose. `readme_os` is an optional key, a shorter OS cell; no front page carries
+   a TV table today, so nothing shows it.
    `tests/test_examples.py` checks the file.
-5. Change nothing outside the folder. The tables in `examples/README.md` and `README.nl.md`, the brand grid in
-   `README.md`, `README.nl.md`, `README.de.md`, `README.uk.md`, `README.tr.md` and `README.hu.md`, and the
+5. Change nothing outside the folder. The table in `examples/README.md`, the brand grid in `README.md` and the
    counts (the `TV models` number in the card's alt text) are generated from every `tv.json` by
    `tools/gen_tables.py`, which a maintainer runs after merging; CI compares them only on `main`.
-   One copy of those counts is outside the generated blocks: the story sentence that shows the card on the same
-   six front pages ("The lists now cover 387 TV models from 103 brands") is prose, so a regeneration moves the
-   picture and leaves the sentence where it was - the round that took the tree to 387 models shipped 380 in the
-   story two screens below the card. `tests/test_press_counts.py` reads the pair out of the sentence and holds it
-   to the alt text beside it (`README.de.md states (TV models, brands) (380, 101) in its story sentence and its
-   card states (387, 103)`), so they move in the same commit. The sentence is not only on the pages that show
-   the card: `README.pt-BR.md`, `README.he.md`, `README.uz.md`, `README.fr.md`, `README.es.md` and
-   `README.el.md` carry the story paragraph without it, so `tools/gen_tables.py` writes nothing there and the
-   same check holds their pair to `README.md`'s alt text in the same words a card page's pair is held to - a
-   regeneration that bumps the pages above and stops leaves those pages red. A translation that copies the
-   story paragraph joins them the day it lands.
-   The brand grid itself is hand-kept on one page:
-   `README.he.md` carries neither the card nor the `tv-brands` markers, so `tools/gen_tables.py` cannot write
-   it and `tests/test_readme_he_brand_block.py` reads its grid, its two-list line, its single-list names and
-   its `<summary>` numbers against README.md's copy - a regeneration moves the Hebrew page with it, while a
-   list PR, which touches only its own folder, leaves both pages where they were and stays green.
 6. A `README.md` for TV-specific notes and a `config.json` with the dock are welcome in the folder. So is a
    picture, while a page shows it: a screenshot left beside the list that no page links is one a reader never
    sees, and `tests/test_example_pictures_linked.py` names every one of them

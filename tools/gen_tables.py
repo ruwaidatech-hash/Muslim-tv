@@ -26,9 +26,7 @@ folders in the same order, alphabetical by "tv" (case ignored), so a brand's mod
 The full table lives in examples/README.md between <!-- tv-table:start ... --> and <!-- tv-table:end -->.
 README.md has no table of its own: its brand grid (the TOP brands with the most lists, linked to the site's
 search, and the rest in a <details>) sits between <!-- tv-brands:start ... --> and <!-- tv-brands:end -->.
-README.nl.md, README.de.md, README.uk.md, README.tr.md and README.hu.md carry the same brand block and the same counts in
-their own words ("N tv-modellen · B merken · L talen · ", "N TV-Modelle · B Marken · L Sprachen · ",
-and the Ukrainian and Turkish words in TRANSLATIONS below), and a README that still has tv-table markers
+A translated README listed in TRANSLATIONS below carries the same brand block and counts in its own words, and a README that still has tv-table markers
 gets the short table there too. Everything outside the markers is hand-written.
 The counts are the card's alt text ("N TV models · B brands · L languages · "), the "| **L languages** |"
 feature row and STATS in tools/readme_stats.py. Exit codes: 0 up to date (or written), 1 out of date
@@ -289,22 +287,9 @@ def stats(text, entries, root):
 
 
 OWNED = ("README.md", "examples/README.md", "tools/readme_stats.py")
-# The translated READMEs that carry the brand block too, written when the file is there - and the three
-# words each of them states its counts in, for the card's alt text ("345 TV models · 93 brands · 29
-# languages · ") and the "| **29 languages** |" row. The brand block is generated, so those numbers have
-# to move with it: README.nl.md was added to this script as it stood and said "316 tv-modellen · 89
-# merken · 28 talen" over a grid built from 345 lists in 93 brands, because counts() only knew the
-# English words. A page listed here without its words would drift the same way, so
-# tests/test_gen_tables_translated_counts.py reads them - and holds every page that carries the markers to
-# being written, which is how README.de.md came here: it copied the block by hand when the German page
-# landed, so its grid said "Xiaomi · 32" and "+49 more brands" over 97 brands while README.md said 34 and
-# +53, and no run moved it.
-TRANSLATIONS = {"README.nl.md": ("tv-modellen", "merken", "talen"),
-                "README.de.md": ("TV-Modelle", "Marken", "Sprachen"),
-                "README.uk.md": (("модель телевізорів", "моделі телевізорів", "моделей телевізорів"),
-                                 ("бренд", "бренди", "брендів"), ("мова", "мови", "мов")),
-                "README.tr.md": ("TV modeli", "marka", "dil"),
-                "README.hu.md": ("tévémodell", "márka", "nyelv")}
+# Translated READMEs that carry the brand block too, with the three words each states its counts in.
+# Muslim TV ships no translated front page, so there are none; a page added here is written too.
+TRANSLATIONS = {}
 
 
 def readme(text, entries, root, path, words=WORDS):

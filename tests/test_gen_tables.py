@@ -179,19 +179,6 @@ class ThisRepositoryTest(unittest.TestCase):
         for brand, query, _ in top:
             self.assertEqual(query, gen_tables.quote(brand, safe=""))
 
-    def test_the_readme_has_no_table_and_the_translation_keeps_its_block(self):
-        texts = gen_tables.render(ROOT)
-        self.assertFalse(gen_tables.has_markers(texts["README.md"], "tv-table"))
-        self.assertIn("README.nl.md", texts)
-        self.assertEqual(section(texts["README.nl.md"], "tv-brands"), section(texts["README.md"], "tv-brands"))
-
-    def test_both_tables_are_in_the_same_alphabetical_order(self):
-        texts = gen_tables.render(ROOT)
-        readme = [r.split(" | ")[0][2:] for r in section(texts["README.nl.md"], "tv-table")[2:]]
-        examples = [r.split(" | ")[1] for r in section(texts["examples/README.md"], "tv-table")[2:]]
-        self.assertEqual(readme, examples)
-        self.assertEqual(readme, sorted(readme, key=str.casefold))
-
     @unittest.skipUnless(os.environ.get("CLEANYOURTV_STRICT"), "tables are generated on merge; strict on main only")
     def test_the_committed_tables_are_sorted(self):
         # What main shows a reader, not only what the script would write.
@@ -206,14 +193,6 @@ class ThisRepositoryTest(unittest.TestCase):
                     rows.append(line.split("|")[cell].strip())
                 self.assertGreaterEqual(len(rows), 200)
                 self.assertEqual(rows, sorted(rows, key=str.casefold), f"{path}: rows out of order")
-
-    def test_every_folder_has_a_row_in_both_tables(self):
-        texts = gen_tables.render(ROOT)
-        names = sorted(p.name for p in (ROOT / "examples").iterdir() if p.is_dir())
-        rows = section(texts["examples/README.md"], "tv-table")[2:]
-        self.assertEqual(sorted(re.match(r"\| `([^`]+)/`", r).group(1) for r in rows), names)
-        self.assertEqual(len(section(texts["README.nl.md"], "tv-table")) - 2, len(names))
-
 
 class GeneratorTest(unittest.TestCase):
     def test_a_new_folder_adds_its_rows_and_counts(self):
@@ -283,23 +262,6 @@ class GeneratorTest(unittest.TestCase):
         block = gen_tables.brand_lines(lists)
         self.assertIn("<summary>+1 projector brands</summary>", block)
         self.assertIn("XGIMI projectors", block)
-
-    def test_a_readme_without_a_table_and_a_translation_are_written(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = tree(tmp, [("tcl-a", tv("TCL A", "TCL"))])
-            no_table = README.replace(README[README.index("<details>"):README.index("</details>") + 10], "")
-            (root / "README.md").write_text(no_table, encoding="utf-8")
-            (root / "README.nl.md").write_text(README, encoding="utf-8")
-            self.assertEqual(run(root)[0], 0)
-            readme = (root / "README.md").read_text(encoding="utf-8")
-            dutch = (root / "README.nl.md").read_text(encoding="utf-8")
-            self.assertNotIn("tv-table", readme)
-            self.assertEqual(section(dutch, "tv-brands"), section(readme, "tv-brands"))
-            self.assertEqual(section(dutch, "tv-table")[2:], ["| TCL A | Android TV 11 |"])
-            self.assertEqual(run(root, "--check")[0], 0)
-            # Without the translation the run is the same for the other files.
-            (root / "README.nl.md").unlink()
-            self.assertEqual(run(root, "--check")[0], 0)
 
     def test_rows_sort_by_tv_in_both_tables_and_readme_os_applies(self):
         lists = [("z", tv("zulu", "Z")), ("b", tv("Beta", "B")), ("a", tv("Alpha", "A")),
