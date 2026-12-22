@@ -1,7 +1,8 @@
 # Your azan recordings
 
 Put your own recordings here before running `muslim-tv/install-addons.sh`. Nothing in this folder except this
-file is committed: recordings have their own rights, so none ship with the repo.
+file is committed, so your recordings stay on your computer. The Fajr voices that come with Muslim TV are in
+`muslim-tv/azan-voices/`; an `azan_fajr.mp3` of your own here plays instead of them.
 
 | File name | Plays at |
 |---|---|

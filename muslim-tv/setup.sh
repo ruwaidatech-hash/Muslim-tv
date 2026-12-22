@@ -14,7 +14,7 @@
 #
 # Stopped by a problem? Fix it and run it again: it offers to reuse your answers and start at the step that
 # stopped (or say FROM=6 muslim-tv/setup.sh). Answers can also be given ahead: TV_HOST, EXAMPLE, CITY,
-# HADITH_LANG, HIJRI_OFFSET, GOOGLE_TV=1 or 0, CALENDAR=0.
+# HADITH_LANG, HIJRI_OFFSET, GOOGLE_TV=1 or 0, CALENDAR=0, AZAN_FAJR_VOICE.
 # Undo everything later with muslim-tv/go-back.sh; this script prints the exact command at the end.
 set -euo pipefail
 # Git Bash on Windows: don't turn TV paths such as /data/local/tmp into C:/Program Files/Git/... paths.
@@ -57,7 +57,7 @@ on_exit() {
 }
 save_answers() {
   local v
-  for v in TV_HOST EXAMPLE KEEP_NUMBERS GOOGLE_TV CITY CITY_LAT CITY_LON CITY_CC CITY_NAME HADITH_LANG HIJRI_OFFSET CALENDAR; do
+  for v in TV_HOST EXAMPLE KEEP_NUMBERS GOOGLE_TV CITY CITY_LAT CITY_LON CITY_CC CITY_NAME HADITH_LANG HIJRI_OFFSET CALENDAR AZAN_FAJR_VOICE; do
     printf '%s=%q\n' "$v" "${!v:-}"
   done > "$ANSWERS"
 }
@@ -256,6 +256,20 @@ if [ "$FROM" -le 3 ]; then
     if yes_no "Add the Calendar card (the Hijri date and the coming Islamic days)?" Y; then CALENDAR=1; else CALENDAR=0; fi
   fi
 
+  # The Fajr azan voice, unless you put your own azan_fajr in muslim-tv/azan/.
+  if [ -z "${AZAN_FAJR_VOICE:-}" ] && ! ls muslim-tv/azan/[Aa][Zz][Aa][Nn]_[Ff][Aa][Jj][Rr].* >/dev/null 2>&1; then
+    voices=$(ls muslim-tv/azan-voices/*.mp3 2>/dev/null | sed 's#.*/##; s#\.mp3$##' | sort | awk '$0 == "fajr" { print; next } { rest = rest $0 "\n" } END { printf "%s", rest }')
+    if [ -n "$voices" ]; then
+      say
+      say "The Fajr azan (muslim-tv/azan-voices/README.md has who recited each):"
+      printf '%s\n' "$voices" | awk '{ printf "  %d  %s\n", NR, $0 }'
+      while [ -z "${AZAN_FAJR_VOICE:-}" ]; do
+        n=""; ask n "Which one?" 1
+        [[ "$n" =~ ^[0-9]+$ ]] && AZAN_FAJR_VOICE=$(printf '%s\n' "$voices" | awk -v n="$n" 'NR == n')
+      done
+    fi
+  fi
+
   save_answers
   rm -f "$RESUME"
 
@@ -274,8 +288,9 @@ if [ "$FROM" -le 3 ]; then
     say "  - install the clean home screen and make it Home (the TV's own home app is switched off, not deleted)"
   fi
   say "  - install Prayer Times for ${CITY_NAME:-the city you pick on the TV}, $([ "$CALENDAR" = 1 ] && echo "Calendar, ")and Weather"
+  [ -n "${AZAN_FAJR_VOICE:-}" ] && azan="${azan}Fajr voice: $AZAN_FAJR_VOICE "
   [ -n "$azan" ] || azan="none in muslim-tv/azan/, so the TV's notification sound plays (SETUP.md step 5)"
-  say "  - azan recordings: $azan"
+  say "  - azan: $azan"
   say "  - hadith wallpapers in Arabic with: $HADITH_LANG; Hijri offset: $HIJRI_OFFSET"
   say "The first build takes 10 to 15 minutes."
   yes_no "Go ahead?" N || { say "Nothing was changed. Your answers are saved; run muslim-tv/setup.sh again when ready."; trap - EXIT; exit 0; }
@@ -311,7 +326,7 @@ fi
 
 if [ "$FROM" -le 6 ]; then
   step 6 "Prayer Times, $([ "$CALENDAR" = 1 ] && echo "Calendar, ")Weather"
-  CALENDAR=$CALENDAR CITY_LAT=$CITY_LAT CITY_LON=$CITY_LON CITY_CC=$CITY_CC CITY_NAME=$CITY_NAME \
+  CALENDAR=$CALENDAR AZAN_FAJR_VOICE=${AZAN_FAJR_VOICE:-fajr} CITY_LAT=$CITY_LAT CITY_LON=$CITY_LON CITY_CC=$CITY_CC CITY_NAME=$CITY_NAME \
     muslim-tv/install-addons.sh
 fi
 

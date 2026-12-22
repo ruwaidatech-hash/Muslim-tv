@@ -181,6 +181,25 @@ class SetupScriptTest(unittest.TestCase):
             r = subprocess.run([bash, "-n", "muslim-tv/" + name], cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, name + ": " + r.stderr)
 
+    def test_fajr_voices_are_listed_and_the_default_exists(self):
+        voices = MT / "azan-voices"
+        self.assertTrue((voices / "fajr.mp3").is_file(), "the default Fajr voice is fajr.mp3")
+        readme = (voices / "README.md").read_text(encoding="utf-8")
+        self.assertIn("permission", readme)
+        for mp3 in voices.glob("*.mp3"):
+            self.assertIn("`%s`" % mp3.name, readme, mp3.name + " needs a row in azan-voices/README.md")
+            self.assertRegex(mp3.stem, r"^[a-z0-9-]+$", "install-addons.sh only takes such names")
+            self.assertLess(mp3.stat().st_size, 7 * 1024 * 1024, mp3.name + " is too big for a TV app")
+            self.assertEqual(mp3.read_bytes()[:3], b"ID3", mp3.name + " is not an MP3 with a tag")
+
+    def test_install_uses_a_voice_only_without_an_own_fajr_file(self):
+        text = (MT / "install-addons.sh").read_text(encoding="utf-8")
+        own = text.index('for f in muslim-tv/azan/*; do')
+        voice = text.index('cp "muslim-tv/azan-voices/$voice.mp3" "$RAW/azan_fajr.mp3"')
+        self.assertLess(own, voice, "your own files are copied first, so an own azan_fajr wins")
+        self.assertIn('if ! ls "$RAW"/azan_fajr.* >/dev/null 2>&1; then', text)
+        self.assertIn("${AZAN_FAJR_VOICE:-fajr}", text)
+
     def test_docs_point_at_the_one_command(self):
         self.assertIn("muslim-tv/setup.sh", (MT / "SETUP.md").read_text(encoding="utf-8"))
         self.assertIn("muslim-tv/setup.sh", (ROOT / "README.md").read_text(encoding="utf-8"))

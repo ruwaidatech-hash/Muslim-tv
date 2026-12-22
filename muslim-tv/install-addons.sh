@@ -9,8 +9,8 @@
 # Azan sound files: put your own in muslim-tv/azan/ before running (see muslim-tv/SETUP.md):
 #   azan.mp3        used for every prayer without its own file
 #   azan_fajr.mp3   Fajr only; also azan_dhuhr / azan_asr / azan_maghrib / azan_isha
-# They are built into the Prayer Times app on your computer. None ship with this repo (recordings have their own
-# rights), and .gitignore keeps muslim-tv/azan/ out of git.
+# They are built into the Prayer Times app on your computer, and .gitignore keeps muslim-tv/azan/ out of git.
+# Without your own azan_fajr, a Fajr voice from muslim-tv/azan-voices/ is used: AZAN_FAJR_VOICE=<name> picks one.
 #
 # A starting city, so the TV shows its times straight away (muslim-tv/setup.sh fills these in for you):
 #   CITY_LAT=23.7104 CITY_LON=90.4074 CITY_CC=BD CITY_NAME="Dhaka, Bangladesh"
@@ -39,7 +39,25 @@ for f in muslim-tv/azan/*; do
     *) echo "skipped $f (name it azan.mp3 or azan_fajr.mp3 ...)" ;;
   esac
 done
-[ "$found" = 1 ] || echo "WARNING: no azan file in muslim-tv/azan/: the TV's notification sound will play instead."
+# Fajr: with no azan_fajr of your own, one of the voices that come with Muslim TV (muslim-tv/azan-voices/):
+# AZAN_FAJR_VOICE=fajr-mishary-alafasy picks one by its file name; the default is fajr. AZAN_FAJR_VOICE=none: none.
+if ! ls "$RAW"/azan_fajr.* >/dev/null 2>&1; then
+  voice=${AZAN_FAJR_VOICE:-fajr}
+  voice=${voice%.mp3}
+  case "$voice" in *[!a-z0-9-]*|"") echo "AZAN_FAJR_VOICE takes a file name from muslim-tv/azan-voices/, e.g. fajr"; exit 2 ;; esac
+  if [ "$voice" != none ]; then
+    [ -f "muslim-tv/azan-voices/$voice.mp3" ] || { echo "No voice $voice in muslim-tv/azan-voices/ (see its README.md)"; exit 2; }
+    cp "muslim-tv/azan-voices/$voice.mp3" "$RAW/azan_fajr.mp3"
+    echo "Fajr azan: $voice (muslim-tv/azan-voices/)"
+  fi
+fi
+if ! ls "$RAW"/azan.* >/dev/null 2>&1; then
+  if [ "$found" = 1 ] || ls "$RAW"/azan_fajr.* >/dev/null 2>&1; then
+    echo "Note: no azan.mp3 in muslim-tv/azan/: prayers without their own file play the TV's notification sound."
+  else
+    echo "WARNING: no azan file at all: the TV's notification sound will play instead."
+  fi
+fi
 
 # 2. The starting city and the Hijri offset, for this build only. The two config files are copied aside and put
 # back when the script ends, even after an error or Ctrl+C.
