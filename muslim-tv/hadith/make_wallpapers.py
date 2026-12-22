@@ -210,10 +210,12 @@ PHOTOS = [((lambda p=os.path.join(PHOTO_DIR, n): bg_photo(p)), (1000, 1800, 250,
           for n in sorted(os.listdir(PHOTO_DIR)) if n.lower().endswith((".jpg", ".jpeg", ".png"))] \
     if os.path.isdir(PHOTO_DIR) else []
 BACKGROUNDS = []
+# The drawn backgrounds are spread evenly between the pictures.
+_after = {round((k + 1) * len(PHOTOS) / (len(DRAWN) + 1)) - 1: d for k, d in enumerate(DRAWN)}
 for _n, _photo in enumerate(PHOTOS):
     BACKGROUNDS.append(_photo)
-    if _n % 5 == 4 and _n // 5 < len(DRAWN):
-        BACKGROUNDS.append(DRAWN[_n // 5])
+    if _n in _after:
+        BACKGROUNDS.append(_after[_n])
 BACKGROUNDS += [b for b in DRAWN if b not in BACKGROUNDS]
 
 
