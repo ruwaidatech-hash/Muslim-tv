@@ -12,7 +12,8 @@
 # - Hadith pictures drawn in code from muslim-tv/hadith/hadith.json: the Arabic with its meaning in the TV's
 #   language (Bangla, Urdu, Indonesian, Turkish, French or Arabic; English otherwise). HADITH_LANG=bn picks one
 #   yourself (en, bn, ur, id, tr, fr, ar); HADITH=0 leaves them out.
-# - The repo's themes in SETS (all free to use: see each theme's CREDITS.md).
+# - Only if you ask: the repo's plain picture themes, e.g. SETS="twilight aerial" (all free to use: see each
+#   theme's CREDITS.md). By default every picture carries a hadith.
 # - Any photos of your own in muslim-tv/my-pictures/ (JPEG, PNG, WebP, HEIC), cropped to 16:9, shrunk and
 #   darkened by tools/wallpaper_prep.py so the clock and apps stay readable.
 #
@@ -22,7 +23,7 @@
 # muslim-tv/my-pictures/ are not committed to git. Undo: TV_HOST=<tv ip> tools/theme.sh --reset
 set -euo pipefail
 cd "$(dirname "$0")/.."
-SETS=${SETS:-"twilight aerial scenes ridgelines"}
+SETS=${SETS:-}
 ROTATE=${ROTATE:-5}
 PY=tools/venv/bin/python
 [ -x "$PY" ] || PY=tools/venv/Scripts/python.exe   # Windows (Git Bash)

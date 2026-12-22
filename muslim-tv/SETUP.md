@@ -243,7 +243,7 @@ The wallpaper changes every 5 minutes in a mixed order, and every picture shows 
 
 - **Your own photos:** put them in `muslim-tv/my-pictures/` and run the command again. They are cropped to fit and darkened a little, so the clock stays readable. They stay on your computer.
 - **A different pace:** `ROTATE=10` changes the picture every 10 minutes instead.
-- **No hadith:** `HADITH=0`. **Fewer sets:** `SETS="twilight aerial"`. **No pictures at all:** `WALLPAPER=0`.
+- **No hadith:** `HADITH=0`. **Plain pictures too** (auroras, space, mountains, without a hadith): `SETS="twilight aerial scenes ridgelines"`. **No pictures at all:** `WALLPAPER=0`.
 - **Everything back to the launcher's defaults:** `tools/theme.sh --reset`.
 
 ## Step 9. Close ADB when you're done (for safety)
