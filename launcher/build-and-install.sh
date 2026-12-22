@@ -188,6 +188,22 @@ APK=app/build/outputs/apk/release/app-release.apk
 # would not stop the stock launcher from being disabled.
 OUT=$("$PY" -I ../tools/tv.py 'pm install -r /data/local/tmp/tvhome.apk; rm -f /data/local/tmp/tvhome.apk')
 echo "$OUT"
+# The launcher on the TV was signed with another key (built on another computer, and this one is a ready-made
+# APK): Android refuses the update. With the stock launcher kept as Home (STOCK_LAUNCHER=none), removing our
+# own launcher first is safe, as Home falls back to the stock one; otherwise stop rather than leave no Home.
+case "$OUT" in
+  *INSTALL_FAILED_UPDATE_INCOMPATIBLE*)
+    if [ "$STOCK_LAUNCHER" = none ] && [ "${REPLACE_OTHER_KEY:-0}" = 1 ]; then
+      echo "The home screen on the TV was signed with another key: removing it, then installing this one."
+      "$PY" -I ../tools/b64push.py "$APK" /data/local/tmp/tvhome.apk
+      OUT=$("$PY" -I ../tools/tv.py "pm uninstall $APP_ID; pm install /data/local/tmp/tvhome.apk; rm -f /data/local/tmp/tvhome.apk")
+      echo "$OUT"
+    else
+      echo "ERROR: the home screen on the TV was signed with another key, so it cannot be updated in place." >&2
+      echo "Nothing was changed. Build it on the computer that installed it, or see muslim-tv/SETUP.md." >&2
+      exit 1
+    fi ;;
+esac
 case "$OUT" in
   *Success*) ;;
   *INSTALL_FAILED_OLDER_SDK*)

@@ -4,10 +4,20 @@
     <string name="this_month">THIS MONTH</string>
     <string name="nothing_this_month">No holidays or occasions this month.</string>
     <string name="islamic_days">Islamic days</string>
-    <string name="public_holidays">Public holidays</string>
     <string name="ev_ramadan_month">Ramadan</string>
     <string name="ev_qadr">27th night (Laylat al-Qadr)</string>
-    <string name="keys_hint">Left, Right: month  ·  OK: this month  ·  Back: close</string>
+    <string name="keys_hint">Left, Right: month  ·  OK: this month  ·  Up: holidays  ·  Back: close</string>
+    <string name="holidays_title">Public holidays to show</string>
+    <string name="no_holidays">Public holidays: none (press Up)</string>
+    <string-array name="holiday_names">
+        <item>None</item>
+        <item>Canada (Ontario)</item>
+        <item>Canada</item>
+        <item>United States</item>
+        <item>Bangladesh</item>
+        <item>Pakistan</item>
+        <item>India</item>
+    </string-array>
     <string name="ev_new_year">Islamic New Year</string>
     <string name="ev_ashura">Day of Ashura</string>
     <string name="ev_ramadan">Ramadan begins</string>

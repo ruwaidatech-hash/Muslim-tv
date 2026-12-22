@@ -88,7 +88,14 @@ if [ ! -x "$PY" ]; then
   "$PY" -m pip install -q -r tools/requirements.txt
 fi
 say "OK  Python tools: $PY"
-if [ "$WINDOWS" = 1 ]; then
+# PREBUILT=<folder> (the Windows setup app): ready-made apps, so no Java or Android SDK is needed here.
+if [ -n "${PREBUILT:-}" ]; then
+  [ -f "$PREBUILT/launcher.apk" ] || die "No ready-made apps in $PREBUILT."
+  mkdir -p launcher/app/build/outputs/apk/release
+  cp "$PREBUILT/launcher.apk" launcher/app/build/outputs/apk/release/app-release.apk
+  export SKIP_BUILD=1 PREBUILT REPLACE_OTHER_KEY=1
+  say "OK  ready-made apps: $PREBUILT"
+elif [ "$WINDOWS" = 1 ]; then
   # shellcheck source=/dev/null
   source muslim-tv/pc-env.sh >/dev/null
   [ -n "${JAVA_HOME:-}" ] || die "No JDK 17 found. Install Android Studio (SETUP.md step 1), or set JAVA_HOME."
@@ -308,12 +315,15 @@ if [ "$FROM" -le 3 ]; then
   say "  - azan: $azan"
   say "  - hadith wallpapers in Arabic with: $HADITH_LANG; Hijri offset: $HIJRI_OFFSET"
   say "The first build takes 10 to 15 minutes."
-  yes_no "Go ahead?" N || { say "Nothing was changed. Your answers are saved; run muslim-tv/setup.sh again when ready."; trap - EXIT; exit 0; }
+  [ "${GO:-}" = 1 ] || yes_no "Go ahead?" N || { say "Nothing was changed. Your answers are saved; run muslim-tv/setup.sh again when ready."; trap - EXIT; exit 0; }
   FROM=4
 fi
 
-[ -n "${EXAMPLE:-}" ] && [ -f "$MYLIST" ] || die "No answers saved yet: run muslim-tv/setup.sh without FROM first."
-STOCK=$("$PY" -I muslim-tv/setup_helper.py stock "$MYLIST")
+# From step 5 on only the TV's folder is needed (an update); switching apps off needs the list made in step 3.
+[ -n "${EXAMPLE:-}" ] || die "No answers saved yet: run muslim-tv/setup.sh without FROM first."
+[ "$FROM" -ge 5 ] || [ -f "$MYLIST" ] || die "No answers saved yet: run muslim-tv/setup.sh without FROM first."
+STOCK=""
+[ -f "$MYLIST" ] && STOCK=$("$PY" -I muslim-tv/setup_helper.py stock "$MYLIST")
 export HIJRI_OFFSET HADITH_LANG EXAMPLE
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -336,6 +346,19 @@ if [ "$FROM" -le 5 ]; then
     STOCK_LAUNCHER=none HOME_KEY_SERVICE=1 RESTORE_KEY_SERVICES=1 launcher/build-and-install.sh
   else
     launcher/build-and-install.sh
+  fi
+  # A screensaver that was switched off (Google's Ambient one, dreamx, is on most lists) leaves Android with none,
+  # and then the TV goes to sleep where it used to show the screensaver. Use the launcher's clock instead.
+  # Google's Ambient screensaver stays on with Muslim TV: switch it back on if an earlier setup switched it off.
+  if tv "pm list packages -d com.google.android.apps.tv.dreamx" | grep -q dreamx; then
+    tv "pm enable --user 0 com.google.android.apps.tv.dreamx" >/dev/null && say "Ambient screensaver switched back on."
+  fi
+  saver=$(tv "settings get secure screensaver_components" | head -n 1)
+  saver_pkg=${saver%%/*}
+  off=$(tv "pm list packages -d")
+  if [ -z "$saver" ] || [ "$saver" = null ] || printf "%s\n" "$off" | grep -qx "package:$saver_pkg"; then
+    tv "settings put secure screensaver_components com.gathin.tvhome/.ClockDream; settings put secure screensaver_enabled 1" >/dev/null
+    say "Screensaver: the clock over the wallpapers (the TV's own one is switched off)."
   fi
 fi
 

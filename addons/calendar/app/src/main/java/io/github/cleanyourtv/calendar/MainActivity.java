@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
     private String renderedFor = "";
     /** The month on screen: its first day. */
     private final Calendar shown = Calendar.getInstance();
-    private TextView title, subtitle;
+    private TextView title, subtitle, holidayLegend;
     private LinearLayout grid, list;
 
     private final Runnable midnight = new Runnable() {
@@ -56,8 +56,11 @@ public class MainActivity extends Activity {
         islamicColor = getColor(R.color.islamic_day);
         holidayColor = getColor(R.color.holiday);
         hijriOffset = getResources().getInteger(R.integer.hijri_offset);
-        country = getString(R.string.holidays).trim();
-        if (country.isEmpty() && getResources().getBoolean(R.bool.ontario_holidays)) country = "CA-ON";
+        country = getSharedPreferences("calendar", MODE_PRIVATE).getString("holidays", null);
+        if (country == null) {
+            country = getString(R.string.holidays).trim();
+            if (country.isEmpty() && getResources().getBoolean(R.bool.ontario_holidays)) country = "CA-ON";
+        }
 
         FrameLayout root = new FrameLayout(this);
         GradientDrawable sky = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
@@ -97,7 +100,7 @@ public class MainActivity extends Activity {
         legend.setGravity(Gravity.CENTER_VERTICAL);
         legend.setPadding(0, dp(12), 0, 0);
         legendItem(legend, islamicColor, getString(R.string.islamic_days));
-        if (!country.isEmpty()) legendItem(legend, holidayColor, getString(R.string.public_holidays));
+        holidayLegend = legendItem(legend, holidayColor, "");
         legendItem(legend, 0xFF2D6B5A, getString(R.string.ev_ramadan_month));
         View gap = new View(this);
         legend.addView(gap, new LinearLayout.LayoutParams(0, 1, 1f));
@@ -133,6 +136,10 @@ public class MainActivity extends Activity {
             render();
             return true;
         }
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_MENU) {
+            pickHolidays();
+            return true;
+        }
         if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) {
             toThisMonth();
             render();
@@ -140,6 +147,26 @@ public class MainActivity extends Activity {
         }
         return super.onKeyDown(keyCode, event);
     }
+
+    /** Up or Menu: whose public holidays show in blue, saved on the TV. */
+    private void pickHolidays() {
+        String[] codes = HOLIDAY_CODES;
+        String[] labels = getResources().getStringArray(R.array.holiday_names);
+        int checked = 0;
+        for (int i = 0; i < codes.length; i++) if (codes[i].equals(country)) checked = i;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.holidays_title)
+                .setSingleChoiceItems(labels, checked, (d, which) -> {
+                    country = codes[which];
+                    getSharedPreferences("calendar", MODE_PRIVATE).edit().putString("holidays", country).apply();
+                    d.dismiss();
+                    render();
+                })
+                .show();
+    }
+
+    /** In the order of R.array.holiday_names. */
+    private static final String[] HOLIDAY_CODES = {"", "CA-ON", "CA", "US", "BD", "PK", "IN"};
 
     private void toThisMonth() {
         shown.setTimeInMillis(System.currentTimeMillis());
@@ -179,6 +206,10 @@ public class MainActivity extends Activity {
 
     private void render() {
         renderedFor = todayKey();
+        String[] names = getResources().getStringArray(R.array.holiday_names);
+        String which = names[0];
+        for (int i = 0; i < HOLIDAY_CODES.length; i++) if (HOLIDAY_CODES[i].equals(country)) which = names[i];
+        holidayLegend.setText(country.isEmpty() ? getString(R.string.no_holidays) : which);
         Locale l = Locale.getDefault();
         Calendar today = Calendar.getInstance();
         title.setText(new SimpleDateFormat("LLLL yyyy", l).format(shown.getTime()));
@@ -272,7 +303,7 @@ public class MainActivity extends Activity {
         return 1;
     }
 
-    private void legendItem(LinearLayout legend, int color, String label) {
+    private TextView legendItem(LinearLayout legend, int color, String label) {
         View d = new View(this);
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
@@ -285,6 +316,7 @@ public class MainActivity extends Activity {
         t.setText(label);
         t.setPadding(0, 0, dp(28), 0);
         legend.addView(t);
+        return t;
     }
 
     private GradientDrawable round(int fill, int stroke, int radiusDp) {

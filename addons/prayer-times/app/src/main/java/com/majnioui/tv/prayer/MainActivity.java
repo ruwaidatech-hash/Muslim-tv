@@ -203,7 +203,7 @@ public class MainActivity extends Activity {
         load();
     }
 
-    /** Settings, on Menu or Left: the city, the calculation, Asr, the azan delay, the iqamah and Jumu'ah. */
+    /** Settings, on Menu or Left: the city, the calculation, Asr, the azan delay, the iqamah, Jumu'ah, the voices. */
     private void showSettings() {
         if (isFinishing()) return;
         String auto = getString(R.string.choice_automatic);
@@ -219,7 +219,8 @@ public class MainActivity extends Activity {
                 getString(R.string.setting_iqamah, Choices.iqamahAfter(this) <= 0 ? getString(R.string.choice_off)
                         : getString(R.string.choice_after_azan, Choices.iqamahAfter(this))),
                 getString(R.string.setting_jumuah, Choices.jumuah(this) < 0 ? getString(R.string.choice_jumuah_dhuhr)
-                        : clock(Choices.jumuah(this)))};
+                        : clock(Choices.jumuah(this))),
+                getString(R.string.setting_voices)};
         new android.app.AlertDialog.Builder(this)
                 .setTitle(R.string.settings_title)
                 .setItems(items, (d, which) -> {
@@ -231,9 +232,69 @@ public class MainActivity extends Activity {
                                 Choices.azanDelay(this), v -> Choices.setAzanDelay(this, v), false); break;
                         case 4: pickMinutes(R.string.setting_iqamah_title, new int[] {0, 5, 10, 15, 20, 25, 30},
                                 Choices.iqamahAfter(this), v -> Choices.setIqamahAfter(this, v), true); break;
-                        default: pickJumuah(); break;
+                        case 5: pickJumuah(); break;
+                        default: showVoices(); break;
                     }
                 })
+                .show();
+    }
+
+    /** The voice of a slot ("fajr", "all", or one prayer) for the menu. */
+    private String voiceLabel(String slot) {
+        String v = Voices.chosen(this, slot);
+        if (v != null) return Voices.label(v);
+        return getString("dhuhr asr maghrib isha".contains(slot) ? R.string.voice_same : R.string.voice_built_in);
+    }
+
+    /** Azan voices: Fajr, Dhuhr to Isha together, then each of those four on its own. */
+    private void showVoices() {
+        int[] names = {R.string.voice_slot_fajr, R.string.voice_slot_all, R.string.voice_slot_dhuhr,
+                R.string.voice_slot_asr, R.string.voice_slot_maghrib, R.string.voice_slot_isha};
+        String[] items = new String[Voices.SLOTS.length];
+        for (int i = 0; i < items.length; i++) {
+            items[i] = getString(names[i]) + ": " + voiceLabel(Voices.SLOTS[i]);
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.setting_voices)
+                .setItems(items, (d, which) -> pickVoice(Voices.SLOTS[which], getString(names[which])))
+                .show();
+    }
+
+    /**
+     * The voices for one slot: choosing one plays it (from the internet) to try it; "Use this voice" saves it.
+     * The first line is the sound that came with the app, or for one prayer "the same as Dhuhr to Isha".
+     */
+    private void pickVoice(String slot, String slotName) {
+        String[][] voices = Voices.list(slot);
+        String[] labels = new String[voices.length + 1];
+        labels[0] = getString("dhuhr asr maghrib isha".contains(slot) ? R.string.voice_same : R.string.voice_built_in);
+        String now = Voices.chosen(this, slot);
+        int checked = 0;
+        for (int i = 0; i < voices.length; i++) {
+            labels[i + 1] = voices[i][1];
+            if (voices[i][0].equals(now)) checked = i + 1;
+        }
+        final int[] picked = {checked};
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.voice_title, slotName))
+                .setSingleChoiceItems(labels, checked, (d, which) -> {
+                    picked[0] = which;
+                    if (which == 0) Voices.stopPreview();
+                    else Voices.preview(this, voices[which - 1][0]);
+                })
+                .setPositiveButton(R.string.voice_use, (d, w) -> {
+                    Voices.stopPreview();
+                    if (picked[0] == 0) {
+                        Voices.useBuiltIn(this, slot);
+                        android.widget.Toast.makeText(this, R.string.voice_saved, android.widget.Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    android.widget.Toast.makeText(this, R.string.voice_saving, android.widget.Toast.LENGTH_SHORT).show();
+                    Voices.choose(this, voices[picked[0] - 1][0], slot, ok -> android.widget.Toast.makeText(this,
+                            ok ? R.string.voice_saved : R.string.voice_failed, android.widget.Toast.LENGTH_LONG).show());
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .setOnDismissListener(d -> Voices.stopPreview())
                 .show();
     }
 

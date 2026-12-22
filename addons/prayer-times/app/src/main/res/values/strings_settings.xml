@@ -23,4 +23,18 @@
     <string name="choice_after_azan">%1$d min after the azan</string>
     <string name="choice_jumuah_dhuhr">At Dhuhr time</string>
     <string name="zone_warning">The TV\'s time zone is not %1$s: set it in TV Settings</string>
+    <string name="setting_voices">Azan voices</string>
+    <string name="voice_slot_fajr">Fajr</string>
+    <string name="voice_slot_all">Dhuhr to Isha</string>
+    <string name="voice_slot_dhuhr">Dhuhr only</string>
+    <string name="voice_slot_asr">Asr only</string>
+    <string name="voice_slot_maghrib">Maghrib only</string>
+    <string name="voice_slot_isha">Isha only</string>
+    <string name="voice_title">%1$s: choose a voice to hear it</string>
+    <string name="voice_same">Same as Dhuhr to Isha</string>
+    <string name="voice_built_in">The one set up with the app</string>
+    <string name="voice_use">Use this voice</string>
+    <string name="voice_saving">Saving the voice…</string>
+    <string name="voice_saved">Azan voice saved</string>
+    <string name="voice_failed">Could not get the voice: check the TV\'s internet and try again</string>
 </resources>

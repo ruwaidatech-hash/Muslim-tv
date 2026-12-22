@@ -127,12 +127,29 @@ if e.get("HIJRI_OFFSET", "").strip():
     put(sys.argv[2], "integer", "hijri_offset", str(off))
 PYEOF
 
+# PREBUILT=<folder>: install the ready-made APKs there (<dir>.apk, as the Windows setup app ships them) instead
+# of building. Their city, voices and holidays are chosen on the TV. REPLACE_OTHER_KEY=1: an add-on on the TV
+# signed with another key is removed first (its own settings go with it), as Android refuses the update.
 install_addon() {
-  local dir=$1 pkg=$2
+  local dir=$1 pkg=$2 apk out
   echo "== $dir"
-  (cd "addons/$dir" && ./gradlew --no-daemon -q assembleRelease)
-  "$PY" -I tools/b64push.py "addons/$dir/app/build/outputs/apk/release/app-release.apk" /data/local/tmp/addon.apk
-  "$PY" -I tools/tv.py 'pm install -r /data/local/tmp/addon.apk; rm -f /data/local/tmp/addon.apk'
+  if [ -n "${PREBUILT:-}" ]; then
+    apk=$PREBUILT/$dir.apk
+    [ -f "$apk" ] || { echo "no ready-made $apk"; exit 1; }
+  else
+    (cd "addons/$dir" && ./gradlew --no-daemon -q assembleRelease)
+    apk=addons/$dir/app/build/outputs/apk/release/app-release.apk
+  fi
+  "$PY" -I tools/b64push.py "$apk" /data/local/tmp/addon.apk
+  out=$("$PY" -I tools/tv.py 'pm install -r /data/local/tmp/addon.apk' | tr -d '\r')
+  echo "$out"
+  case "$out" in
+    *INSTALL_FAILED_UPDATE_INCOMPATIBLE*)
+      [ "${REPLACE_OTHER_KEY:-0}" = 1 ] || { echo "$pkg on the TV was signed with another key: build it on the computer that installed it"; exit 1; }
+      echo "$pkg on the TV was signed with another key: removing it, then installing this one."
+      "$PY" -I tools/tv.py "pm uninstall $pkg; pm install /data/local/tmp/addon.apk" ;;
+  esac
+  "$PY" -I tools/tv.py 'rm -f /data/local/tmp/addon.apk' >/dev/null
   "$PY" -I tools/tv.py "pm list packages $pkg" | grep -q "$pkg" || { echo "install of $pkg failed"; exit 1; }
 }
 

@@ -26,3 +26,5 @@ launcher/replay_pid*.log
 muslim-tv/azan/*
 !muslim-tv/azan/README.md
 addons/prayer-times/app/src/main/res/raw/azan*
+# Temporary folders the hadith pictures are drawn in (muslim-tv/make-theme.sh).
+muslim-tv/.tmp-*/

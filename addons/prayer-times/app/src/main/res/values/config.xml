@@ -40,4 +40,7 @@
     <bool name="azan_mandatory">true</bool>
     <!-- Azan loudness relative to the TV volume, 0 to 100. -->
     <integer name="azan_volume">100</integer>
+    <!-- Where the azan voices to choose from on the TV (Settings, Azan voice) are played and downloaded from:
+         the voices in this repo's muslim-tv/azan-voices/. -->
+    <string name="azan_voices_url" translatable="false">https://raw.githubusercontent.com/ruwaidatech-hash/Muslim-tv/main/muslim-tv/azan-voices/</string>
 </resources>

@@ -69,7 +69,8 @@ if [ "${HADITH:-1}" = 1 ]; then
     *$'\t'*) echo "Note: ${check#*$'\t'}."
               echo "  Arabic, Bangla and Urdu need FriBiDi: see 'Hadith in your language' in muslim-tv/SETUP.md." ;;
   esac
-  tmp=$(mktemp -d)
+  # Inside the repo, not /tmp: with MSYS_NO_PATHCONV=1 (setup.sh) Windows Python and Git Bash see different /tmp.
+  tmp=$(mktemp -d muslim-tv/.tmp-XXXXXX)
   "$PY" -I muslim-tv/hadith/make_wallpapers.py "$tmp" "$lang" >/dev/null
   for f in "$tmp"/*.jpg; do
     [ -f "$f" ] || continue
@@ -82,7 +83,8 @@ fi
 
 if [ "${WALLPAPER:-1}" = 1 ] && ls muslim-tv/my-pictures/* >/dev/null 2>&1; then
   "$PY" -c "import PIL" 2>/dev/null || "$PY" -m pip install -q -r tools/requirements-photos.txt
-  tmp=$(mktemp -d)
+  # Inside the repo, not /tmp: with MSYS_NO_PATHCONV=1 (setup.sh) Windows Python and Git Bash see different /tmp.
+  tmp=$(mktemp -d muslim-tv/.tmp-XXXXXX)
   "$PY" -I tools/wallpaper_prep.py muslim-tv/my-pictures "$tmp"
   for f in "$tmp"/*.jpg; do
     [ -f "$f" ] || continue

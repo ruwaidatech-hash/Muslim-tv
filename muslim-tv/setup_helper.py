@@ -53,12 +53,17 @@ def find(query, examples=EXAMPLES, limit=10):
     return out[:limit]
 
 
-def active_lines(path):
-    """[(line index, package, comment)] for every line the list switches off."""
+# Muslim TV always keeps these on, whatever the TV's list says: Google's Ambient screensaver, without which the
+# TV goes to sleep where it used to show the screensaver.
+ALWAYS_KEEP = {"com.google.android.apps.tv.dreamx"}
+
+
+def active_lines(path, always_keep=False):
+    """[(line index, package, comment)] for every line the list switches off (and that Muslim TV lets go)."""
     rows = []
     for i, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines()):
         m = PACKAGE.match(line.strip())
-        if m:
+        if m and (always_keep or m.group(1) not in ALWAYS_KEEP):
             rows.append((i, m.group(1), (m.group(2) or "").strip()))
     return rows
 
@@ -80,6 +85,9 @@ def keep(path, out, numbers):
         if k in chosen:
             lines[i] = "# kept on by muslim-tv/setup.sh: " + lines[i]
             kept.append(pkg)
+    for i, pkg, _ in active_lines(path, always_keep=True):
+        if pkg in ALWAYS_KEEP:
+            lines[i] = "# kept on by Muslim TV (the screensaver): " + lines[i]
     head = ["# Your copy of %s, made by muslim-tv/setup.sh." % Path(path).as_posix(),
             "# Keep this file: muslim-tv/go-back.sh needs it (LIST=muslim-tv/my-tv-list.txt) to switch these apps back on.",
             "#"]

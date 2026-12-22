@@ -18,9 +18,13 @@ TV, and the calculation method and Asr time follow your country.
 | **Calendar and Weather** | The Hijri date with the coming Islamic days; your city's weather. |
 | **One-command undo** | Nothing is uninstalled; `muslim-tv/go-back.sh` puts the TV back as it was. |
 
-**Set it up:** from a Windows, Mac or Linux computer on the same Wi-Fi as the TV, follow
-[muslim-tv/SETUP.md](muslim-tv/SETUP.md). After installing the tools, one command, `muslim-tv/setup.sh`, asks for your
-TV, city and language and does the rest; the guide also has every step by hand.
+**Set it up the easy way (Windows):** download **MuslimTV-Setup.zip** from the
+[latest release](https://github.com/ruwaidatech-hash/Muslim-tv/releases/latest), unzip it, and double-click
+**Muslim TV Setup.exe**. It finds the TV, asks which of the TV's apps your family uses, and does the rest; nothing else
+to install. Your city, the azan voice for each prayer and your country's holidays are then chosen on the TV.
+
+**Or from the source** on Windows, Mac or Linux: follow [muslim-tv/SETUP.md](muslim-tv/SETUP.md). After installing the
+tools, one command, `muslim-tv/setup.sh`, asks for your TV, city and language and does the rest.
 
 Muslim TV is built on [CleanYourTV](https://github.com/Gathin23/cleanyourtv) by Gathin23 and its contributors (MIT
 licence, kept in [LICENSE](LICENSE)); the prayer add-on started from its `addons/prayer-times`. Hadith text from the
