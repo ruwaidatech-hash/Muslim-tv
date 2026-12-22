@@ -239,10 +239,20 @@ else
   tv "$(del wallpaper.jpg)" >/dev/null || stopped "removing wallpaper.jpg"
 fi
 tv "$CLEAR_WALLPAPERS" >/dev/null || stopped "clearing wallpapers/"
-for NAME in $NAMES; do
-  "$PY" -I b64push.py "$THEME/wallpapers/$NAME" "$(stage "wallpapers/$NAME")" || stopped "wallpapers/$NAME"
-  put_on "wallpapers/$NAME"
-done
+# Muslim TV: push_many.py sends the whole collection over one connection by ADB's own file transfer, checks
+# each file with md5sum and falls back to b64push.py for any the TV refused; a checkout without it sends them
+# one by one as before.
+if [ -n "$NAMES" ] && [ -f push_many.py ]; then
+  PAIRS=()
+  for NAME in $NAMES; do PAIRS+=("$THEME/wallpapers/$NAME" "$(stage "wallpapers/$NAME")"); done
+  "$PY" -I push_many.py "${PAIRS[@]}" || stopped "wallpapers/"
+  for NAME in $NAMES; do put_on "wallpapers/$NAME"; done
+else
+  for NAME in $NAMES; do
+    "$PY" -I b64push.py "$THEME/wallpapers/$NAME" "$(stage "wallpapers/$NAME")" || stopped "wallpapers/$NAME"
+    put_on "wallpapers/$NAME"
+  done
+fi
 # The collection's names (wallpaper_captions); a theme without them leaves no stale names behind.
 if [ -f "$THEME/wallpapers/captions.txt" ]; then
   "$PY" -I b64push.py "$THEME/wallpapers/captions.txt" "$(stage wallpapers/captions.txt)" || stopped wallpapers/captions.txt

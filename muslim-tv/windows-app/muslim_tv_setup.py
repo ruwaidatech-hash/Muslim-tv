@@ -273,6 +273,8 @@ class App(tk.Tk):
                             value="update").pack(anchor="w")
             ttk.Radiobutton(box, text="Set it up again from the start (also choose apps to switch off)",
                             variable=self.mode, value="full").pack(anchor="w", pady=(4, 0))
+            ttk.Radiobutton(box, text="Go back to the TV's own Home screen (undo Muslim TV)",
+                            variable=self.mode, value="undo").pack(anchor="w", pady=(4, 0))
         else:
             self.mode.set("full")
         ttk.Label(self.body, text="Your TV's model, from the tested list:").pack(anchor="w")
@@ -293,6 +295,13 @@ class App(tk.Tk):
     def after_tv(self):
         i = self.model_box.current()
         self.example.set(self.info["matches"][i][0])
+        if self.mode.get() == "undo":
+            if messagebox.askyesno("Muslim TV Setup", "Put the TV back as it was before Muslim TV?\n\n"
+                                   "Every app that was switched off comes back, the TV's own Home screen returns, "
+                                   "and Muslim TV's Home, Prayer Times, Calendar and Weather are removed. "
+                                   "You can set Muslim TV up again later."):
+                self.page_undo()
+            return
         if self.mode.get() == "full":
             self.page_apps()
         else:
@@ -373,9 +382,31 @@ class App(tk.Tk):
         threading.Thread(target=self.run_setup, args=(answers,), daemon=True).start()
         self.after(200, self.pump)
 
-    def run_setup(self, answers):
+    def page_undo(self):
+        self.clear()
+        self.title_text("Going back", "This takes a few minutes. Keep the TV on, and don't touch its remote "
+                        "until it's done.")
+        self.step_label = ttk.Label(self.body, text="Switching the TV's own apps back on...",
+                                    font=("Segoe UI Semibold", 12))
+        self.step_label.pack(anchor="w")
+        self.bar = ttk.Progressbar(self.body, maximum=2, style="green.Horizontal.TProgressbar")
+        self.bar.pack(fill="x", pady=10)
+        self.log = tk.Text(self.body, height=14, font=("Consolas", 9), bg="white", relief="flat", wrap="word")
+        self.log.pack(fill="both", expand=True)
+        # The list this computer switched off, else the TV's tested list (switching on an app that is on is harmless).
+        mine = os.path.join(APP, "muslim-tv", "my-tv-list.txt")
+        lst = "muslim-tv/my-tv-list.txt" if os.path.isfile(mine) else f"examples/{self.example.get()}/debloat.txt"
+        answers = {"TV_HOST": self.host.get(), "LIST": lst}
+        stock = helper("stock", lst).strip()
+        if stock:
+            answers["STOCK"] = stock
+        self.undoing = True
+        threading.Thread(target=self.run_setup, args=(answers, "muslim-tv/go-back.sh"), daemon=True).start()
+        self.after(200, self.pump)
+
+    def run_setup(self, answers, script="muslim-tv/setup.sh"):
         try:
-            p = subprocess.Popen([BASH, "muslim-tv/setup.sh"], cwd=APP, env=env(**answers), stdin=subprocess.DEVNULL,
+            p = subprocess.Popen([BASH, script], cwd=APP, env=env(**answers), stdin=subprocess.DEVNULL,
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                                  errors="replace", creationflags=NO_WINDOW)
             for line in p.stdout:
@@ -391,7 +422,11 @@ class App(tk.Tk):
                 kind, val = self.q.get_nowait()
                 if kind == "line":
                     m = re.match(r"== Step (\d) of 8", val)
-                    if m:
+                    u = re.match(r"== (\d)\. (.*)", val)
+                    if u:
+                        self.bar["value"] = int(u.group(1)) - 1
+                        self.step_label.config(text=u.group(2))
+                    elif m:
                         n = int(m.group(1))
                         self.bar["value"] = n - 1
                         self.step_label.config(text=f"Step {n} of 8: {STEPS.get(n, '')}")
@@ -405,6 +440,17 @@ class App(tk.Tk):
         self.after(200, self.pump)
 
     def finished(self, code):
+        if getattr(self, "undoing", False):
+            self.undoing = False
+            if code != 0:
+                self.step_label.config(text="It stopped before the end. The last lines say why.")
+                messagebox.showwarning("Muslim TV Setup", "Going back stopped. The last lines in the window say "
+                                       "why. Often the TV asks you to press Home and choose its own home screen: "
+                                       "do that, then choose 'Go back' again.")
+                return
+            self.bar["value"] = 2
+            self.page_undone()
+            return
         if code != 0:
             self.step_label.config(text="It stopped before the end. Nothing after that point was changed.")
             messagebox.showwarning("Muslim TV Setup", "The setup stopped. The last lines in the window say why. "
@@ -424,6 +470,16 @@ class App(tk.Tk):
                 "4.  Open Weather once and pick your city.\n"
                 "5.  Last, for safety: Settings > System > Developer options > turn USB debugging OFF.")
         ttk.Label(self.body, text=todo, justify="left").pack(anchor="w")
+        self.check = ttk.Label(self.body, text="", style="Small.TLabel", wraplength=680)
+        self.check.pack(anchor="w", pady=14)
+        self.buttons("I turned USB debugging off: check", self.check_closed)
+
+    def page_undone(self):
+        self.clear()
+        self.title_text("Done: the TV is back as it was", "Now on the TV:")
+        ttk.Label(self.body, text="1.  Press Home: the TV's own Home screen is back.\n"
+                  "2.  For safety: Settings > System > Developer options > turn USB debugging OFF.",
+                  justify="left").pack(anchor="w")
         self.check = ttk.Label(self.body, text="", style="Small.TLabel", wraplength=680)
         self.check.pack(anchor="w", pady=14)
         self.buttons("I turned USB debugging off: check", self.check_closed)

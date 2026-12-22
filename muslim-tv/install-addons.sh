@@ -27,51 +27,59 @@ PY=tools/venv/bin/python
 [ -x "$PY" ] || { echo "Run first: python3 -m venv tools/venv && tools/venv/bin/pip install -r tools/requirements.txt"; exit 2; }
 
 # 1. Copy the azan files into the app (lower-case names only; Android resource rules).
+# Ready-made apps (PREBUILT) already carry the Fajr and regular azan, and the voice is changed on the TV.
 RAW=addons/prayer-times/app/src/main/res/raw
-rm -f "$RAW"/azan*.mp3 "$RAW"/azan*.m4a "$RAW"/azan*.ogg
-found=0
-for f in muslim-tv/azan/*; do
-  [ -f "$f" ] || continue
-  case "$(basename "$f")" in README.md) continue ;; esac   # the folder's own note, not a recording
-  name=$(basename "$f" | tr 'A-Z' 'a-z')
-  case "$name" in
-    azan.mp3|azan.m4a|azan.ogg|azan_fajr.*|azan_dhuhr.*|azan_asr.*|azan_maghrib.*|azan_isha.*)
-      cp "$f" "$RAW/$name"; echo "azan file: $name"; found=1 ;;
-    *) echo "skipped $f (name it azan.mp3 or azan_fajr.mp3 ...)" ;;
-  esac
-done
-# Fajr: with no azan_fajr of your own, one of the voices that come with Muslim TV (muslim-tv/azan-voices/):
-# AZAN_FAJR_VOICE=fajr-mishary-alafasy picks one by its file name; the default is fajr. AZAN_FAJR_VOICE=none: none.
-if ! ls "$RAW"/azan_fajr.* >/dev/null 2>&1; then
-  # A Shia azan has no Fajr version: with AZAN_VOICE=shia-..., Fajr plays that same azan.
-  case "${AZAN_VOICE:-}" in shia-*) voice=${AZAN_FAJR_VOICE:-none} ;; *) voice=${AZAN_FAJR_VOICE:-fajr} ;; esac
-  voice=${voice%.mp3}
-  case "$voice" in *[!a-z0-9-]*|"") echo "AZAN_FAJR_VOICE takes a file name from muslim-tv/azan-voices/, e.g. fajr"; exit 2 ;; esac
-  if [ "$voice" != none ]; then
-    [ -f "muslim-tv/azan-voices/$voice.mp3" ] || { echo "No voice $voice in muslim-tv/azan-voices/ (see its README.md)"; exit 2; }
-    cp "muslim-tv/azan-voices/$voice.mp3" "$RAW/azan_fajr.mp3"
-    echo "Fajr azan: $voice (muslim-tv/azan-voices/)"
+if [ -n "${PREBUILT:-}" ]; then
+  echo "Azan: the Fajr and regular voices built into the ready-made app (change them on the TV: Prayer Times > Left > Azan voices)."
+else
+  RAW=addons/prayer-times/app/src/main/res/raw
+  rm -f "$RAW"/azan*.mp3 "$RAW"/azan*.m4a "$RAW"/azan*.ogg
+  found=0
+  for f in muslim-tv/azan/*; do
+    [ -f "$f" ] || continue
+    case "$(basename "$f")" in README.md) continue ;; esac   # the folder's own note, not a recording
+    name=$(basename "$f" | tr 'A-Z' 'a-z')
+    case "$name" in
+      azan.mp3|azan.m4a|azan.ogg|azan_fajr.*|azan_dhuhr.*|azan_asr.*|azan_maghrib.*|azan_isha.*)
+        cp "$f" "$RAW/$name"; echo "azan file: $name"; found=1 ;;
+      *) echo "skipped $f (name it azan.mp3 or azan_fajr.mp3 ...)" ;;
+    esac
+  done
+  # Fajr: with no azan_fajr of your own, one of the voices that come with Muslim TV (muslim-tv/azan-voices/):
+  # AZAN_FAJR_VOICE=fajr-mishary-alafasy picks one by its file name; the default is fajr. AZAN_FAJR_VOICE=none: none.
+  if ! ls "$RAW"/azan_fajr.* >/dev/null 2>&1; then
+    # A Shia azan has no Fajr version: with AZAN_VOICE=shia-..., Fajr plays that same azan.
+    case "${AZAN_VOICE:-}" in shia-*) voice=${AZAN_FAJR_VOICE:-none} ;; *) voice=${AZAN_FAJR_VOICE:-fajr} ;; esac
+    voice=${voice%.mp3}
+    case "$voice" in *[!a-z0-9-]*|"") echo "AZAN_FAJR_VOICE takes a file name from muslim-tv/azan-voices/, e.g. fajr"; exit 2 ;; esac
+    if [ "$voice" != none ]; then
+      [ -f "muslim-tv/azan-voices/$voice.mp3" ] || { echo "No voice $voice in muslim-tv/azan-voices/ (see its README.md)"; exit 2; }
+      cp "muslim-tv/azan-voices/$voice.mp3" "$RAW/azan_fajr.mp3"
+      echo "Fajr azan: $voice (muslim-tv/azan-voices/)"
+    fi
   fi
-fi
-# Dhuhr, Asr, Maghrib and Isha: with no azan.mp3 of your own, the regular azan that comes with Muslim TV
-# (AZAN_VOICE=<file name in muslim-tv/azan-voices/>, default regular; AZAN_VOICE=none: the TV's notification sound).
-if ! ls "$RAW"/azan.* >/dev/null 2>&1; then
-  voice=${AZAN_VOICE:-regular}
-  voice=${voice%.mp3}
-  case "$voice" in *[!a-z0-9-]*|"") echo "AZAN_VOICE takes a file name from muslim-tv/azan-voices/, e.g. regular"; exit 2 ;; esac
-  if [ "$voice" != none ]; then
-    [ -f "muslim-tv/azan-voices/$voice.mp3" ] || { echo "No voice $voice in muslim-tv/azan-voices/ (see its README.md)"; exit 2; }
-    cp "muslim-tv/azan-voices/$voice.mp3" "$RAW/azan.mp3"
-    case "$voice" in shia-*) echo "Azan for all five prayers: $voice (muslim-tv/azan-voices/)" ;; *) echo "Azan for the other prayers: $voice (muslim-tv/azan-voices/)" ;; esac
-  elif ls "$RAW"/azan_fajr.* >/dev/null 2>&1; then
-    echo "Note: prayers without their own file play the TV's notification sound."
-  else
-    echo "WARNING: no azan file at all: the TV's notification sound will play instead."
+  # Dhuhr, Asr, Maghrib and Isha: with no azan.mp3 of your own, the regular azan that comes with Muslim TV
+  # (AZAN_VOICE=<file name in muslim-tv/azan-voices/>, default regular; AZAN_VOICE=none: the TV's notification sound).
+  if ! ls "$RAW"/azan.* >/dev/null 2>&1; then
+    voice=${AZAN_VOICE:-regular}
+    voice=${voice%.mp3}
+    case "$voice" in *[!a-z0-9-]*|"") echo "AZAN_VOICE takes a file name from muslim-tv/azan-voices/, e.g. regular"; exit 2 ;; esac
+    if [ "$voice" != none ]; then
+      [ -f "muslim-tv/azan-voices/$voice.mp3" ] || { echo "No voice $voice in muslim-tv/azan-voices/ (see its README.md)"; exit 2; }
+      cp "muslim-tv/azan-voices/$voice.mp3" "$RAW/azan.mp3"
+      case "$voice" in shia-*) echo "Azan for all five prayers: $voice (muslim-tv/azan-voices/)" ;; *) echo "Azan for the other prayers: $voice (muslim-tv/azan-voices/)" ;; esac
+    elif ls "$RAW"/azan_fajr.* >/dev/null 2>&1; then
+      echo "Note: prayers without their own file play the TV's notification sound."
+    else
+      echo "WARNING: no azan file at all: the TV's notification sound will play instead."
+    fi
   fi
 fi
 
 # 2. The starting city and the Hijri offset, for this build only. The two config files are copied aside and put
 # back when the script ends, even after an error or Ctrl+C.
+# Ready-made apps (PREBUILT) are not built here: their city is chosen on the TV.
+if [ -z "${PREBUILT:-}" ]; then
 PRAYER_CFG=addons/prayer-times/app/src/main/res/values/config.xml
 CAL_CFG=addons/calendar/app/src/main/res/values/config.xml
 KEEP=$(mktemp -d)
@@ -126,6 +134,7 @@ if e.get("HIJRI_OFFSET", "").strip():
         sys.exit("HIJRI_OFFSET must be a whole number from -2 to 2")
     put(sys.argv[2], "integer", "hijri_offset", str(off))
 PYEOF
+fi
 
 # PREBUILT=<folder>: install the ready-made APKs there (<dir>.apk, as the Windows setup app ships them) instead
 # of building. Their city, voices and holidays are chosen on the TV. REPLACE_OTHER_KEY=1: an add-on on the TV
@@ -140,7 +149,7 @@ install_addon() {
     (cd "addons/$dir" && ./gradlew --no-daemon -q assembleRelease)
     apk=addons/$dir/app/build/outputs/apk/release/app-release.apk
   fi
-  "$PY" -I tools/b64push.py "$apk" /data/local/tmp/addon.apk
+  "$PY" -I tools/push_many.py "$apk" /data/local/tmp/addon.apk
   out=$("$PY" -I tools/tv.py 'pm install -r /data/local/tmp/addon.apk' | tr -d '\r')
   echo "$out"
   case "$out" in

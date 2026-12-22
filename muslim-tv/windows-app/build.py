@@ -70,8 +70,20 @@ def build_apks(out):
         sys.exit("Set MUSLIMTV_KEYSTORE and MUSLIMTV_KEYPASS: the ready-made apps are signed with the release key.")
     os.makedirs(out, exist_ok=True)
     signer = apksigner()
+    raw = os.path.join(ROOT, "addons", "prayer-times", "app", "src", "main", "res", "raw")
+    voices = os.path.join(ROOT, "muslim-tv", "azan-voices")
     for project, name in [("launcher", "launcher")] + [("addons/" + d, n) for d, n in ADDONS]:
-        apk = gradle(project)
+        # Prayer Times carries the default azan (as setup.sh builds it): Fajr for Fajr, the regular one for the rest.
+        added = []
+        if name == "prayer-times":
+            for src, dst in (("fajr.mp3", "azan_fajr.mp3"), ("regular.mp3", "azan.mp3")):
+                shutil.copy2(os.path.join(voices, src), os.path.join(raw, dst))
+                added.append(os.path.join(raw, dst))
+        try:
+            apk = gradle(project)
+        finally:
+            for f in added:
+                os.remove(f)
         dst = os.path.join(out, name + ".apk")
         sh([signer, "sign", "--ks", ks, "--ks-pass", "env:MUSLIMTV_KEYPASS", "--key-pass", "env:MUSLIMTV_KEYPASS",
             "--out", dst, apk])

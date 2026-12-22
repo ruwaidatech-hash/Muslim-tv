@@ -220,7 +220,8 @@ public class MainActivity extends Activity {
                         : getString(R.string.choice_after_azan, Choices.iqamahAfter(this))),
                 getString(R.string.setting_jumuah, Choices.jumuah(this) < 0 ? getString(R.string.choice_jumuah_dhuhr)
                         : clock(Choices.jumuah(this))),
-                getString(R.string.setting_voices)};
+                getString(R.string.setting_voices),
+                getString(R.string.setting_test_azan)};
         new android.app.AlertDialog.Builder(this)
                 .setTitle(R.string.settings_title)
                 .setItems(items, (d, which) -> {
@@ -233,7 +234,14 @@ public class MainActivity extends Activity {
                         case 4: pickMinutes(R.string.setting_iqamah_title, new int[] {0, 5, 10, 15, 20, 25, 30},
                                 Choices.iqamahAfter(this), v -> Choices.setIqamahAfter(this, v), true); break;
                         case 5: pickJumuah(); break;
-                        default: showVoices(); break;
+                        case 6: showVoices(); break;
+                        default: {
+                            String at = PrayerScheduler.testInOneMinute(this);
+                            new android.app.AlertDialog.Builder(this).setTitle(R.string.setting_test_azan)
+                                    .setMessage(getString(R.string.test_azan_set, at))
+                                    .setPositiveButton(android.R.string.ok, null).show();
+                            break;
+                        }
                     }
                 })
                 .show();

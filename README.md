@@ -74,11 +74,17 @@ Download the newest **MuslimTV-Setup.zip** from the
 [Releases page](https://github.com/ruwaidatech-hash/Muslim-tv/releases/latest), run it the same way and choose
 **Update**. Your apps and choices stay.
 
-## Undo everything
+## Go back to the TV's old Home screen
 
-Every app that was switched off comes back, and the TV's own Home screen returns. The steps are in
-[Going back to the old setup](muslim-tv/SETUP.md#going-back-to-the-old-setup). Need a hand? Open an
-[issue](https://github.com/ruwaidatech-hash/Muslim-tv/issues).
+| # | Do this |
+|---|---|
+| 1 | TV: turn **USB debugging** on |
+| 2 | Computer: open **Muslim TV Setup.exe** → **Connect** |
+| 3 | Choose **Go back to the TV's own Home screen** → **Next** → **Yes** |
+| 4 | Wait until it says **Done** |
+| 5 | TV: turn **USB debugging** off |
+
+Your TV is back exactly as it was.
 
 ## Questions
 
@@ -87,7 +93,8 @@ Every app that was switched off comes back, and the TV's own Home screen returns
 | Which TVs work? | Android TV and Google TV (Sony, TCL, Hisense, Philips, Chromecast with Google TV and others). Not Samsung, LG or Roku: they don't run Android. |
 | Does it need the internet? | For the prayer times, the weather and new azan voices, yes. The azan itself plays without it. |
 | Can I stop the azan? | Only the volume works while it plays. It stops by itself when it ends. |
-| Is anything deleted? | No. Apps are only switched off, and the undo step switches them back on. |
+| How do I go back to the TV's old Home screen? | Run Muslim TV Setup again and choose **Go back to the TV's own Home screen**. See [the steps above](#go-back-to-the-tvs-old-home-screen). |
+| Is anything deleted? | No. Apps are only switched off, and going back switches them on again. |
 | Mac or Linux? | Use the guide for those: [muslim-tv/SETUP.md](muslim-tv/SETUP.md). |
 
 ## For developers
@@ -303,6 +310,7 @@ tools/venv/bin/python -I tools/wallpaper_prep.py ~/Pictures/trip mytheme/wallpap
 | [`tools/tv.py`](tools/tv.py) | Pure-Python ADB client: shell, batch, push, pull, reboot, and screenshots, optionally pressing remote keys first. Works where the stock `adb` binary is blocked. Optional [paired Google ADB backend](tools/native-adb.md) for encrypted Wireless debugging. |
 | [`tools/docker-build.sh`](tools/docker-build.sh) | Builds the launcher or an add-on in Docker (JDK 17, Android SDK 34), so this computer needs nothing but Docker. Install the result with `SKIP_BUILD=1`. [Guide](tools/docker-build.md). |
 | [`tools/b64push.py`](tools/b64push.py) | Uploads large files such as APKs in base64 chunks and verifies the checksum. |
+| [`tools/push_many.py`](tools/push_many.py) | Sends a theme's pictures over one connection, checks each one, and falls back to `b64push.py` for any the TV refuses. |
 | [`tools/relay.py`](tools/relay.py) | Forwards a local port to the TV's ADB port, for assistants whose sandbox can't reach your network. Listens on this computer only. [Guide](tools/relay.md). |
 | [`tools/disable.sh`](tools/disable.sh), [`restore.sh`](tools/restore.sh) | Apply or undo a debloat list, the undo from the state recorded before the change. |
 | [`tools/recovery.py`](tools/recovery.py) | Writes the record `disable.sh` needs to undo itself, and prints the restore batch. |

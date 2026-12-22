@@ -37,4 +37,6 @@
     <string name="voice_saving">Saving the voice…</string>
     <string name="voice_saved">Azan voice saved</string>
     <string name="voice_failed">Could not get the voice: check the TV\'s internet and try again</string>
+    <string name="setting_test_azan">Test the azan in 1 minute</string>
+    <string name="test_azan_set">The test azan plays at %1$s. Press Home now and start Netflix, YouTube or a TV channel: when it plays, what you are watching should pause behind the prayer box.</string>
 </resources>

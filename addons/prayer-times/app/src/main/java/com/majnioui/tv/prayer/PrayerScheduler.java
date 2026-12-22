@@ -210,6 +210,27 @@ public class PrayerScheduler {
         }
     }
 
+    /**
+     * A test azan one minute from now, through the same alarm, receiver, popup and service as a real prayer,
+     * so the family can start Netflix, YouTube or a channel and see it break in. It has its own request code,
+     * so the real next prayer's alarm stays set. Returns the time it will play, for the message.
+     */
+    public static String testInOneMinute(Context ctx) {
+        long at = System.currentTimeMillis() + 60_000L;
+        String clock = android.text.format.DateFormat.getTimeFormat(ctx).format(new java.util.Date(at));
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return clock;
+        Intent intent = new Intent(ctx, PrayerReceiver.class);
+        intent.setAction(ACTION_PRAYER_ALARM);
+        intent.putExtra(EXTRA_PRAYER_NAME, "Dhuhr");
+        intent.putExtra(EXTRA_PRAYER_TIME, clock);
+        intent.putExtra(EXTRA_PLACE, Place.name(ctx));
+        PendingIntent pi = PendingIntent.getBroadcast(ctx, 1009, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0));
+        setAlarm(am, at, pi);
+        return clock;
+    }
+
     private static void setAlarm(AlarmManager am, long triggerAtMillis, PendingIntent pi) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (am.canScheduleExactAlarms()) {
