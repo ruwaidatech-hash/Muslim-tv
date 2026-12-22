@@ -4,7 +4,7 @@ import java.util.Calendar;
 
 /**
  * Public holidays worked out for any year, offline, for the country set in config.xml (holidays): CA-ON (Ontario),
- * CA (Canada's federal holidays), US (federal), BD, PK and IN (the national days with a fixed date; their Eid
+ * CA (Canada's federal holidays), US (federal), AU (Australia's national days), BD, PK and IN (the national days with a fixed date; their Eid
  * holidays are the Islamic occasions MainActivity already marks). Anything else: none.
  */
 public final class Holidays {
@@ -20,6 +20,8 @@ public final class Holidays {
                 return canada(y, m, d);
             case "US":
                 return us(y, m, d);
+            case "AU":
+                return australia(y, m, d);
             case "BD":
                 return bangladesh(m, d);
             case "PK":
@@ -77,6 +79,43 @@ public final class Holidays {
         if (m == 11 && d == nthWeekday(y, 11, Calendar.THURSDAY, 4)) return "Thanksgiving";
         if (m == 12 && d == 25) return "Christmas Day";
         return null;
+    }
+
+    /**
+     * Australia's national public holidays, with the King's Birthday most states keep on the second Monday of June.
+     * A holiday that falls on a weekend moves to the Monday, as the states do for New Year's Day and Australia Day.
+     */
+    static String australia(int y, int m, int d) {
+        if (m == 1 && d == mondayIfWeekend(y, 1, 1)) return "New Year's Day";
+        if (m == 1 && d == mondayIfWeekend(y, 1, 26)) return "Australia Day";
+        int[] gf = goodFriday(y);
+        if (m == gf[0] && d == gf[1]) return "Good Friday";
+        int[] em = plusDays(y, gf, 3);
+        if (m == em[0] && d == em[1]) return "Easter Monday";
+        if (m == 4 && d == 25) return "Anzac Day";
+        if (m == 6 && d == nthWeekday(y, 6, Calendar.MONDAY, 2)) return "King's Birthday";
+        if (m == 12 && d == 25) return "Christmas Day";
+        if (m == 12 && d == 26) return "Boxing Day";
+        return null;
+    }
+
+    /** The day of month m (1-12) a holiday on day d is kept: the Monday after when d is a Saturday or Sunday. */
+    static int mondayIfWeekend(int y, int m, int d) {
+        Calendar c = Calendar.getInstance();
+        c.clear();
+        c.set(y, m - 1, d);
+        int dow = c.get(Calendar.DAY_OF_WEEK);
+        if (dow == Calendar.SATURDAY) return d + 2;
+        if (dow == Calendar.SUNDAY) return d + 1;
+        return d;
+    }
+
+    static int[] plusDays(int y, int[] md, int days) {
+        Calendar c = Calendar.getInstance();
+        c.clear();
+        c.set(y, md[0] - 1, md[1]);
+        c.add(Calendar.DAY_OF_MONTH, days);
+        return new int[] {c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH)};
     }
 
     static String bangladesh(int m, int d) {

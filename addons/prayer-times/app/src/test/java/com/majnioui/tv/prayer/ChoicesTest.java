@@ -13,6 +13,7 @@ public class ChoicesTest {
         assertEquals(2, Choices.methodFor("CA"));
         assertEquals(4, Choices.methodFor("SA"));
         assertEquals(20, Choices.methodFor("ID"));
+        assertEquals(3, Choices.methodFor("AU"));   // Muslim World League, as most Australian mosques
         assertEquals(3, Choices.methodFor(""));     // unknown: Muslim World League
         assertEquals(3, Choices.methodFor(null));
     }
@@ -23,6 +24,7 @@ public class ChoicesTest {
         assertEquals(1, Choices.schoolFor("PK"));
         assertEquals(0, Choices.schoolFor("ID"));
         assertEquals(0, Choices.schoolFor("CA"));
+        assertEquals(0, Choices.schoolFor("AU"));
     }
 
     @Test

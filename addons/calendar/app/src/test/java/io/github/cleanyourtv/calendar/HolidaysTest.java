@@ -23,6 +23,26 @@ public class HolidaysTest {
         assertEquals("Thanksgiving", Holidays.ontario(2027, 10, 11));
     }
 
+    @Test public void australia() {
+        assertEquals("New Year's Day", Holidays.of("AU", 2027, 1, 1));
+        assertEquals("Australia Day", Holidays.of("AU", 2026, 1, 26));
+        assertEquals("Australia Day", Holidays.of("AU", 2025, 1, 27));   // the 26th was a Sunday
+        assertEquals("Good Friday", Holidays.of("AU", 2026, 4, 3));
+        assertEquals("Easter Monday", Holidays.of("AU", 2026, 4, 6));
+        assertEquals("Easter Monday", Holidays.of("AU", 2027, 3, 29));
+        assertEquals("Anzac Day", Holidays.of("AU", 2026, 4, 25));
+        assertEquals("King's Birthday", Holidays.of("AU", 2026, 6, 8));
+        assertEquals("Boxing Day", Holidays.of("AU", 2026, 12, 26));
+        assertNull(Holidays.of("AU", 2025, 1, 26));
+        assertNull(Holidays.of("AU", 2026, 7, 1));
+    }
+
+    @Test public void bangladesh() {
+        assertEquals("Victory Day", Holidays.of("BD", 2026, 12, 16));
+        assertEquals("Independence Day", Holidays.of("BD", 2026, 3, 26));
+        assertNull(Holidays.of("BD", 2026, 7, 1));
+    }
+
     @Test public void ordinaryDay() {
         assertNull(Holidays.ontario(2026, 12, 20));
     }
