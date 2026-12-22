@@ -334,7 +334,7 @@ public class MainActivity extends Activity {
         if ((keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER)
                 && getResources().getBoolean(R.bool.azan)) {
             if (AzanService.isPlaying()) AzanService.stop(this);
-            else AzanService.play(this, "Dhuhr");
+            else AzanService.play(this, "Dhuhr", true);
             return true;
         }
         return super.onKeyDown(keyCode, event);

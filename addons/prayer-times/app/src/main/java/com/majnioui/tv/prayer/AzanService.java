@@ -46,13 +46,18 @@ public class AzanService extends Service {
 
     private static volatile boolean playing;
     /**
-     * When the azan playing now must have ended (elapsedRealtime): its length plus half a minute. Past it, the
+     * When the azan playing now must have ended (elapsedRealtime): its length plus a minute. Past it, the
      * azan counts as over whatever the player says, so a player that never reports its end cannot silence every
      * later prayer (it did on a Sony VU31: one stuck azan, then Fajr, Dhuhr and Asr all skipped as "still playing").
      */
     private static volatile long playingUntil;
     /** The longest any azan may hold the TV, when the file's length is unknown or absurd. */
     private static final long MAX_MS = 15 * 60_000L;
+    /** The prayer whose azan started last, and when (elapsedRealtime): each prayer's azan plays once. */
+    private static volatile String lastName;
+    private static volatile long lastAt;
+    /** On a play intent: the test button, which may repeat a prayer that just played. */
+    static final String EXTRA_MANUAL = "manual";
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable overrun = () -> {
         Log.w(TAG, "Azan ran past its length: stopped");
@@ -80,8 +85,13 @@ public class AzanService extends Service {
     }
 
     public static void play(Context ctx, String prayerName) {
+        play(ctx, prayerName, false);
+    }
+
+    /** {@code manual}: the test button; otherwise a prayer's azan that already started is not started again. */
+    public static void play(Context ctx, String prayerName, boolean manual) {
         Intent i = new Intent(ctx, AzanService.class).setAction(ACTION_PLAY)
-                .putExtra(PrayerScheduler.EXTRA_PRAYER_NAME, prayerName);
+                .putExtra(PrayerScheduler.EXTRA_PRAYER_NAME, prayerName).putExtra(EXTRA_MANUAL, manual);
         try {
             ctx.startForegroundService(i);
         } catch (Exception e) {
@@ -114,6 +124,14 @@ public class AzanService extends Service {
         String name = intent != null ? intent.getStringExtra(PrayerScheduler.EXTRA_PRAYER_NAME) : null;
         goForeground(name);
         if (isPlaying() && player != null) return START_NOT_STICKY;
+        boolean manual = intent != null && intent.getBooleanExtra(EXTRA_MANUAL, false);
+        if (!manual && name != null && name.equals(lastName) && SystemClock.elapsedRealtime() - lastAt < MAX_MS) {
+            // The alarm and the azan box both ask for the same prayer; one may come after the azan ended.
+            // It played once: leave a player still going alone, and otherwise close the box.
+            Log.i(TAG, "Azan for " + name + " already played, not again");
+            if (player == null) finishPlayback();
+            return START_NOT_STICKY;
+        }
         if (playing) {
             // Marked as playing, but past its end or without a player in this service: let it go and play this one.
             Log.w(TAG, "A stuck azan was let go before " + name);
@@ -189,8 +207,11 @@ public class AzanService extends Service {
             });
             player.prepare();
             player.start();
+            lastName = name;
+            lastAt = SystemClock.elapsedRealtime();
             int length = player.getDuration();
-            long limit = length > 0 ? Math.min(MAX_MS, length + 30_000L) : MAX_MS;
+            // A length under a minute is not an azan's: some players misread a file's length, so allow the most.
+            long limit = length >= 60_000 ? Math.min(MAX_MS, length + 60_000L) : MAX_MS;
             playingUntil = SystemClock.elapsedRealtime() + limit;
             playing = true;
             main.postDelayed(overrun, limit);
