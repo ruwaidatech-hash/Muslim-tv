@@ -112,7 +112,7 @@ PYEOF
 # The theme starts from your TV's own settings when its examples/ folder has them (EXAMPLE=<folder>), or from
 # THEME_BASE; the wallpaper keys go on top. KEEP_GOOGLE_HOME=1: Google TV's home app stays enabled and answers the
 # remote's app buttons as before, Home goes on to this launcher (stock_home_redirect, HomeKeyService), and with
-# key_filter off a held volume key ramps.
+# key_filter off a held volume key ramps; on other TVs volume_pauses_filter makes it ramp.
 base=${THEME_BASE:-}
 if [ -z "$base" ] && [ -n "${EXAMPLE:-}" ]; then base="examples/$EXAMPLE/config.json"; fi
 if [ -n "$base" ] && [ ! -f "$base" ]; then echo "No $base: starting from the launcher's own settings."; base=""; fi
@@ -122,6 +122,9 @@ src, dst, rotate, wallpaper = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.ar
 cfg = json.load(open(src, encoding="utf-8")) if src else {}
 # The Hijri date above the date (hijri_offset moves it a day for the local moon sighting: HIJRI_OFFSET=-1).
 cfg.update({"hijri_date": True, "hijri_offset": int(os.environ.get("HIJRI_OFFSET", "0"))})
+# A held volume key ramps on every TV: where the key helpers filter keys, a volume press pauses them for 4 s
+# (docs/TROUBLESHOOTING.md, volume_pauses_filter). With key_filter off (the Google TV way) it does nothing.
+cfg["volume_pauses_filter"] = True
 if sys.argv[5] == "1":
     cfg.update({"stock_home_redirect": "com.google.android.apps.tv.launcherx", "key_filter": False,
                 "restore_key_services": True})
