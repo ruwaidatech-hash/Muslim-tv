@@ -14,7 +14,7 @@
 #
 # Stopped by a problem? Fix it and run it again: it offers to reuse your answers and start at the step that
 # stopped (or say FROM=6 muslim-tv/setup.sh). Answers can also be given ahead: TV_HOST, EXAMPLE, CITY,
-# HADITH_LANG, HIJRI_OFFSET, GOOGLE_TV=1 or 0, CALENDAR=0, AZAN_FAJR_VOICE.
+# HADITH_LANG, HIJRI_OFFSET, GOOGLE_TV=1 or 0, CALENDAR=0, AZAN_FAJR_VOICE, AZAN_VOICE.
 # Undo everything later with muslim-tv/go-back.sh; this script prints the exact command at the end.
 set -euo pipefail
 # Git Bash on Windows: don't turn TV paths such as /data/local/tmp into C:/Program Files/Git/... paths.
@@ -57,7 +57,7 @@ on_exit() {
 }
 save_answers() {
   local v
-  for v in TV_HOST EXAMPLE KEEP_NUMBERS GOOGLE_TV CITY CITY_LAT CITY_LON CITY_CC CITY_NAME HADITH_LANG HIJRI_OFFSET CALENDAR AZAN_FAJR_VOICE; do
+  for v in TV_HOST EXAMPLE KEEP_NUMBERS GOOGLE_TV CITY CITY_LAT CITY_LON CITY_CC CITY_NAME HADITH_LANG HIJRI_OFFSET CALENDAR AZAN_FAJR_VOICE AZAN_VOICE; do
     printf '%s=%q\n' "$v" "${!v:-}"
   done > "$ANSWERS"
 }
@@ -256,6 +256,20 @@ if [ "$FROM" -le 3 ]; then
     if yes_no "Add the Calendar card (the Hijri date and the coming Islamic days)?" Y; then CALENDAR=1; else CALENDAR=0; fi
   fi
 
+  # The azan for Dhuhr, Asr, Maghrib and Isha, unless you put your own azan.mp3 in muslim-tv/azan/. A Shia voice
+  # plays at Fajr too, so the Fajr question is skipped.
+  if [ -z "${AZAN_VOICE:-}" ] && ! ls muslim-tv/azan/[Aa][Zz][Aa][Nn].* >/dev/null 2>&1; then
+    voices=$( { echo regular; ls muslim-tv/azan-voices/sunni-*.mp3 muslim-tv/azan-voices/shia-*.mp3 2>/dev/null | sed 's#.*/##; s#\.mp3$##'; } )
+    say
+    say "The azan for Dhuhr, Asr, Maghrib and Isha (sunni- and shia- voices; shia- plays at Fajr too):"
+    printf '%s\n' "$voices" | awk '{ printf "  %2d  %s\n", NR, $0 }'
+    while [ -z "${AZAN_VOICE:-}" ]; do
+      n=""; ask n "Which one?" 1
+      [[ "$n" =~ ^[0-9]+$ ]] && AZAN_VOICE=$(printf '%s\n' "$voices" | awk -v n="$n" 'NR == n')
+    done
+  fi
+  case "${AZAN_VOICE:-}" in shia-*) AZAN_FAJR_VOICE=${AZAN_FAJR_VOICE:-none} ;; esac
+
   # The Fajr azan voice, unless you put your own azan_fajr in muslim-tv/azan/.
   if [ -z "${AZAN_FAJR_VOICE:-}" ] && ! ls muslim-tv/azan/[Aa][Zz][Aa][Nn]_[Ff][Aa][Jj][Rr].* >/dev/null 2>&1; then
     voices=$(ls muslim-tv/azan-voices/fajr*.mp3 2>/dev/null | sed 's#.*/##; s#\.mp3$##' | sort | awk '$0 == "fajr" { print; next } { rest = rest $0 "\n" } END { printf "%s", rest }')
@@ -288,7 +302,8 @@ if [ "$FROM" -le 3 ]; then
     say "  - install the clean home screen and make it Home (the TV's own home app is switched off, not deleted)"
   fi
   say "  - install Prayer Times for ${CITY_NAME:-the city you pick on the TV}, $([ "$CALENDAR" = 1 ] && echo "Calendar, ")and Weather"
-  [ -n "${AZAN_FAJR_VOICE:-}" ] && azan="${azan}Fajr voice: $AZAN_FAJR_VOICE "
+  [ -n "${AZAN_FAJR_VOICE:-}" ] && [ "$AZAN_FAJR_VOICE" != none ] && azan="${azan}Fajr: $AZAN_FAJR_VOICE "
+  case "${AZAN_VOICE:-}" in shia-*) azan="${azan}all five prayers: $AZAN_VOICE " ;; ?*) azan="${azan}other prayers: $AZAN_VOICE " ;; esac
   [ -n "$azan" ] || azan="none in muslim-tv/azan/, so the TV's notification sound plays (SETUP.md step 5)"
   say "  - azan: $azan"
   say "  - hadith wallpapers in Arabic with: $HADITH_LANG; Hijri offset: $HIJRI_OFFSET"
@@ -326,7 +341,7 @@ fi
 
 if [ "$FROM" -le 6 ]; then
   step 6 "Prayer Times, $([ "$CALENDAR" = 1 ] && echo "Calendar, ")Weather"
-  CALENDAR=$CALENDAR AZAN_FAJR_VOICE=${AZAN_FAJR_VOICE:-fajr} CITY_LAT=$CITY_LAT CITY_LON=$CITY_LON CITY_CC=$CITY_CC CITY_NAME=$CITY_NAME \
+  CALENDAR=$CALENDAR AZAN_FAJR_VOICE=${AZAN_FAJR_VOICE:-} AZAN_VOICE=${AZAN_VOICE:-regular} CITY_LAT=$CITY_LAT CITY_LON=$CITY_LON CITY_CC=$CITY_CC CITY_NAME=$CITY_NAME \
     muslim-tv/install-addons.sh
 fi
 

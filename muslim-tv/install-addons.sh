@@ -43,7 +43,8 @@ done
 # Fajr: with no azan_fajr of your own, one of the voices that come with Muslim TV (muslim-tv/azan-voices/):
 # AZAN_FAJR_VOICE=fajr-mishary-alafasy picks one by its file name; the default is fajr. AZAN_FAJR_VOICE=none: none.
 if ! ls "$RAW"/azan_fajr.* >/dev/null 2>&1; then
-  voice=${AZAN_FAJR_VOICE:-fajr}
+  # A Shia azan has no Fajr version: with AZAN_VOICE=shia-..., Fajr plays that same azan.
+  case "${AZAN_VOICE:-}" in shia-*) voice=${AZAN_FAJR_VOICE:-none} ;; *) voice=${AZAN_FAJR_VOICE:-fajr} ;; esac
   voice=${voice%.mp3}
   case "$voice" in *[!a-z0-9-]*|"") echo "AZAN_FAJR_VOICE takes a file name from muslim-tv/azan-voices/, e.g. fajr"; exit 2 ;; esac
   if [ "$voice" != none ]; then
@@ -61,7 +62,7 @@ if ! ls "$RAW"/azan.* >/dev/null 2>&1; then
   if [ "$voice" != none ]; then
     [ -f "muslim-tv/azan-voices/$voice.mp3" ] || { echo "No voice $voice in muslim-tv/azan-voices/ (see its README.md)"; exit 2; }
     cp "muslim-tv/azan-voices/$voice.mp3" "$RAW/azan.mp3"
-    echo "Azan for the other prayers: $voice (muslim-tv/azan-voices/)"
+    case "$voice" in shia-*) echo "Azan for all five prayers: $voice (muslim-tv/azan-voices/)" ;; *) echo "Azan for the other prayers: $voice (muslim-tv/azan-voices/)" ;; esac
   elif ls "$RAW"/azan_fajr.* >/dev/null 2>&1; then
     echo "Note: prayers without their own file play the TV's notification sound."
   else

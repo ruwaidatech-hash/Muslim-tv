@@ -174,7 +174,8 @@ You can undo all of this at any time: see **Going back to the old setup** at the
 which one you want; the default is `fajr`. With the step-by-step guide, add `AZAN_FAJR_VOICE=fajr-mishary-alafasy`
 (or another file name from that folder) in front of the command in step 6.
 
-**The other four prayers** get the regular azan from the same folder (`AZAN_VOICE=regular`, the default).
+**The other four prayers** get the regular azan from the same folder (`AZAN_VOICE=regular`, the default), or one of
+17 Sunni and 12 Shia voices that `setup.sh` lists. A Shia voice plays at Fajr too.
 
 To use your own recordings instead, put them in `muslim-tv/azan/` (they stay on your computer; git ignores them).
 A file of your own always wins over a voice:
