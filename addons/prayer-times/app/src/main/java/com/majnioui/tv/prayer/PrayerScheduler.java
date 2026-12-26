@@ -268,7 +268,17 @@ public class PrayerScheduler {
     static String timingsUrl(Context ctx, Place where, String dayParam) {
         return "https://api.aladhan.com/v1/timings/" + dayParam
                 + "?latitude=" + where.latText() + "&longitude=" + where.lonText()
-                + "&method=" + Choices.method(ctx) + "&school=" + Choices.school(ctx);
+                + "&method=" + Choices.method(ctx) + "&school=" + Choices.school(ctx)
+                + highLatitude(where.lat);
+    }
+
+    /**
+     * North of 48 degrees (most of Europe, Canada's prairies) the sun stays near the horizon on summer nights and
+     * Fajr and Isha by angle alone can fall at midnight or not at all. There Aladhan is told to use the angle-based
+     * rule, the one most European mosques' timetables follow. Elsewhere nothing changes.
+     */
+    static String highLatitude(double lat) {
+        return Math.abs(lat) >= 48 ? "&latitudeAdjustmentMethod=3" : "";
     }
 
     public static void fetchTimingsAndSchedule(Context ctx) {

@@ -166,7 +166,8 @@ public class MainActivity extends Activity {
     }
 
     /** In the order of R.array.holiday_names. */
-    private static final String[] HOLIDAY_CODES = {"", "CA-ON", "CA", "US", "AU", "BD", "PK", "IN"};
+    private static final String[] HOLIDAY_CODES = {"", "CA-ON", "CA", "US", "GB", "FR", "DE", "IT", "ES", "NL",
+            "BE", "SE", "AT", "AU", "JP", "KR", "CN", "BD", "PK", "IN"};
 
     private void toThisMonth() {
         shown.setTimeInMillis(System.currentTimeMillis());

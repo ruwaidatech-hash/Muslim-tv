@@ -4,7 +4,7 @@
          Arabia; -1 is one day behind (common in South Asia). -->
     <integer name="hijri_offset">0</integer>
     <!-- Public holidays in blue, apart from the Islamic occasions in green: CA-ON (Ontario), CA (Canada, federal),
-         US (federal), AU (Australia), BD, PK or IN (their national days with a fixed date). Empty: the Islamic occasions alone.
+         US (federal), GB, FR, DE, IT, ES, NL, BE, SE, AT, AU, JP, KR, CN, BD, PK or IN (their national days with a fixed date). Empty: the Islamic occasions alone.
          muslim-tv/install-addons.sh fills it in from your city's country. -->
     <string name="holidays" translatable="false"></string>
     <!-- Older switch: true is the same as holidays CA-ON. -->

@@ -14,6 +14,13 @@ public class ChoicesTest {
         assertEquals(4, Choices.methodFor("SA"));
         assertEquals(20, Choices.methodFor("ID"));
         assertEquals(3, Choices.methodFor("AU"));   // Muslim World League, as most Australian mosques
+        assertEquals(15, Choices.methodFor("GB"));  // Moonsighting Committee
+        assertEquals(12, Choices.methodFor("FR"));  // UOIF
+        assertEquals(13, Choices.methodFor("DE"));  // Diyanet, as DITIB's mosques
+        assertEquals(3, Choices.methodFor("IT"));
+        assertEquals(3, Choices.methodFor("JP"));
+        assertEquals(3, Choices.methodFor("KR"));
+        assertEquals(3, Choices.methodFor("CN"));
         assertEquals(3, Choices.methodFor(""));     // unknown: Muslim World League
         assertEquals(3, Choices.methodFor(null));
     }
@@ -25,6 +32,10 @@ public class ChoicesTest {
         assertEquals(0, Choices.schoolFor("ID"));
         assertEquals(0, Choices.schoolFor("CA"));
         assertEquals(0, Choices.schoolFor("AU"));
+        assertEquals(1, Choices.schoolFor("BA"));
+        assertEquals(1, Choices.schoolFor("CN"));
+        assertEquals(0, Choices.schoolFor("JP"));
+        assertEquals(0, Choices.schoolFor("FR"));
     }
 
     @Test
@@ -69,5 +80,14 @@ public class ChoicesTest {
         assertEquals("13:30", t[2]);
         assertNull(iq[2]);
         assertEquals("05:10", iq[0]);
+    }
+
+    @Test
+    public void highLatitudesGetTheAngleBasedRule() {
+        assertEquals("&latitudeAdjustmentMethod=3", PrayerScheduler.highLatitude(51.5));   // London
+        assertEquals("&latitudeAdjustmentMethod=3", PrayerScheduler.highLatitude(59.3));   // Stockholm
+        assertEquals("", PrayerScheduler.highLatitude(43.7));                              // Toronto
+        assertEquals("", PrayerScheduler.highLatitude(23.8));                              // Dhaka
+        assertEquals("", PrayerScheduler.highLatitude(-33.9));                             // Sydney
     }
 }

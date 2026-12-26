@@ -131,7 +131,7 @@ public final class Choices {
                 return 11;
             case "FR":
                 return 12;
-            case "TR":
+            case "TR": case "DE": case "AT":   // Germany's and Austria's mosques mostly print Diyanet's timetable
                 return 13;
             case "RU":
                 return 14;
@@ -163,6 +163,8 @@ public final class Choices {
         switch (cc == null ? "" : cc) {
             case "BD": case "PK": case "IN": case "AF": case "TR": case "UZ": case "TJ": case "KZ": case "KG":
             case "TM": case "AZ":
+            case "BA": case "AL": case "XK": case "MK":   // the Balkans' Islamic communities
+            case "CN":                                     // the Hui and the Uyghurs
                 return 1;
             default:
                 return 0;

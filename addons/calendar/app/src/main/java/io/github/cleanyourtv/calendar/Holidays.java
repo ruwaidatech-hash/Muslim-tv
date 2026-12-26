@@ -5,7 +5,8 @@ import java.util.Calendar;
 /**
  * Public holidays worked out for any year, offline, for the country set in config.xml (holidays): CA-ON (Ontario),
  * CA (Canada's federal holidays), US (federal), AU (Australia's national days), BD, PK and IN (the national days with a fixed date; their Eid
- * holidays are the Islamic occasions MainActivity already marks). Anything else: none.
+ * holidays are the Islamic occasions MainActivity already marks); the European and East Asian countries are in
+ * WorldHolidays. Anything else: none.
  */
 public final class Holidays {
     private Holidays() {
@@ -13,7 +14,8 @@ public final class Holidays {
 
     /** The holiday's name for a date (month 1-12) in that country, or null. */
     public static String of(String country, int y, int m, int d) {
-        switch (country == null ? "" : country.trim().toUpperCase(java.util.Locale.ROOT)) {
+        String code = country == null ? "" : country.trim().toUpperCase(java.util.Locale.ROOT);
+        switch (code) {
             case "CA-ON":
                 return ontario(y, m, d);
             case "CA":
@@ -29,7 +31,7 @@ public final class Holidays {
             case "IN":
                 return india(m, d);
             default:
-                return null;
+                return WorldHolidays.of(code, y, m, d);
         }
     }
 
