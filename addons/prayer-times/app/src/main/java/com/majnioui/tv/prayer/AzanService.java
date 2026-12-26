@@ -197,7 +197,7 @@ public class AzanService extends Service {
         player.setAudioAttributes(attrs);
         try {
             setSource(player, name);
-            float vol = Math.max(0, Math.min(100, getResources().getInteger(R.integer.azan_volume))) / 100f;
+            float vol = Choices.azanVolume(this) / 100f;
             player.setVolume(vol, vol);
             player.setOnCompletionListener(mp -> finishPlayback());
             player.setOnErrorListener((mp, what, extra) -> {

@@ -35,6 +35,9 @@
             <meta-data android:name="com.gathin.tvhome.card" android:resource="@xml/module_card" />
         </activity>
 
+        <!-- Azan voices: the prayers, the voices to try and choose, the azan volume (Settings, Azan voices). -->
+        <activity android:name=".VoicesActivity" android:exported="false" android:screenOrientation="landscape" />
+
         <activity
             android:name=".PrayerAlertActivity"
             android:exported="false"

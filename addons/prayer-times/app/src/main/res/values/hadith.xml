@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer hadith for the line under the countdown, one a day, from muslim-tv/hadith/hadith.json: hadith in
+     English, hadith_<language> in the TV's language where it has one (MainActivity.showHadith), and their
+     Sunnah.com numbers in hadith_sources. -->
+<resources>
+    <string-array name="hadith" translatable="false">
+        <item>The best of deeds is the prayer at its proper time, and kindness to parents.</item>
+        <item>Whoever prays the two cool prayers, Fajr and Asr, will enter Paradise.</item>
+        <item>The five prayers, and from one Friday prayer to the next, are an expiation for the sins between them, as long as major sins are avoided.</item>
+        <item>The prayer in congregation is twenty-seven times better than the prayer offered alone.</item>
+        <item>Whenever you hear the adhan, say what the mu\'adhdhin is saying.</item>
+        <item>When the prayer has begun, do not run to it; walk to it calmly, pray what you catch, and complete what you missed.</item>
+        <item>The closest a servant is to his Lord is when he is in prostration, so supplicate much.</item>
+        <item>The deeds most loved by Allah are those done regularly, even if they are small.</item>
+        <item>Supplication is worship.</item>
+        <item>Actions are only by intentions.</item>
+        <item>How wonderful is the affair of the believer, for all of it is good for him.</item>
+        <item>Truthfulness leads to righteousness, and righteousness leads to Paradise.</item>
+        <item>Whoever builds a mosque for the sake of Allah, Allah will build for him a house like it in Paradise.</item>
+        <item>The best fast after Ramadan is in Allah\'s month of Muharram, and the best prayer after the obligatory prayers is the prayer at night.</item>
+    </string-array>
+    <string-array name="hadith_ar" translatable="false">
+        <item>أفضل الأعمال الصلاة لوقتها وبر الوالدين</item>
+        <item>من صلى البردين دخل الجنة</item>
+        <item>الصلاة الخمس والجمعة إلى الجمعة كفارة لما بينهن ما لم تغش الكبائر</item>
+        <item>صلاة الجماعة تفضل صلاة الفذ بسبع وعشرين درجة</item>
+        <item>إذا سمعتم النداء فقولوا مثل ما يقول المؤذن</item>
+        <item>إذا أقيمت الصلاة فلا تأتوها تسعون، وأتوها تمشون عليكم السكينة، فما أدركتم فصلوا، وما فاتكم فأتموا</item>
+        <item>أقرب ما يكون العبد من ربه وهو ساجد فأكثروا الدعاء</item>
+        <item>أحب الأعمال أدومها إلى الله وإن قل</item>
+        <item>الدعاء هو العبادة</item>
+        <item>إنما الأعمال بالنيات</item>
+        <item>عجبا لأمر المؤمن إن أمره كله خير</item>
+        <item>إن الصدق يهدي إلى البر وإن البر يهدي إلى الجنة</item>
+        <item>من بنى مسجدا يبتغي به وجه الله بنى الله له مثله في الجنة</item>
+        <item>أفضل الصيام بعد رمضان شهر الله المحرم، وأفضل الصلاة بعد الفريضة صلاة الليل</item>
+    </string-array>
+    <string-array name="hadith_in" translatable="false">
+        <item>Amalan yang paling utama adalah shalat pada waktunya dan berbakti kepada orang tua.</item>
+        <item>Barangsiapa shalat dua waktu yang sejuk (Subuh dan Ashar), ia akan masuk surga.</item>
+        <item>Shalat lima waktu dan Jumat ke Jumat berikutnya adalah penghapus dosa di antara keduanya selama dosa-dosa besar dijauhi.</item>
+        <item>Shalat berjamaah lebih utama dua puluh tujuh derajat daripada shalat sendirian.</item>
+        <item>Apabila kalian mendengar azan, ucapkanlah seperti yang diucapkan muazin.</item>
+        <item>Apabila shalat telah diiqamahkan, janganlah datang dengan berlari; datanglah dengan berjalan tenang, apa yang kalian dapati shalatlah, dan yang tertinggal sempurnakanlah.</item>
+        <item>Keadaan seorang hamba paling dekat dengan Rabbnya adalah ketika ia sujud, maka perbanyaklah doa.</item>
+        <item>Amalan yang paling dicintai Allah adalah yang paling rutin, meskipun sedikit.</item>
+        <item>Doa adalah ibadah.</item>
+        <item>Sesungguhnya setiap amal perbuatan tergantung pada niatnya.</item>
+        <item>Sungguh menakjubkan urusan seorang mukmin, sesungguhnya semua urusannya adalah baik.</item>
+        <item>Sesungguhnya kejujuran membimbing pada kebaikan, dan kebaikan membimbing ke surga.</item>
+        <item>Barangsiapa membangun masjid karena mengharap wajah Allah, Allah akan membangun untuknya yang semisal di surga.</item>
+        <item>Puasa yang paling utama setelah Ramadan adalah di bulan Allah, Muharram, dan shalat yang paling utama setelah shalat wajib adalah shalat malam.</item>
+    </string-array>
+    <string-array name="hadith_bn" translatable="false">
+        <item>সর্বোত্তম আমল হলো সময়মতো সালাত আদায় করা এবং পিতা-মাতার সাথে সদ্ব্যবহার করা।</item>
+        <item>যে দুই শীতল সময়ের সালাত (ফজর ও আসর) আদায় করে, সে জান্নাতে প্রবেশ করবে।</item>
+        <item>পাঁচ ওয়াক্ত সালাত এবং এক জুমআ থেকে আরেক জুমআ মধ্যবর্তী গুনাহের কাফফারা, যদি কবিরা গুনাহ না করা হয়।</item>
+        <item>জামাআতে সালাত একাকী সালাতের চেয়ে সাতাশ গুণ বেশি মর্যাদার।</item>
+        <item>যখন তোমরা আযান শোনো, তখন মুয়াজ্জিন যা বলে তোমরাও তা-ই বলো।</item>
+        <item>সালাত শুরু হলে দৌড়ে এসো না; ধীরস্থিরভাবে হেঁটে এসো, যা পাও আদায় করো আর যা ছুটে যায় তা পূর্ণ করো।</item>
+        <item>বান্দা তার রবের সবচেয়ে নিকটে থাকে যখন সে সিজদায় থাকে; তাই তোমরা বেশি বেশি দোয়া করো।</item>
+        <item>আল্লাহর কাছে সবচেয়ে প্রিয় আমল তা-ই, যা নিয়মিত করা হয়, যদিও তা অল্প হয়।</item>
+        <item>দোয়াই হলো ইবাদত।</item>
+        <item>সকল কাজ নিয়্যাত অনুযায়ী হয়।</item>
+        <item>মু’মিনের অবস্থা কতই না বিস্ময়কর! তার সব কিছুই তার জন্য কল্যাণকর।</item>
+        <item>সত্য নেকীর দিকে পরিচালিত করে আর নেকী জান্নাতে পৌঁছায়।</item>
+        <item>যে আল্লাহর সন্তুষ্টির জন্য একটি মসজিদ নির্মাণ করে, আল্লাহ তার জন্য জান্নাতে অনুরূপ একটি ঘর নির্মাণ করেন।</item>
+        <item>রমজানের পর সর্বোত্তম সিয়াম আল্লাহর মাস মুহাররমের সিয়াম, আর ফরজ সালাতের পর সর্বোত্তম সালাত রাতের সালাত।</item>
+    </string-array>
+    <string-array name="hadith_ur" translatable="false">
+        <item>سب سے افضل عمل وقت پر نماز پڑھنا اور والدین سے حسن سلوک ہے۔</item>
+        <item>جس نے دو ٹھنڈے وقتوں کی نمازیں (فجر اور عصر) پڑھیں وہ جنت میں داخل ہوگا۔</item>
+        <item>پانچ نمازیں اور ایک جمعہ دوسرے جمعہ تک درمیانی گناہوں کا کفارہ ہیں، جب تک کبیرہ گناہوں سے بچا جائے۔</item>
+        <item>جماعت کی نماز اکیلے کی نماز سے ستائیس درجے افضل ہے۔</item>
+        <item>جب تم اذان سنو تو وہی کہو جو مؤذن کہتا ہے۔</item>
+        <item>جب نماز کھڑی ہو جائے تو دوڑتے ہوئے نہ آؤ، سکون سے چل کر آؤ، جو پاؤ پڑھ لو اور جو رہ جائے اسے پورا کر لو۔</item>
+        <item>بندہ اپنے رب کے سب سے زیادہ قریب سجدے کی حالت میں ہوتا ہے، لہٰذا کثرت سے دعا کرو۔</item>
+        <item>اللہ کے نزدیک سب سے پسندیدہ عمل وہ ہے جو ہمیشہ کیا جائے، اگرچہ تھوڑا ہو۔</item>
+        <item>دعا ہی عبادت ہے۔</item>
+        <item>اعمال کا دارومدار نیتوں پر ہے۔</item>
+        <item>مومن کا معاملہ عجیب ہے، اس کا ہر معاملہ اس کے لیے بھلائی ہے۔</item>
+        <item>سچ نیکی کی طرف لے جاتا ہے اور نیکی جنت کی طرف لے جاتی ہے۔</item>
+        <item>جس نے اللہ کی رضا کے لیے مسجد بنائی، اللہ اس کے لیے جنت میں ویسا ہی گھر بنائے گا۔</item>
+        <item>رمضان کے بعد سب سے افضل روزے اللہ کے مہینے محرم کے ہیں، اور فرض کے بعد سب سے افضل نماز رات کی نماز ہے۔</item>
+    </string-array>
+    <string-array name="hadith_tr" translatable="false">
+        <item>Amellerin en faziletlisi, vaktinde kılınan namaz ve anne babaya iyiliktir.</item>
+        <item>Kim iki serin vakit namazını (sabah ve ikindi) kılarsa cennete girer.</item>
+        <item>Beş vakit namaz ve bir cumadan diğer cumaya, büyük günahlardan kaçınıldıkça aralarındaki günahlara kefarettir.</item>
+        <item>Cemaatle kılınan namaz, tek başına kılınan namazdan yirmi yedi derece daha faziletlidir.</item>
+        <item>Ezanı işittiğiniz zaman müezzinin söylediğinin aynısını söyleyin.</item>
+        <item>Namaz kılınmaya başlayınca ona koşarak gelmeyin; vakarla yürüyerek gelin, yetiştiğinizi kılın, kaçırdığınızı tamamlayın.</item>
+        <item>Kulun Rabbine en yakın olduğu an secdede olduğu andır; öyleyse duayı çoğaltın.</item>
+        <item>Allah\'a en sevimli amel, az da olsa devamlı olanıdır.</item>
+        <item>Dua ibadetin ta kendisidir.</item>
+        <item>Ameller ancak niyetlere göredir.</item>
+        <item>Müminin durumu ne hoştur! Onun her işi kendisi için hayırdır.</item>
+        <item>Doğruluk iyiliğe götürür, iyilik de cennete götürür.</item>
+        <item>Kim Allah rızası için bir mescid yaparsa, Allah da ona cennette benzerini yapar.</item>
+        <item>Ramazan\'dan sonra en faziletli oruç Allah\'ın ayı Muharrem\'de tutulandır; farzdan sonra en faziletli namaz gece namazıdır.</item>
+    </string-array>
+    <string-array name="hadith_fr" translatable="false">
+        <item>Les meilleures œuvres sont la prière à son heure et la bonté envers les parents.</item>
+        <item>Celui qui prie les deux prières fraîches (Fajr et Asr) entrera au Paradis.</item>
+        <item>Les cinq prières et d\'un vendredi à l\'autre expient les péchés commis entre eux, tant que les grands péchés sont évités.</item>
+        <item>La prière en commun surpasse de vingt-sept degrés la prière faite seul.</item>
+        <item>Quand vous entendez l\'appel à la prière, répétez ce que dit le muezzin.</item>
+        <item>Quand la prière commence, n\'y venez pas en courant ; venez en marchant avec calme, priez ce que vous rattrapez et complétez ce que vous avez manqué.</item>
+        <item>Le serviteur n\'est jamais aussi proche de son Seigneur que lorsqu\'il est prosterné : multipliez donc les invocations.</item>
+        <item>Les œuvres les plus aimées d\'Allah sont les plus régulières, même si elles sont peu nombreuses.</item>
+        <item>L\'invocation, c\'est l\'adoration.</item>
+        <item>Les actes ne valent que par les intentions.</item>
+        <item>Que l\'affaire du croyant est étonnante ! Tout ce qui lui arrive est un bien pour lui.</item>
+        <item>La véracité mène à la droiture, et la droiture mène au Paradis.</item>
+        <item>Celui qui bâtit une mosquée pour la face d\'Allah, Allah lui bâtit son pareil au Paradis.</item>
+        <item>Le meilleur jeûne après le Ramadan est celui du mois d\'Allah, Muharram, et la meilleure prière après les prières obligatoires est la prière de nuit.</item>
+    </string-array>
+    <string-array name="hadith_sources" translatable="false">
+        <item>Sahih Muslim 85</item>
+        <item>Sahih al-Bukhari 574</item>
+        <item>Sahih Muslim 233</item>
+        <item>Sahih al-Bukhari 645</item>
+        <item>Sahih al-Bukhari 611</item>
+        <item>Sahih al-Bukhari 908</item>
+        <item>Sahih Muslim 482</item>
+        <item>Sahih al-Bukhari 6464</item>
+        <item>Jami\' at-Tirmidhi 2969</item>
+        <item>Sahih al-Bukhari 1</item>
+        <item>Sahih Muslim 2999</item>
+        <item>Sahih al-Bukhari 6094</item>
+        <item>Sahih al-Bukhari 450</item>
+        <item>Sahih Muslim 1163</item>
+    </string-array>
+</resources>

@@ -1,6 +1,9 @@
 package com.majnioui.tv.prayer;
 
 import android.app.Activity;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
@@ -12,6 +15,7 @@ import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -30,8 +34,9 @@ import java.util.Locale;
 
 /**
  * Today's prayer times for one city from Aladhan (free, no account or key; only the coordinates and
- * the date are sent), with the calculation method in res/values/config.xml. The next prayer is highlighted
- * with a countdown.
+ * the date are sent), with the calculation method in res/values/config.xml. On the left the city, the dates and a
+ * ring that fills up to the next prayer with its countdown, a hadith below; on the right the six times, the next
+ * one in gold and the ones gone dimmed.
  */
 public class MainActivity extends Activity {
     private static final String TAG = "PrayerTimes";
@@ -51,7 +56,11 @@ public class MainActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private Typeface font;
     private int accent;
-    private TextView dates, next, status, placeView;
+    private static final int GOLD = 0xFFE9C46A;
+    private static final int INK = 0xFF1B1608;
+    private int soft;
+    private TextView dateLine, hijriLine, ringLabel, ringTime, ringLeft, hadithText, hadithSource, status, placeView;
+    private RingView ring;
     private LinearLayout rows;
     /** Today's times as minutes after midnight, in NAMES order; null until loaded. */
     private int[] minutes;
@@ -82,38 +91,118 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         font = getResources().getFont(R.font.outfit);
         accent = getColor(R.color.accent);
+        soft = blend(accent, 0xFFFFFFFF, 0.55f);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {(accent & 0x00FFFFFF) | 0x55000000, 0xFF050607, 0xFF050607}));
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {
+                blend(accent, 0xFF000000, 0.62f), blend(accent, 0xFF000000, 0.82f), 0xFF050807});
+        bg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        bg.setGradientCenter(0.15f, 0.2f);
+        bg.setGradientRadius(dp(1000));
+        root.setBackground(bg);
 
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(80), dp(48), dp(80), dp(40));
-        root.addView(col, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.HORIZONTAL);
+        body.setPadding(dp(56), dp(50), dp(56), dp(36));
+        root.addView(body, new FrameLayout.LayoutParams(-1, -1));
 
-        placeView = text(18, 400, 0xB3FFFFFF);
-        placeView.setLetterSpacing(0.25f);
-        col.addView(placeView);
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.VERTICAL);
+        body.addView(left, new LinearLayout.LayoutParams(0, -1, 1f));
 
-        next = text(52, 300, 0xFFFFFFFF);
-        next.setPadding(0, dp(10), 0, dp(4));
-        col.addView(next);
-        dates = text(20, 400, 0xB3FFFFFF);
-        col.addView(dates);
+        placeView = text(15, 500, soft);
+        placeView.setLetterSpacing(0.3f);
+        left.addView(placeView);
+        dateLine = text(18, 400, 0xFFDDE7E1);
+        dateLine.setPadding(0, dp(10), 0, 0);
+        left.addView(dateLine);
+        hijriLine = text(16, 400, GOLD);
+        hijriLine.setPadding(0, dp(4), 0, 0);
+        left.addView(hijriLine);
+
+        FrameLayout ringBox = new FrameLayout(this);
+        ring = new RingView(this, dp(9), GOLD);
+        ringBox.addView(ring, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout inRing = new LinearLayout(this);
+        inRing.setOrientation(LinearLayout.VERTICAL);
+        inRing.setGravity(Gravity.CENTER);
+        ringLabel = centered(text(17, 500, soft));
+        ringLabel.setLetterSpacing(0.12f);
+        inRing.addView(ringLabel);
+        ringTime = centered(text(58, 300, 0xFFFFFFFF));
+        ringTime.setPadding(0, dp(6), 0, dp(6));
+        inRing.addView(ringTime);
+        ringLeft = centered(text(17, 400, GOLD));
+        inRing.addView(ringLeft);
+        ringBox.addView(inRing, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout.LayoutParams rb = new LinearLayout.LayoutParams(dp(236), dp(236));
+        rb.topMargin = dp(26);
+        left.addView(ringBox, rb);
+
+        left.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        LinearLayout hadith = new LinearLayout(this);
+        hadith.setOrientation(LinearLayout.HORIZONTAL);
+        View bar = new View(this);
+        bar.setBackgroundColor(GOLD);
+        hadith.addView(bar, new LinearLayout.LayoutParams(dp(2), -1));
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.setPadding(dp(12), dp(2), 0, dp(2));
+        hadithText = text(14, 400, 0xFFCFE3D8);
+        hadithText.setLineSpacing(0, 1.25f);
+        hadithText.setMaxLines(3);
+        words.addView(hadithText);
+        hadithSource = text(12, 500, GOLD);
+        hadithSource.setPadding(0, dp(5), 0, 0);
+        words.addView(hadithSource);
+        hadith.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
+        hl.rightMargin = dp(40);
+        left.addView(hadith, hl);
+        showHadith();
+
+        LinearLayout right = new LinearLayout(this);
+        right.setOrientation(LinearLayout.VERTICAL);
+        right.setGravity(Gravity.CENTER_VERTICAL);
+        body.addView(right, new LinearLayout.LayoutParams(dp(420), -1));
 
         rows = new LinearLayout(this);
-        rows.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, 0, 1f);
-        rlp.setMargins(0, dp(36), 0, 0);
-        col.addView(rows, rlp);
+        rows.setOrientation(LinearLayout.VERTICAL);
+        // Room for the next prayer's row, drawn a little larger than the others.
+        rows.setPadding(dp(10), dp(4), dp(10), dp(4));
+        rows.setClipChildren(false);
+        rows.setClipToPadding(false);
+        right.setClipChildren(false);
+        body.setClipChildren(false);
+        right.addView(rows, new LinearLayout.LayoutParams(-1, -2));
 
-        status = text(16, 400, 0x80FFFFFF);
-        status.setPadding(0, dp(18), 0, 0);
+        status = text(11, 400, 0x80FFFFFF);
+        status.setPadding(dp(14), dp(10), dp(10), 0);
+        status.setMaxLines(3);
         status.setText(getString(R.string.loading));
-        col.addView(status);
+        right.addView(status);
 
         setContentView(root);
+    }
+
+    /** One hadith a day from res/values/hadith.xml, in the TV's language where it has a translation. */
+    private void showHadith() {
+        String[] all;
+        switch (Locale.getDefault().getLanguage()) {
+            case "ar": all = getResources().getStringArray(R.array.hadith_ar); break;
+            case "in": case "id": all = getResources().getStringArray(R.array.hadith_in); break;
+            case "bn": all = getResources().getStringArray(R.array.hadith_bn); break;
+            case "ur": all = getResources().getStringArray(R.array.hadith_ur); break;
+            case "tr": all = getResources().getStringArray(R.array.hadith_tr); break;
+            case "fr": all = getResources().getStringArray(R.array.hadith_fr); break;
+            default: all = getResources().getStringArray(R.array.hadith);
+        }
+        String[] from = getResources().getStringArray(R.array.hadith_sources);
+        if (all.length == 0) return;
+        int i = Calendar.getInstance().get(Calendar.DAY_OF_YEAR) % all.length;
+        hadithText.setText("\u201C" + all[i] + "\u201D");
+        hadithSource.setText(i < from.length ? "\u2014 " + from[i] : "");
     }
 
     @Override
@@ -234,7 +323,7 @@ public class MainActivity extends Activity {
                         case 4: pickMinutes(R.string.setting_iqamah_title, new int[] {0, 5, 10, 15, 20, 25, 30},
                                 Choices.iqamahAfter(this), v -> Choices.setIqamahAfter(this, v), true); break;
                         case 5: pickJumuah(); break;
-                        case 6: showVoices(); break;
+                        case 6: startActivity(new android.content.Intent(this, VoicesActivity.class)); break;
                         default: {
                             String at = PrayerScheduler.testInOneMinute(this);
                             new android.app.AlertDialog.Builder(this).setTitle(R.string.setting_test_azan)
@@ -244,65 +333,6 @@ public class MainActivity extends Activity {
                         }
                     }
                 })
-                .show();
-    }
-
-    /** The voice of a slot ("fajr", "all", or one prayer) for the menu. */
-    private String voiceLabel(String slot) {
-        String v = Voices.chosen(this, slot);
-        if (v != null) return Voices.label(v);
-        return getString("dhuhr asr maghrib isha".contains(slot) ? R.string.voice_same : R.string.voice_built_in);
-    }
-
-    /** Azan voices: Fajr, Dhuhr to Isha together, then each of those four on its own. */
-    private void showVoices() {
-        int[] names = {R.string.voice_slot_fajr, R.string.voice_slot_all, R.string.voice_slot_dhuhr,
-                R.string.voice_slot_asr, R.string.voice_slot_maghrib, R.string.voice_slot_isha};
-        String[] items = new String[Voices.SLOTS.length];
-        for (int i = 0; i < items.length; i++) {
-            items[i] = getString(names[i]) + ": " + voiceLabel(Voices.SLOTS[i]);
-        }
-        new android.app.AlertDialog.Builder(this)
-                .setTitle(R.string.setting_voices)
-                .setItems(items, (d, which) -> pickVoice(Voices.SLOTS[which], getString(names[which])))
-                .show();
-    }
-
-    /**
-     * The voices for one slot: choosing one plays it (from the internet) to try it; "Use this voice" saves it.
-     * The first line is the sound that came with the app, or for one prayer "the same as Dhuhr to Isha".
-     */
-    private void pickVoice(String slot, String slotName) {
-        String[][] voices = Voices.list(slot);
-        String[] labels = new String[voices.length + 1];
-        labels[0] = getString("dhuhr asr maghrib isha".contains(slot) ? R.string.voice_same : R.string.voice_built_in);
-        String now = Voices.chosen(this, slot);
-        int checked = 0;
-        for (int i = 0; i < voices.length; i++) {
-            labels[i + 1] = voices[i][1];
-            if (voices[i][0].equals(now)) checked = i + 1;
-        }
-        final int[] picked = {checked};
-        new android.app.AlertDialog.Builder(this)
-                .setTitle(getString(R.string.voice_title, slotName))
-                .setSingleChoiceItems(labels, checked, (d, which) -> {
-                    picked[0] = which;
-                    if (which == 0) Voices.stopPreview();
-                    else Voices.preview(this, voices[which - 1][0]);
-                })
-                .setPositiveButton(R.string.voice_use, (d, w) -> {
-                    Voices.stopPreview();
-                    if (picked[0] == 0) {
-                        Voices.useBuiltIn(this, slot);
-                        android.widget.Toast.makeText(this, R.string.voice_saved, android.widget.Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    android.widget.Toast.makeText(this, R.string.voice_saving, android.widget.Toast.LENGTH_SHORT).show();
-                    Voices.choose(this, voices[picked[0] - 1][0], slot, ok -> android.widget.Toast.makeText(this,
-                            ok ? R.string.voice_saved : R.string.voice_failed, android.widget.Toast.LENGTH_LONG).show());
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .setOnDismissListener(d -> Voices.stopPreview())
                 .show();
     }
 
@@ -485,8 +515,8 @@ public class MainActivity extends Activity {
         }
         JSONObject date = data.getJSONObject("date");
         JSONObject hijri = date.getJSONObject("hijri");
-        dates.setText(new SimpleDateFormat("EEEE d MMMM", Locale.ENGLISH).format(new Date()) + "  ·  "
-                + hijri.getString("day") + " " + hijri.getJSONObject("month").getString("en") + " "
+        dateLine.setText(new SimpleDateFormat("EEEE, d MMMM yyyy", Locale.ENGLISH).format(new Date()));
+        hijriLine.setText(hijri.getString("day") + " " + hijri.getJSONObject("month").getString("en") + " "
                 + hijri.getString("year") + " AH");
     }
 
@@ -499,52 +529,77 @@ public class MainActivity extends Activity {
             if (i == 1) continue;   // sunrise is shown but is not a prayer
             if (minutes[i] > now) { nextIdx = i; break; }
         }
-        if (nextIdx >= 0) {
-            int left = minutes[nextIdx] - now;
-            String timeStr = (left >= 60 ? left / 60 + " h " : "") + left % 60 + " min";
-            next.setText(getString(R.string.prayer_in, getString(NAME_RES[nextIdx]), timeStr));
-        } else {
-            next.setText(getString(R.string.prayer_tomorrow, getString(NAME_RES[0])));
-        }
+        boolean tomorrow = nextIdx < 0;
+        int shown = tomorrow ? 0 : nextIdx;
+        // The ring fills from the last time on the page (yesterday's Isha before Fajr) to the next prayer.
+        int target = tomorrow ? minutes[0] + 24 * 60 : minutes[nextIdx];
+        int from = minutes[NAMES.length - 1] - 24 * 60;
+        for (int i = 0; i < NAMES.length; i++) if (minutes[i] <= now) from = minutes[i];
+        int left = Math.max(0, target - now);
+        ring.setProgress(target > from ? (now - from) / (float) (target - from) : 0f);
+        ringLabel.setText(getString(R.string.ring_next, getString(NAME_RES[shown]).toUpperCase(Locale.getDefault())));
+        ringTime.setText(times[shown]);
+        String timeStr = (left >= 60 ? left / 60 + " h " : "") + left % 60 + " min";
+        ringLeft.setText(getString(tomorrow ? R.string.ring_tomorrow : R.string.ring_in, timeStr));
 
+        String[] arabic = getString(R.string.prayer_names_ar).split("\\|");
+        boolean arabicTv = "ar".equals(Locale.getDefault().getLanguage());
         rows.removeAllViews();
         for (int i = 0; i < NAMES.length; i++) {
-            boolean hl = i == nextIdx;
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setGravity(Gravity.CENTER);
-            card.setPadding(dp(6), dp(12), dp(6), dp(12));
-            GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(dp(22));
-            bg.setColor(hl ? accent : 0x14FFFFFF);
-            card.setBackground(bg);
-            int dim = i == 1 ? 0x80FFFFFF : 0xFFFFFFFF;
-            int fg = hl ? 0xFFFFFFFF : dim;
+            boolean hl = i == shown;
+            boolean past = !tomorrow && !hl && minutes[i] <= now;
+            int fg = hl ? INK : (i == 1 ? 0xB3FFFFFF : 0xFFFFFFFF);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(20), 0, dp(20), 0);
+            GradientDrawable bg = hl
+                    ? new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[] {GOLD, 0xFFF4D58D})
+                    : new GradientDrawable();
+            bg.setCornerRadius(dp(14));
+            if (!hl) {
+                bg.setColor(0x0FFFFFFF);
+                bg.setStroke(Math.max(1, dp(1) / 2), 0x1FFFFFFF);
+            }
+            row.setBackground(bg);
+            if (past) row.setAlpha(0.42f);
+            if (hl) {
+                row.setScaleX(1.04f);
+                row.setScaleY(1.04f);
+            }
+
             ImageView icon = new ImageView(this);
             icon.setImageResource(ICONS[i]);
-            icon.setImageTintList(ColorStateList.valueOf(hl ? 0xFFFFFFFF : (i == 1 ? 0x80FFFFFF : accent)));
-            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(44), dp(44));
-            ilp.bottomMargin = dp(12);
-            card.addView(icon, ilp);
-            TextView name = centered(text(24, 500, hl ? 0xE6FFFFFF : (i == 1 ? 0x80FFFFFF : 0xB3FFFFFF)));
+            icon.setImageTintList(ColorStateList.valueOf(hl ? INK : soft));
+            row.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+            TextView name = text(20, hl ? 600 : 400, fg);
             name.setText(getString(NAME_RES[i]));
-            name.setPadding(0, 0, 0, dp(14));
-            card.addView(name);
-            TextView time = centered(text(42, hl ? 500 : 300, fg));
-            time.setText(times[i]);
-            // Shrink rather than cut "05:10" when the card is narrow.
-            time.setMaxLines(1);
-            time.setAutoSizeTextTypeUniformWithConfiguration(20, 42, 1, TypedValue.COMPLEX_UNIT_SP);
-            card.addView(time, new LinearLayout.LayoutParams(-1, dp(52)));
-            if (iqamah != null && iqamah[i] != null) {
-                TextView iq = centered(text(16, 400, hl ? 0xE6FFFFFF : 0x99FFFFFF));
-                iq.setText(getString(R.string.iqamah, iqamah[i]));
-                iq.setPadding(0, dp(6), 0, 0);
-                card.addView(iq);
+            name.setPadding(dp(14), 0, dp(8), 0);
+            name.setMaxLines(1);
+            row.addView(name, new LinearLayout.LayoutParams(0, -2, 1f));
+            if (!arabicTv) {
+                TextView ar = text(18, 400, hl ? 0xFF3A2E0B : 0xFFCFE3D8);
+                ar.setTypeface(Typeface.DEFAULT);
+                ar.setText(arabic[i]);
+                ar.setPadding(0, 0, dp(16), 0);
+                row.addView(ar);
             }
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
-            lp.setMargins(i == 0 ? 0 : dp(8), 0, i == NAMES.length - 1 ? 0 : dp(8), 0);
-            rows.addView(card, lp);
+            if (iqamah != null && iqamah[i] != null) {
+                TextView iq = text(12, 400, hl ? 0xFF3A2E0B : 0x99FFFFFF);
+                iq.setText(getString(R.string.iqamah, iqamah[i]));
+                iq.setPadding(0, 0, dp(12), 0);
+                row.addView(iq);
+            }
+            TextView time = text(26, hl ? 500 : 300, fg);
+            time.setText(times[i]);
+            time.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+            time.setMaxLines(1);
+            time.setAutoSizeTextTypeUniformWithConfiguration(14, 26, 1, TypedValue.COMPLEX_UNIT_SP);
+            row.addView(time, new LinearLayout.LayoutParams(dp(78), dp(34)));
+
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(56));
+            lp.bottomMargin = i == NAMES.length - 1 ? 0 : dp(10);
+            rows.addView(row, lp);
         }
         boolean reminders = getResources().getBoolean(R.bool.reminders);
         String updated = getString(R.string.updated_at, new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date()));
@@ -586,6 +641,47 @@ public class MainActivity extends Activity {
         t.setIncludeFontPadding(false);
         t.setTypeface(Build.VERSION.SDK_INT >= 28 ? Typeface.create(font, weight, false) : font);
         return t;
+    }
+
+    /** a mixed with b: t 0 is a, 1 is b. */
+    static int blend(int a, int b, float t) {
+        int r = Math.round(((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t);
+        int g = Math.round(((a >> 8) & 0xFF) * (1 - t) + ((b >> 8) & 0xFF) * t);
+        int bl = Math.round((a & 0xFF) * (1 - t) + (b & 0xFF) * t);
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
+    }
+
+    /** A faint circle with a gold arc from the top, clockwise, as far as the progress (0 to 1). */
+    static final class RingView extends View {
+        private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint arc = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF box = new RectF();
+        private float progress;
+
+        RingView(android.content.Context c, int stroke, int color) {
+            super(c);
+            for (Paint p : new Paint[] {track, arc}) {
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(stroke);
+                p.setStrokeCap(Paint.Cap.ROUND);
+            }
+            track.setColor(0x1AFFFFFF);
+            arc.setColor(color);
+        }
+
+        void setProgress(float p) {
+            progress = Math.max(0f, Math.min(1f, p));
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float half = arc.getStrokeWidth() / 2f;
+            float size = Math.min(getWidth(), getHeight());
+            box.set(half, half, size - half, size - half);
+            canvas.drawOval(box, track);
+            if (progress > 0f) canvas.drawArc(box, -90f, Math.max(1f, 360f * progress), false, arc);
+        }
     }
 
     private int dp(int v) {

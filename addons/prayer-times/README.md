@@ -1,7 +1,10 @@
 # Prayer Times
 
-Today's five prayer times and sunrise for one city, full screen on the TV, with the next prayer highlighted and a
-countdown to it, plus today's Gregorian and Hijri dates. Each prayer shows its name, adhan time and, with a masjid timetable, its iqamah. For the
+Today's five prayer times and sunrise for one city, full screen on the TV. On the left: the city, today's Gregorian
+and Hijri dates, a gold ring that fills up to the next prayer with its time and a countdown, and a hadith about prayer
+(one a day, in Arabic, Bangla, Urdu, Indonesian, Turkish or French when the TV is set to that language). On the right:
+the six times with their Arabic names, the next one in gold and the ones gone dimmed; with a masjid timetable each
+row shows its iqamah. For the
 [Clean Your TV](../../README.md) launcher it declares a [module card](../../docs/modules.md), so once you answer
 **Show card** its tile reads "Prayer Times" with a green glow; on any other Android TV home it is an ordinary app.
 
@@ -22,6 +25,7 @@ countdown to it, plus today's Gregorian and Hijri dates. Each prayer shows its n
   | Azan delay | Off, 2 to 15 minutes after the prayer starts | Off |
   | Iqamah | Off, 5 to 30 minutes after the azan (Maghrib's at most 5) | Off |
   | Jumu'ah | At Dhuhr time, or 12:00 to 14:00 | At Dhuhr time |
+  | Azan voices | A screen of its own: the prayers on the left (Fajr, Dhuhr to Isha, each prayer on its own), the voices on the right. OK on a voice plays it, OK again chooses it; Left goes back to the prayers. The azan volume is at the bottom (Left and Right, in tens) | The sound set up with the app, `azan_volume` |
 
   With an iqamah set, each card shows it and the home screen's line says "Pray Maghrib now" from the iqamah.
   If the TV's time zone is not the city's, the page says so: set the TV's time zone in its Settings.
@@ -50,8 +54,9 @@ volume keys work until the recording ends. Back does nothing, and if Home or an 
 straight back. Another app can't take the sound from it. Switching the TV off still stops it. With `azan_mandatory`
 `false`, a small card shows in the corner and any remote key except volume stops the azan.
 
-On the Prayer Times page, **OK** plays it now, to try the sound and the volume (`azan_volume`, 0 to 100, relative to
-the TV volume); OK again stops this test.
+On the Prayer Times page, **OK** plays it now, to try the sound and the volume (`azan_volume` in `config.xml` is the
+starting value, 0 to 100, relative to the TV volume; the slider on the Azan voices screen changes it); OK again stops
+this test.
 
 No recording is bundled (rights). Supply your own MP3, M4A or OGG, named by prayer; a prayer without its own file uses
 `azan`, and with no file at all the TV's notification sound plays:

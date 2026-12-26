@@ -52,6 +52,9 @@ final class Voices {
     }
 
     private static MediaPlayer preview;
+    /** The voice being tried, and whether it has started (false while it loads). */
+    private static String previewing;
+    private static boolean previewStarted;
 
     private Voices() {
     }
@@ -102,13 +105,25 @@ final class Voices {
         stopPreview();
         MediaPlayer mp = new MediaPlayer();
         preview = mp;
+        previewing = file;
+        previewStarted = false;
         try {
+            float vol = Choices.azanVolume(c) / 100f;
+            mp.setVolume(vol, vol);
             mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
             mp.setDataSource(url(c, file));
-            mp.setOnPreparedListener(MediaPlayer::start);
+            mp.setOnPreparedListener(p -> {
+                if (preview != p) return;
+                p.start();
+                previewStarted = true;
+            });
+            mp.setOnCompletionListener(p -> {
+                if (preview == p) stopPreview();
+            });
             mp.setOnErrorListener((p, what, extra) -> {
                 Log.w(TAG, "preview " + file + ": " + what + "/" + extra);
+                if (preview == p) stopPreview();
                 return true;
             });
             mp.prepareAsync();
@@ -117,9 +132,38 @@ final class Voices {
         }
     }
 
+    /** The voice being tried, or null. */
+    static String previewing() {
+        return previewing;
+    }
+
+    /** {played ms, length ms} of the voice being tried, or null while it loads or when none plays. */
+    static int[] previewProgress() {
+        MediaPlayer mp = preview;
+        if (mp == null || !previewStarted) return null;
+        try {
+            return new int[] {mp.getCurrentPosition(), mp.getDuration()};
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** The slider moved: the voice being tried follows at once. */
+    static void setPreviewVolume(int percent) {
+        MediaPlayer mp = preview;
+        if (mp == null) return;
+        try {
+            mp.setVolume(percent / 100f, percent / 100f);
+        } catch (Exception ignored) {
+            // Released meanwhile.
+        }
+    }
+
     static void stopPreview() {
         MediaPlayer mp = preview;
         preview = null;
+        previewing = null;
+        previewStarted = false;
         if (mp != null) {
             try {
                 mp.release();

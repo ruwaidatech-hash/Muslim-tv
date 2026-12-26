@@ -30,13 +30,23 @@
     <string name="voice_slot_asr">Asr only</string>
     <string name="voice_slot_maghrib">Maghrib only</string>
     <string name="voice_slot_isha">Isha only</string>
-    <string name="voice_title">%1$s: choose a voice to hear it</string>
     <string name="voice_same">Same as Dhuhr to Isha</string>
     <string name="voice_built_in">The one set up with the app</string>
-    <string name="voice_use">Use this voice</string>
     <string name="voice_saving">Saving the voice…</string>
     <string name="voice_saved">Azan voice saved</string>
     <string name="voice_failed">Could not get the voice: check the TV\'s internet and try again</string>
     <string name="setting_test_azan">Test the azan in 1 minute</string>
     <string name="test_azan_set">The test azan plays at %1$s. Press Home now and start Netflix, YouTube or a TV channel: when it plays, what you are watching should pause behind the prayer box.</string>
+    <!-- The prayer page's countdown ring. -->
+    <string name="ring_next">NEXT · %1$s</string>
+    <string name="ring_in">in %1$s</string>
+    <string name="ring_tomorrow">tomorrow, in %1$s</string>
+    <string name="prayer_names_ar" translatable="false">الفجر|الشروق|الظهر|العصر|المغرب|العشاء</string>
+    <!-- The azan voices screen: prayers on the left, voices on the right, the volume below. -->
+    <string name="voices_each">EACH PRAYER</string>
+    <string name="voices_for">Voice for %1$s</string>
+    <string name="voices_hint">OK to listen · OK again to choose · ◀ back to the prayers</string>
+    <string name="voices_loading">Loading…</string>
+    <string name="voices_choose_now">OK to choose</string>
+    <string name="voices_volume">Azan volume</string>
 </resources>

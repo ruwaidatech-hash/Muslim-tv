@@ -7,8 +7,6 @@
     <string name="prayer_asr">Ashar</string>
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isya</string>
-    <string name="prayer_in">%1$s dalam %2$s</string>
-    <string name="prayer_tomorrow">%1$s besok</string>
     <string name="prayer_alert_badge">WAKTU SHOLAT</string>
     <string name="prayer_alert_title">Waktu %1$s</string>
     <string name="prayer_alert_dismiss">%1$ds</string>

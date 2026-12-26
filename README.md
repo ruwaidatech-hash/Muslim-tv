@@ -56,12 +56,16 @@ You need a Windows computer on the same Wi-Fi as the TV, and the TV's remote. No
 | # | Do this |
 |---|---|
 | 1 | Open **Prayer Times** and pick your city |
-| 2 | In Prayer Times press **Left** → **Azan voices**. Pick a voice to hear it, then **Use this voice** |
+| 2 | In Prayer Times press **Left** → **Azan voices**. Pick a prayer on the left, press **OK** on a voice to hear it and **OK** again to choose it. The azan volume is at the bottom |
 | 3 | Open **Calendar** and press **Up** to choose your country's holidays |
 | 4 | Turn **USB debugging** off again, then press the check button in the setup window |
 
 <p align="center">
-  <img src="docs/muslim-tv/azan-voices.jpg" alt="The Azan voices menu: Fajr, Dhuhr to Isha and each prayer on its own, with a list of voices to hear and choose." width="800">
+  <img src="docs/muslim-tv/prayer-times.jpg" alt="The Prayer Times page: the city and dates on the left over a gold ring counting down to the next prayer, a hadith below, and the six prayer times on the right with the next one in gold." width="800">
+</p>
+
+<p align="center">
+  <img src="docs/muslim-tv/azan-voices.jpg" alt="The Azan voices screen: the prayers on the left with the voice each plays, the voices for the chosen prayer on the right with the one playing outlined in gold, and the azan volume at the bottom." width="800">
 </p>
 
 <p align="center">

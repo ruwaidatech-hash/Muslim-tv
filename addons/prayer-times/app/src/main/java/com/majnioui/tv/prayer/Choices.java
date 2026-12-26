@@ -103,6 +103,16 @@ public final class Choices {
         prefs(c).edit().putInt("jumuah", minutes).apply();
     }
 
+    /** Azan loudness relative to the TV's volume, 0 to 100, set with the slider on the voices screen. */
+    public static int azanVolume(Context c) {
+        int v = prefs(c).getInt("azan_volume", c.getResources().getInteger(R.integer.azan_volume));
+        return Math.max(0, Math.min(100, v));
+    }
+
+    public static void setAzanVolume(Context c, int percent) {
+        prefs(c).edit().putInt("azan_volume", Math.max(0, Math.min(100, percent))).apply();
+    }
+
     public static String methodName(int method) {
         for (int i = 0; i < METHODS.length; i++) if (METHODS[i] == method) return METHOD_NAMES[i];
         return String.format(Locale.ROOT, "Method %d", method);

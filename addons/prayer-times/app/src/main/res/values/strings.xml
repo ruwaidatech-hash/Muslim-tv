@@ -7,8 +7,6 @@
     <string name="prayer_asr">Asr</string>
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isha</string>
-    <string name="prayer_in">%1$s in %2$s</string>
-    <string name="prayer_tomorrow">%1$s tomorrow</string>
     <string name="prayer_alert_badge">PRAYER TIME</string>
     <string name="prayer_alert_title">Prayer time: %1$s</string>
     <string name="prayer_alert_dismiss">%1$ds</string>
