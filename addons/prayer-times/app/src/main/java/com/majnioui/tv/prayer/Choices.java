@@ -6,12 +6,12 @@ import android.content.SharedPreferences;
 import java.util.Locale;
 
 /**
- * What the owner chose on the TV (Menu or Left on the Prayer Times page): the calculation method, the Asr
- * school, a delay for the azan, the iqamah and Jumu'ah. Each starts at "Automatic" or "Off", and the build's
- * config.xml can set another starting value.
+ * What the owner chose on the TV (Menu or Left on the Prayer Times page): the method, whose rules the times
+ * follow. The method starts at "picked for your city", and the build's config.xml can set another.
  *
- * Automatic follows the city's country: the method its scholars or its main Islamic authority use, and the
- * Hanafi Asr where most people follow that school. Anything else falls back to the Muslim World League.
+ * Picked for your city follows the city's country: the method its scholars or its main Islamic authority use.
+ * Anything else falls back to the Muslim World League. The Asr school is not asked: it follows the method (see
+ * school()). The azan delay, the iqamah and a Jumu'ah time are not asked either: only a build's config.xml sets them.
  */
 public final class Choices {
     private static final String PREFS = "choices";
@@ -47,20 +47,26 @@ public final class Choices {
         return prefs(c).getInt("method", config(c, R.string.method));
     }
 
-    public static int schoolChoice(Context c) {
-        return prefs(c).getInt("school", config(c, R.string.school));
-    }
-
     /** The method to send to Aladhan. */
     public static int method(Context c) {
         int m = methodChoice(c);
         return m != AUTO ? m : methodFor(country(c));
     }
 
-    /** 0 standard Asr (Shafi'i, Maliki, Hanbali), 1 Hanafi. */
+    /** 0 standard Asr (Shafi'i, Maliki, Hanbali), 1 Hanafi: the build's config.xml, else it follows the method. */
     public static int school(Context c) {
-        int s = schoolChoice(c);
-        return s != AUTO ? s : schoolFor(country(c));
+        int s = config(c, R.string.school);
+        return s != AUTO ? s : schoolFor(methodChoice(c), country(c));
+    }
+
+    /**
+     * The Asr school that goes with a method choice: Karachi's is the Hanafi Asr; the city's own method (or "picked
+     * for your city") brings the school most of its country follows; any other method the standard Asr.
+     */
+    static int schoolFor(int methodChoice, String cc) {
+        if (methodChoice == 1) return 1;
+        if (methodChoice == AUTO || methodChoice == methodFor(cc)) return schoolFor(cc);
+        return 0;
     }
 
     private static String country(Context c) {
@@ -72,35 +78,36 @@ public final class Choices {
         prefs(c).edit().putInt("method", method).apply();
     }
 
-    public static void setSchool(Context c, int school) {
-        prefs(c).edit().putInt("school", school).apply();
-    }
-
     /** Minutes after the calculated time that the azan plays (0 none), as many local masjids call it a little later. */
     public static int azanDelay(Context c) {
-        return prefs(c).getInt("azan_delay", c.getResources().getInteger(R.integer.azan_delay_minutes));
-    }
-
-    public static void setAzanDelay(Context c, int minutes) {
-        prefs(c).edit().putInt("azan_delay", minutes).apply();
+        return c.getResources().getInteger(R.integer.azan_delay_minutes);
     }
 
     /** Minutes from the azan to the iqamah (0 off); Maghrib's iqamah comes at most 5 minutes after its azan. */
     public static int iqamahAfter(Context c) {
-        return prefs(c).getInt("iqamah_after", c.getResources().getInteger(R.integer.iqamah_after_minutes));
-    }
-
-    public static void setIqamahAfter(Context c, int minutes) {
-        prefs(c).edit().putInt("iqamah_after", minutes).apply();
+        return c.getResources().getInteger(R.integer.iqamah_after_minutes);
     }
 
     /** Friday's azan for Jumu'ah as minutes after midnight, or -1 to keep the calculated Dhuhr. */
     public static int jumuah(Context c) {
-        return prefs(c).getInt("jumuah", c.getResources().getInteger(R.integer.jumuah_minutes));
+        return c.getResources().getInteger(R.integer.jumuah_minutes);
     }
 
-    public static void setJumuah(Context c, int minutes) {
-        prefs(c).edit().putInt("jumuah", minutes).apply();
+    /** The hadith languages on the Prayer Times page, with their names in their own script. "" is the TV's language. */
+    public static final String[] HADITH_LANGS = {"", "en", "bn", "ur", "ar", "id", "tr", "fr"};
+    public static final String[] HADITH_LANG_NAMES = {"", "English", "বাংলা (Bangla)", "Urdu (اردو)", "Arabic (العربية)",
+            "Bahasa Indonesia", "Türkçe", "Français"};
+
+    /**
+     * The hadith language for the Prayer Times page: chosen in the settings menu, or sent by the setup with the one
+     * picked for the hadith pictures (en, bn, ur, id, tr, fr, ar); "" follows the TV's own language.
+     */
+    public static String hadithLang(Context c) {
+        return prefs(c).getString("hadith_lang", "");
+    }
+
+    public static void setHadithLang(Context c, String lang) {
+        prefs(c).edit().putString("hadith_lang", lang).apply();
     }
 
     /** Azan loudness relative to the TV's volume, 0 to 100, set with the slider on the voices screen. */

@@ -18,6 +18,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.TimeZone;
 
 public class PrayerScheduler {
     private static final String TAG = "PrayerScheduler";
@@ -86,6 +87,46 @@ public class PrayerScheduler {
         } else {
             cancel(ctx);
         }
+    }
+
+    /** Aladhan's English names for the Hijri months, for the date line on days the TV works the times out. */
+    private static final String[] HIJRI_MONTHS = {"Muḥarram", "Ṣafar", "Rabīʿ al-awwal", "Rabīʿ al-thānī",
+            "Jumādá al-ūlá", "Jumādá al-ākhirah", "Rajab", "Shaʿbān", "Ramaḍān", "Shawwāl", "Dhū al-Qaʿdah",
+            "Dhū al-Ḥijjah"};
+
+    private static android.icu.util.IslamicCalendar hijri() {
+        android.icu.util.IslamicCalendar h = new android.icu.util.IslamicCalendar();
+        h.setCalculationType(android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
+        h.setTimeInMillis(System.currentTimeMillis());
+        return h;
+    }
+
+    /** Today's Hijri date ("6 Rajab 1448 AH") from Android's own Umm al-Qura calendar, without the internet. */
+    static String hijriText() {
+        android.icu.util.IslamicCalendar h = hijri();
+        return h.get(android.icu.util.Calendar.DAY_OF_MONTH) + " "
+                + HIJRI_MONTHS[h.get(android.icu.util.Calendar.MONTH)] + " " + h.get(android.icu.util.Calendar.YEAR) + " AH";
+    }
+
+    /**
+     * Today's six times worked out on the TV ({@link PrayerCalc}) with the owner's method and Asr school and the
+     * TV's own clock zone: used when Aladhan can't be reached, so the page and the azan carry on offline.
+     */
+    static int[] offlineMinutes(Context ctx, Place where) {
+        Calendar noon = Calendar.getInstance();
+        noon.set(Calendar.HOUR_OF_DAY, 12);
+        noon.set(Calendar.MINUTE, 0);
+        double zone = TimeZone.getDefault().getOffset(noon.getTimeInMillis()) / 3_600_000.0;
+        boolean ramadan = hijri().get(android.icu.util.Calendar.MONTH) == 8;
+        return PrayerCalc.times(where.lat, where.lon, zone, noon.get(Calendar.YEAR), noon.get(Calendar.MONTH) + 1,
+                noon.get(Calendar.DAY_OF_MONTH), Choices.method(ctx), Choices.school(ctx), ramadan);
+    }
+
+    /** "HH:mm" for each of the six times, as Aladhan writes them. */
+    static String[] clocks(int[] minutes) {
+        String[] out = new String[minutes.length];
+        for (int i = 0; i < minutes.length; i++) out[i] = PrayerCalc.clock(minutes[i]);
+        return out;
     }
 
     public static void cancel(Context ctx) {
@@ -330,8 +371,24 @@ public class PrayerScheduler {
                 saveTimingsAndSchedule(appContext, day, NAMES, times, minutes, where.name);
                 Log.i(TAG, "Background fetch and schedule successful for " + day);
             } catch (Exception e) {
-                Log.w(TAG, "Background fetch error: " + e);
-                retryRefresh(ctx.getApplicationContext());
+                Log.w(TAG, "Background fetch error, working the times out on the TV: " + e);
+                Context appContext = ctx.getApplicationContext();
+                try {
+                    Place where = Place.get(appContext);
+                    if (where == null) return;
+                    int[] minutes = offlineMinutes(appContext, where);
+                    String[] times = clocks(minutes);
+                    saveBeginTimes(appContext, minutes.clone());
+                    Masjid.apply(appContext, times, minutes);
+                    saveTimingsAndSchedule(appContext,
+                            new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date()), NAMES, times, minutes,
+                            where.name);
+                    // Keep asking Aladhan every 15 minutes: the Wi-Fi may just not have been up yet.
+                    retryRefresh(appContext);
+                } catch (Exception e2) {
+                    Log.w(TAG, "Offline times failed: " + e2);
+                    retryRefresh(appContext);
+                }
             }
         }).start();
     }

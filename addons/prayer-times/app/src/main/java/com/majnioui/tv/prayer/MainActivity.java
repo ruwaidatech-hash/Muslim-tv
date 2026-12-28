@@ -71,6 +71,8 @@ public class MainActivity extends Activity {
     private String methodName = "";
     /** Set when the TV's time zone is not the chosen city's: the times would be off by the difference. */
     private String zoneWarning = "";
+    /** True when today's times were worked out on the TV because Aladhan couldn't be reached. */
+    private boolean calculated;
     /** The first-run city prompt opens once per start, so Back leaves the page usable. */
     private boolean askedCity;
     /** The day the times are for (yyyy-MM-dd), to reload after midnight. */
@@ -89,6 +91,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        takeHadithLang(getIntent());
         font = getResources().getFont(R.font.outfit);
         accent = getColor(R.color.accent);
         soft = blend(accent, 0xFFFFFFFF, 0.55f);
@@ -186,10 +189,26 @@ public class MainActivity extends Activity {
         setContentView(root);
     }
 
-    /** One hadith a day from res/values/hadith.xml, in the TV's language where it has a translation. */
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (takeHadithLang(intent) && hadithText != null) showHadith();
+    }
+
+    /** The setup sends the hadith language picked for the pictures, so this page shows the same one. */
+    private boolean takeHadithLang(android.content.Intent intent) {
+        String lang = intent == null ? null : intent.getStringExtra("hadith_lang");
+        if (lang == null || !lang.matches("en|bn|ur|id|in|tr|fr|ar")) return false;
+        Choices.setHadithLang(this, lang);
+        return true;
+    }
+
+    /** One hadith a day from res/values/hadith.xml, in the language chosen in settings, else the TV's. */
     private void showHadith() {
         String[] all;
-        switch (Locale.getDefault().getLanguage()) {
+        String lang = Choices.hadithLang(this);
+        switch (lang.isEmpty() ? Locale.getDefault().getLanguage() : lang) {
             case "ar": all = getResources().getStringArray(R.array.hadith_ar); break;
             case "in": case "id": all = getResources().getStringArray(R.array.hadith_in); break;
             case "bn": all = getResources().getStringArray(R.array.hadith_bn); break;
@@ -292,23 +311,17 @@ public class MainActivity extends Activity {
         load();
     }
 
-    /** Settings, on Menu or Left: the city, the calculation, Asr, the azan delay, the iqamah, Jumu'ah, the voices. */
+    /** Settings, on Menu or Left: the city, whose rules the times follow, the hadith language, the voices and a test azan. */
     private void showSettings() {
         if (isFinishing()) return;
-        String auto = getString(R.string.choice_automatic);
-        int m = Choices.methodChoice(this), sc = Choices.schoolChoice(this);
+        int m = Choices.methodChoice(this);
         String method = m == Choices.AUTO
-                ? auto + " (" + Choices.methodName(Choices.method(this)) + ")" : Choices.methodName(m);
-        String asr = sc == Choices.AUTO ? auto + " (" + asrName(Choices.school(this)) + ")" : asrName(sc);
+                ? getString(R.string.choice_picked, Choices.methodName(Choices.method(this))) : Choices.methodName(m);
+        if (Choices.school(this) == 1) method = getString(R.string.with_hanafi_asr, method);
         String[] items = {
                 getString(R.string.setting_city, Place.name(this).isEmpty() ? "-" : Place.name(this)),
                 getString(R.string.setting_method, method),
-                getString(R.string.setting_asr, asr),
-                getString(R.string.setting_azan_delay, minutesLabel(Choices.azanDelay(this))),
-                getString(R.string.setting_iqamah, Choices.iqamahAfter(this) <= 0 ? getString(R.string.choice_off)
-                        : getString(R.string.choice_after_azan, Choices.iqamahAfter(this))),
-                getString(R.string.setting_jumuah, Choices.jumuah(this) < 0 ? getString(R.string.choice_jumuah_dhuhr)
-                        : clock(Choices.jumuah(this))),
+                getString(R.string.setting_hadith_lang, hadithLangName(Choices.hadithLang(this))),
                 getString(R.string.setting_voices),
                 getString(R.string.setting_test_azan)};
         new android.app.AlertDialog.Builder(this)
@@ -317,13 +330,8 @@ public class MainActivity extends Activity {
                     switch (which) {
                         case 0: askCity(); break;
                         case 1: pickMethod(); break;
-                        case 2: pickAsr(); break;
-                        case 3: pickMinutes(R.string.setting_azan_delay_title, new int[] {0, 2, 3, 5, 10, 15},
-                                Choices.azanDelay(this), v -> Choices.setAzanDelay(this, v), false); break;
-                        case 4: pickMinutes(R.string.setting_iqamah_title, new int[] {0, 5, 10, 15, 20, 25, 30},
-                                Choices.iqamahAfter(this), v -> Choices.setIqamahAfter(this, v), true); break;
-                        case 5: pickJumuah(); break;
-                        case 6: startActivity(new android.content.Intent(this, VoicesActivity.class)); break;
+                        case 2: pickHadithLang(); break;
+                        case 3: startActivity(new android.content.Intent(this, VoicesActivity.class)); break;
                         default: {
                             String at = PrayerScheduler.testInOneMinute(this);
                             new android.app.AlertDialog.Builder(this).setTitle(R.string.setting_test_azan)
@@ -336,86 +344,62 @@ public class MainActivity extends Activity {
                 .show();
     }
 
-    private String asrName(int school) {
-        return getString(school == 1 ? R.string.asr_hanafi : R.string.asr_standard);
+    private String hadithLangName(String lang) {
+        if (lang.equals("in")) lang = "id";
+        for (int i = 1; i < Choices.HADITH_LANGS.length; i++)
+            if (Choices.HADITH_LANGS[i].equals(lang)) return Choices.HADITH_LANG_NAMES[i];
+        return getString(R.string.hadith_lang_tv);
     }
 
-    private String minutesLabel(int m) {
-        return m <= 0 ? getString(R.string.choice_off) : getString(R.string.choice_minutes, m);
+    private void pickHadithLang() {
+        String[] labels = Choices.HADITH_LANG_NAMES.clone();
+        labels[0] = getString(R.string.hadith_lang_tv);
+        String now = Choices.hadithLang(this).equals("in") ? "id" : Choices.hadithLang(this);
+        int checked = 0;
+        for (int i = 0; i < Choices.HADITH_LANGS.length; i++)
+            if (Choices.HADITH_LANGS[i].equals(now)) checked = i;
+        new android.app.AlertDialog.Builder(this)
+                .setCustomTitle(heading(R.string.setting_hadith_lang_title, R.string.setting_hadith_lang_help))
+                .setSingleChoiceItems(labels, checked, (d, which) -> {
+                    Choices.setHadithLang(this, Choices.HADITH_LANGS[which]);
+                    d.dismiss();
+                    showHadith();
+                })
+                .show();
     }
 
-    private static String clock(int minutes) {
-        return String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60);
+    /** A dialog heading with a line of help under it: a list dialog cannot also show a message. */
+    private View heading(int title, int help) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(24), dp(20), dp(24), dp(8));
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextSize(20);
+        t.setTextColor(0xFFFFFFFF);
+        box.addView(t);
+        TextView h = new TextView(this);
+        h.setText(help);
+        h.setTextSize(14);
+        h.setTextColor(0xDDFFFFFF);
+        h.setPadding(0, dp(6), 0, 0);
+        box.addView(h);
+        return box;
     }
 
     private void pickMethod() {
         String[] labels = new String[Choices.METHODS.length + 1];
-        labels[0] = getString(R.string.choice_automatic) + " (" + Choices.methodName(Choices.methodFor(
-                Place.get(this) == null ? "" : Place.get(this).country)) + ")";
+        labels[0] = getString(R.string.choice_picked, Choices.methodName(Choices.methodFor(
+                Place.get(this) == null ? "" : Place.get(this).country)));
         int checked = 0;
         for (int i = 0; i < Choices.METHODS.length; i++) {
             labels[i + 1] = Choices.METHOD_NAMES[i];
             if (Choices.METHODS[i] == Choices.methodChoice(this)) checked = i + 1;
         }
         new android.app.AlertDialog.Builder(this)
-                .setTitle(R.string.setting_method_title)
+                .setCustomTitle(heading(R.string.setting_method_title, R.string.setting_method_help))
                 .setSingleChoiceItems(labels, checked, (d, which) -> {
                     Choices.setMethod(this, which == 0 ? Choices.AUTO : Choices.METHODS[which - 1]);
-                    d.dismiss();
-                    reload();
-                })
-                .show();
-    }
-
-    private void pickAsr() {
-        String[] labels = {getString(R.string.choice_automatic), getString(R.string.asr_standard),
-                getString(R.string.asr_hanafi)};
-        int c = Choices.schoolChoice(this);
-        new android.app.AlertDialog.Builder(this)
-                .setTitle(R.string.setting_asr_title)
-                .setSingleChoiceItems(labels, c == Choices.AUTO ? 0 : c + 1, (d, which) -> {
-                    Choices.setSchool(this, which == 0 ? Choices.AUTO : which - 1);
-                    d.dismiss();
-                    reload();
-                })
-                .show();
-    }
-
-    private interface IntSetter {
-        void set(int value);
-    }
-
-    private void pickMinutes(int title, int[] values, int current, IntSetter setter, boolean afterAzan) {
-        String[] labels = new String[values.length];
-        int checked = 0;
-        for (int i = 0; i < values.length; i++) {
-            labels[i] = values[i] <= 0 ? getString(R.string.choice_off) : afterAzan
-                    ? getString(R.string.choice_after_azan, values[i]) : getString(R.string.choice_minutes, values[i]);
-            if (values[i] == current) checked = i;
-        }
-        new android.app.AlertDialog.Builder(this)
-                .setTitle(title)
-                .setSingleChoiceItems(labels, checked, (d, which) -> {
-                    setter.set(values[which]);
-                    d.dismiss();
-                    reload();
-                })
-                .show();
-    }
-
-    private void pickJumuah() {
-        int[] values = {-1, 12 * 60, 12 * 60 + 15, 12 * 60 + 30, 12 * 60 + 45, 13 * 60, 13 * 60 + 15, 13 * 60 + 30,
-                13 * 60 + 45, 14 * 60};
-        String[] labels = new String[values.length];
-        int checked = 0;
-        for (int i = 0; i < values.length; i++) {
-            labels[i] = values[i] < 0 ? getString(R.string.choice_jumuah_dhuhr) : clock(values[i]);
-            if (values[i] == Choices.jumuah(this)) checked = i;
-        }
-        new android.app.AlertDialog.Builder(this)
-                .setTitle(R.string.setting_jumuah_title)
-                .setSingleChoiceItems(labels, checked, (d, which) -> {
-                    Choices.setJumuah(this, values[which]);
                     d.dismiss();
                     reload();
                 })
@@ -466,7 +450,7 @@ public class MainActivity extends Activity {
             main.post(() -> {
                 loading = false;
                 if (result == null) {
-                    status.setText(getString(R.string.offline));
+                    showCalculated(day, where);
                     return;
                 }
                 try {
@@ -480,10 +464,37 @@ public class MainActivity extends Activity {
                     render();
                 } catch (Exception e) {
                     Log.w(TAG, "parse: " + e);
-                    status.setText(getString(R.string.unexpected_error));
+                    showCalculated(day, where);
                 }
             });
         }).start();
+    }
+
+    /** No answer from Aladhan: today's times worked out on the TV, so the page and the azan carry on offline. */
+    private void showCalculated(String day, Place where) {
+        try {
+            int[] m = PrayerScheduler.offlineMinutes(this, where);
+            String[] s = PrayerScheduler.clocks(m);
+            PrayerScheduler.saveBeginTimes(this, m.clone());
+            iqamah = Masjid.apply(this, s, m);
+            minutes = m;
+            times = s;
+            calculated = true;
+            methodName = Choices.methodName(Choices.method(this));
+            zoneWarning = "";
+            dateLine.setText(new SimpleDateFormat("EEEE, d MMMM yyyy", Locale.ENGLISH).format(new Date()));
+            hijriLine.setText(PrayerScheduler.hijriText());
+            // loadedFor stays unset, so the minute tick asks Aladhan again until it answers.
+            if (getResources().getBoolean(R.bool.reminders)) {
+                PrayerScheduler.saveTimingsAndSchedule(this, day, NAMES, times, minutes, where.name);
+            } else {
+                PrayerScheduler.cancel(this);
+            }
+            render();
+        } catch (Exception e) {
+            Log.w(TAG, "offline times: " + e);
+            status.setText(getString(R.string.offline));
+        }
     }
 
     private void parse(JSONObject data) throws Exception {
@@ -506,6 +517,7 @@ public class MainActivity extends Activity {
         methodName = method != null ? method.optString("name", "") : "";
         String zone = meta != null ? meta.optString("timezone", "") : "";
         zoneWarning = "";
+        calculated = false;
         if (!zone.isEmpty()) {
             long now = System.currentTimeMillis();
             java.util.TimeZone city = java.util.TimeZone.getTimeZone(zone);
@@ -604,7 +616,7 @@ public class MainActivity extends Activity {
         boolean reminders = getResources().getBoolean(R.bool.reminders);
         String updated = getString(R.string.updated_at, new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date()));
         String statusStr = (zoneWarning.isEmpty() ? "" : zoneWarning + " · ") + getString(R.string.city_change_hint) + " · "
-                + (Masjid.timetableInUse(this) ? getString(R.string.masjid_name) + " · " : "") + "Aladhan"
+                + (Masjid.timetableInUse(this) ? getString(R.string.masjid_name) + " · " : "") + (calculated ? getString(R.string.calculated_on_tv) : "Aladhan")
                 + (methodName.isEmpty() ? "" : " · " + methodName) + " · " + updated;
         if (reminders) {
             statusStr += " · " + getString(R.string.reminders_active);

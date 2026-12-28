@@ -10,7 +10,8 @@ row shows its iqamah. For the
 
 ![The prayer times page](screenshot.jpg)
 
-- **Data** comes from [Aladhan](https://aladhan.com/), which needs no account or key.
+- **Data** comes from [Aladhan](https://aladhan.com/), which needs no account or key. Without the internet the TV
+  works the times out itself (`PrayerCalc.java`, the same method, within a minute of Aladhan's).
 - **The city** is picked on the TV: the first time the page opens it asks for it (type with the remote's
   keyboard or voice, pick from the matches, from Open-Meteo's geocoding, no key). There is no built-in city, so
   nothing is scheduled until one is picked. Dhaka and Chittagong, or Toronto and Montreal, get their own times
@@ -19,15 +20,16 @@ row shows its iqamah. For the
 
   | Setting | Choices | Starts at |
   |---|---|---|
-  | City | any city or town | asked on first start |
-  | Calculation | Automatic, or one of Aladhan's [methods](https://aladhan.com/calculation-methods) | Automatic: the city's country (Karachi for Bangladesh, Pakistan and India; ISNA for the US and Canada; Umm al-Qura for Saudi Arabia; Kemenag for Indonesia; Diyanet for Turkey; ... the Muslim World League elsewhere) |
-  | Asr | Automatic, Standard (Shafi'i, Maliki, Hanbali), Hanafi | Automatic: Hanafi in South Asia, Turkey and Central Asia |
-  | Azan delay | Off, 2 to 15 minutes after the prayer starts | Off |
-  | Iqamah | Off, 5 to 30 minutes after the azan (Maghrib's at most 5) | Off |
-  | Jumu'ah | At Dhuhr time, or 12:00 to 14:00 | At Dhuhr time |
+  | Your city | any city or town | asked on first start |
+  | Prayer times follow | Picked for your city, or one of Aladhan's [methods](https://aladhan.com/calculation-methods) | Picked for your city: its country's (Karachi for Bangladesh, Pakistan and India; ISNA for the US and Canada; Umm al-Qura for Saudi Arabia; Kemenag for Indonesia; Diyanet for Turkey; ... the Muslim World League elsewhere) |
+  | Hadith language | Same as the TV, English, Bangla, Urdu, Arabic, Indonesian, Turkish, French | The one picked in the setup for the hadith pictures, else the TV's |
   | Azan voices | A screen of its own: the prayers on the left (Fajr, Dhuhr to Isha, each prayer on its own), the voices on the right. OK on a voice plays it, OK again chooses it; Left goes back to the prayers. The azan volume is at the bottom (Left and Right, in tens) | The sound set up with the app, `azan_volume` |
+  | Test the azan in 1 minute | Plays the azan a minute later, to check it over other apps | |
 
-  With an iqamah set, each card shows it and the home screen's line says "Pray Maghrib now" from the iqamah.
+  The Asr school is not asked: it goes with the rules picked (Karachi's is the Hanafi Asr; "picked for your city"
+  brings the Hanafi Asr in South Asia, Turkey and Central Asia; any other method the standard Asr). The azan delay,
+  the iqamah and a Jumu'ah time are not on the TV: a build can set them in `config.xml` (below). With an iqamah set,
+  each card shows it and the home screen's line says "Pray Maghrib now" from the iqamah.
   If the TV's time zone is not the city's, the page says so: set the TV's time zone in its Settings.
 - **Starting values for a build** are in `app/src/main/res/values/config.xml`: a starting city (`latitude`,
   `longitude`, `place`, `country`), `method` and `school` (`auto` or a number), `azan_delay_minutes`,
@@ -38,7 +40,8 @@ row shows its iqamah. For the
   displaying the prayer name, time, and city, accompanied by a single notification chime.
   It dismisses automatically after 10 seconds or immediately on any remote button press.
 - It reads Aladhan when the page opens and again after midnight. The countdown updates every minute.
-  Offline, the last times stay on screen.
+  Offline, the TV calculates the day's times itself and the status line says "Calculated on this TV"; the azan
+  still plays. The Hijri date then comes from Android's own Umm al-Qura calendar.
 - **Keys on the page:** OK plays or stops the azan (to try it), Left or Menu opens the settings.
 - 24-hour times, localized prayer names and strings for English, Indonesian (`values-in`), and Arabic (`values-ar`).
 
@@ -76,7 +79,7 @@ A masjid that publishes its timetable as JSON in the format `Masjid.java` descri
 does at `mccmasjid.ca/api/content`) can drive the azan: set `masjid_timetable_url` and `masjid_name` in
 `config.xml` before building. The azan then plays at the masjid's own adhan times (its iqamah minus its
 `adhanBeforeIqamah` minutes; Maghrib's at sunset; on Fridays at the Jumu'ah khutbah), each card shows the
-iqamah, and the TV's azan delay, iqamah and Jumu'ah settings are not used. The timetable is read at most once a
+iqamah, and the build's azan delay, iqamah and Jumu'ah values are not used. The timetable is read at most once a
 day and kept on the TV. Empty in this copy: calculated times and the TV's settings.
 
 ## Home screen line

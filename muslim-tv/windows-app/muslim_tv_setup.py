@@ -16,6 +16,9 @@ import subprocess
 import sys
 import threading
 import tkinter as tk
+import json
+import urllib.request
+import webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from tkinter import ttk, messagebox
 
@@ -42,6 +45,36 @@ BASE = bundle_dir()
 APP = os.path.join(BASE, "app")
 PY = os.path.join(APP, "tools", "venv", "Scripts", "python.exe")
 BASH = os.path.join(BASE, "git", "usr", "bin", "bash.exe")
+RELEASES = "https://github.com/ruwaidatech-hash/Muslim-tv/releases/latest"
+
+
+def my_version():
+    try:
+        with open(os.path.join(APP, "muslim-tv", "VERSION"), encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def as_numbers(v):
+    try:
+        return tuple(int(p) for p in v.strip().lstrip("vV").split("."))
+    except ValueError:
+        return ()
+
+
+def newer_version():
+    """The newest release's version when it is newer than this folder's, else None. Asks GitHub once, quietly."""
+    mine = as_numbers(my_version())
+    try:
+        req = urllib.request.Request("https://api.github.com/repos/ruwaidatech-hash/Muslim-tv/releases/latest",
+                                     headers={"Accept": "application/vnd.github+json", "User-Agent": "MuslimTV-Setup"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            tag = json.load(r).get("tag_name", "")
+    except Exception:
+        return None
+    latest = as_numbers(tag)
+    return tag.lstrip("vV") if mine and latest and latest > mine else None
 
 
 def env(**extra):
@@ -134,6 +167,10 @@ class App(tk.Tk):
         tk.Label(head, text="☾  Muslim TV", bg=GREEN, fg=GOLD, font=("Segoe UI Semibold", 20)).pack(
             side="left", padx=20, pady=12)
         tk.Label(head, text="Setup", bg=GREEN, fg="white", font=("Segoe UI", 14)).pack(side="left", pady=12)
+        if my_version():
+            tk.Label(head, text="v" + my_version(), bg=GREEN, fg="#CFE3D8", font=("Segoe UI", 11)).pack(
+                side="right", padx=20, pady=12)
+        self.update_bar = tk.Frame(self, bg=GOLD)
         self.body = ttk.Frame(self, padding=24)
         self.body.pack(fill="both", expand=True)
 
@@ -151,6 +188,19 @@ class App(tk.Tk):
             self.page_broken()
         else:
             self.page_welcome()
+            self.background(newer_version, self.show_update)
+
+    def show_update(self, newer):
+        """A gold bar under the title when GitHub has a newer version: this folder only installs its own."""
+        if not newer:
+            return
+        tk.Label(self.update_bar, text=f"Version {newer} is out. This folder installs v{my_version()}, so download "
+                 "the new one to put the newest version on your TV.", bg=GOLD, fg="#1A1A1A", wraplength=520,
+                 justify="left", font=("Segoe UI", 10)).pack(side="left", padx=16, pady=8)
+        tk.Button(self.update_bar, text="Download it", relief="flat", bg=GREEN, fg="white", padx=12,
+                  font=("Segoe UI Semibold", 10), command=lambda: webbrowser.open(RELEASES)).pack(
+            side="right", padx=16, pady=8)
+        self.update_bar.pack(fill="x", before=self.body)
 
     # -- helpers ---------------------------------------------------------------------------------------------------
     def clear(self):

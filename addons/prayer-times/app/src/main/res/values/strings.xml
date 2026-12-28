@@ -16,7 +16,6 @@
     <string name="updated_at">updated %1$s</string>
     <string name="loading">Loading…</string>
     <string name="offline">Can’t reach Aladhan. Showing the last times, if any.</string>
-    <string name="unexpected_error">Unexpected answer from Aladhan.</string>
     <string name="azan_channel">Azan</string>
     <string name="azan_playing">Azan: %1$s</string>
     <string name="azan_stop">Stop azan</string>

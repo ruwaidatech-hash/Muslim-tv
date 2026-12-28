@@ -174,8 +174,12 @@ P=com.majnioui.tv.prayer
 # Keep the TV's battery saver from delaying the alarms.
 "$PY" -I tools/tv.py "cmd deviceidle whitelist +$P" || true
 
-# 4. Open Prayer Times once: that loads today's times and schedules the first azan.
-"$PY" -I tools/tv.py "am start -n $P/.MainActivity"
+# 4. Open Prayer Times once: that loads today's times and schedules the first azan. It also takes the hadith
+#    language picked for the pictures, so its own page shows the hadith in that language too.
+case "${HADITH_LANG:-}" in
+  en|bn|ur|id|tr|fr|ar) "$PY" -I tools/tv.py "am start -n $P/.MainActivity --es hadith_lang $HADITH_LANG" ;;
+  *) "$PY" -I tools/tv.py "am start -n $P/.MainActivity" ;;
+esac
 echo
 if [ -n "${CITY_LAT:-}" ]; then
   echo "Done. Prayer Times shows your city's times. On the TV, press Home and answer 'Show card' for each app"

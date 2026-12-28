@@ -1,0 +1,200 @@
+package com.majnioui.tv.setup.adb;
+
+import android.content.Context;
+import android.os.Build;
+
+import com.majnioui.tv.setup.engine.Tv;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.math.BigInteger;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.security.KeyFactory;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.PrivateKey;
+import java.security.Security;
+import java.security.cert.Certificate;
+import java.security.cert.CertificateFactory;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.util.Date;
+import java.util.concurrent.TimeUnit;
+
+import org.bouncycastle.asn1.x500.X500Name;
+import org.bouncycastle.cert.X509v3CertificateBuilder;
+import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
+import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder;
+import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
+import org.conscrypt.Conscrypt;
+
+import io.github.muntashirakon.adb.AbsAdbConnectionManager;
+import io.github.muntashirakon.adb.AdbStream;
+
+/**
+ * The TV over Android's wireless debugging: pairing with the 6-digit code, the connection, a shell and file sending
+ * (ADB's sync protocol). The phone keeps one key, in its private storage, so a TV paired once knows it again.
+ */
+public final class AdbTv extends AbsAdbConnectionManager implements Tv {
+    private static boolean tlsReady;
+
+    /** TLS 1.3 for pairing and the connection, from Conscrypt, on every phone from Android 8. Once per app run. */
+    static synchronized void tls() {
+        if (!tlsReady) {
+            Security.insertProviderAt(Conscrypt.newProvider(), 1);
+            tlsReady = true;
+        }
+    }
+
+    private final PrivateKey key;
+    private final Certificate cert;
+
+    public AdbTv(Context context) throws IOException {
+        tls();
+        File dir = new File(context.getFilesDir(), "adbkey");
+        File keyFile = new File(dir, "key.pk8");
+        File certFile = new File(dir, "cert.der");
+        try {
+            if (!keyFile.isFile() || !certFile.isFile()) {
+                dir.mkdirs();
+                KeyPairGenerator g = KeyPairGenerator.getInstance("RSA");
+                g.initialize(2048);
+                KeyPair kp = g.generateKeyPair();
+                X509v3CertificateBuilder b = new JcaX509v3CertificateBuilder(new X500Name("CN=Muslim TV Setup"),
+                        BigInteger.valueOf(System.currentTimeMillis()), new Date(System.currentTimeMillis() - 86400000L),
+                        new Date(System.currentTimeMillis() + 30L * 365 * 86400000L), new X500Name("CN=Muslim TV Setup"), kp.getPublic());
+                Certificate c = new JcaX509CertificateConverter()
+                        .getCertificate(b.build(new JcaContentSignerBuilder("SHA256withRSA").build(kp.getPrivate())));
+                Files.write(keyFile.toPath(), kp.getPrivate().getEncoded());
+                Files.write(certFile.toPath(), c.getEncoded());
+            }
+            key = KeyFactory.getInstance("RSA").generatePrivate(new PKCS8EncodedKeySpec(Files.readAllBytes(keyFile.toPath())));
+            try (InputStream in = Files.newInputStream(certFile.toPath())) {
+                cert = CertificateFactory.getInstance("X.509").generateCertificate(in);
+            }
+        } catch (Exception e) {
+            throw new IOException("The phone could not make its key for the TV: " + e.getMessage(), e);
+        }
+        setApi(Build.VERSION.SDK_INT);
+        setTimeout(20, TimeUnit.SECONDS);
+    }
+
+    @Override
+    protected PrivateKey getPrivateKey() {
+        return key;
+    }
+
+    @Override
+    protected Certificate getCertificate() {
+        return cert;
+    }
+
+    @Override
+    protected String getDeviceName() {
+        return "MuslimTVSetup";
+    }
+
+    static final String END = "__MUSLIMTV_END__";
+
+    /**
+     * libadb 3.1.1 can miss the end of a command's output: a close that arrives together with the last data is held
+     * as "pending" and never turned into the end, so the next read waits for ever. So every command ends with a
+     * marker line, and the pending close is checked before each read as well.
+     */
+    static boolean pendingEnd(AdbStream s) {
+        try {
+            java.lang.reflect.Field f = AdbStream.class.getDeclaredField("mPendingClose");
+            f.setAccessible(true);
+            return f.getBoolean(s) && s.available() == 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @Override
+    public String sh(String command) throws IOException {
+        try (AdbStream s = openStream("shell:" + command + "\necho " + END)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            InputStream in = s.openInputStream();
+            byte[] b = new byte[16384];
+            byte[] marker = END.getBytes(StandardCharsets.US_ASCII);
+            while (true) {
+                if (endsWithMarker(out.toByteArray(), marker) || pendingEnd(s)) break;
+                int n;
+                try {
+                    n = in.read(b);
+                } catch (IOException e) {
+                    if (s.isClosed()) break;   // the end of the output, as libadb reports it
+                    throw e;
+                }
+                if (n < 0) break;
+                out.write(b, 0, n);
+            }
+            String text = new String(out.toByteArray(), StandardCharsets.UTF_8);
+            int at = text.lastIndexOf(END);
+            if (at >= 0) text = text.substring(0, at);
+            return text;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Stopped while the TV was answering.", e);
+        }
+    }
+
+    /** Whether the output so far ends with the marker (output without a final newline runs straight into it). */
+    static boolean endsWithMarker(byte[] got, byte[] marker) {
+        int end = got.length;
+        while (end > 0 && (got[end - 1] == '\n' || got[end - 1] == '\r')) end--;
+        if (end == got.length || end < marker.length) return false;
+        for (int i = 1; i <= marker.length; i++) if (got[end - i] != marker[marker.length - i]) return false;
+        return true;
+    }
+
+    static byte[] header(String id, int value) {
+        return ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN).put(id.getBytes(StandardCharsets.US_ASCII)).putInt(value).array();
+    }
+
+    static void readFully(InputStream in, byte[] b) throws IOException {
+        int off = 0;
+        while (off < b.length) {
+            int n = in.read(b, off, b.length - off);
+            if (n <= 0) throw new IOException("The TV closed the file transfer.");
+            off += n;
+        }
+    }
+
+    /** ADB sync SEND: the path with mode 0644, the data in 64 KB pieces, DONE, then the TV's OKAY or FAIL. */
+    @Override
+    public void write(String remotePath, byte[] data) throws IOException {
+        try (AdbStream s = openStream("sync:")) {
+            OutputStream out = s.openOutputStream();
+            InputStream in = s.openInputStream();
+            byte[] spec = (remotePath + ",420").getBytes(StandardCharsets.UTF_8);
+            out.write(header("SEND", spec.length));
+            out.write(spec);
+            for (int off = 0; off < data.length; off += 65536) {
+                int n = Math.min(65536, data.length - off);
+                out.write(header("DATA", n));
+                out.write(data, off, n);
+            }
+            out.write(header("DONE", (int) (System.currentTimeMillis() / 1000)));
+            out.flush();
+            byte[] h = new byte[8];
+            readFully(in, h);
+            String id = new String(h, 0, 4, StandardCharsets.US_ASCII);
+            if (!id.equals("OKAY")) {
+                int len = ByteBuffer.wrap(h, 4, 4).order(ByteOrder.LITTLE_ENDIAN).getInt();
+                byte[] msg = new byte[Math.max(0, Math.min(len, 4096))];
+                readFully(in, msg);
+                throw new IOException("The TV did not take " + remotePath + ": " + new String(msg, StandardCharsets.UTF_8));
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Stopped while sending a file to the TV.", e);
+        }
+    }
+}

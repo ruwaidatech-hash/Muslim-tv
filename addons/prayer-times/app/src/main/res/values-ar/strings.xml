@@ -16,7 +16,6 @@
     <string name="updated_at">تم التحديث %1$s</string>
     <string name="loading">جارٍ التحميل…</string>
     <string name="offline">تعذر الاتصال بـ Aladhan. جارٍ عرض آخر أوقات محفوظة إن وجدت.</string>
-    <string name="unexpected_error">استجابة غير متوقعة من Aladhan.</string>
     <string name="azan_channel">الأذان</string>
     <string name="azan_playing">الأذان: %1$s</string>
     <string name="azan_stop">إيقاف الأذان</string>

@@ -1,0 +1,217 @@
+package com.majnioui.tv.setup.engine;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+import org.json.JSONObject;
+import org.junit.Test;
+
+/**
+ * The whole setup against the pretend Sony TV of the Windows checks (scratchpad faketv), in the same six cases:
+ * a stock TV set up, a TV set up from a PC updated, updated again, set up again, then both sent back. Each must end
+ * with check_tv.py's 0 problems and 0 shell errors. Runs only when -Dfaketv=<that folder> is given.
+ */
+public class PretendTvTest {
+    static final String FAKE = System.getProperty("faketv", "");
+    static final String REPO = new File("../../..").getAbsolutePath();
+
+    static String run(List<String> cmd, byte[] in, Map<String, String> env) throws IOException {
+        ProcessBuilder pb = new ProcessBuilder(cmd).redirectErrorStream(true);
+        pb.environment().putAll(env);
+        Process p = pb.start();
+        try (OutputStream o = p.getOutputStream()) {
+            if (in != null) o.write(in);
+        }
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (InputStream i = p.getInputStream()) {
+            byte[] b = new byte[65536];
+            for (int n; (n = i.read(b)) > 0; ) out.write(b, 0, n);
+        }
+        try {
+            p.waitFor();
+        } catch (InterruptedException e) {
+            throw new IOException(e);
+        }
+        return new String(out.toByteArray(), StandardCharsets.UTF_8);
+    }
+
+    static final class FakeTv implements Tv {
+        final Map<String, String> env;
+        final String py;
+
+        FakeTv(File dir, String py) {
+            this.py = py;
+            env = Map.of("FAKETV_DIR", dir.getPath(), "FAKETV_PY", py, "FAKETV_SELF", FAKE,
+                    "FAKETV_BASH", "C:/Program Files/Git/usr/bin/bash.exe");
+        }
+
+        @Override
+        public String sh(String command) throws IOException {
+            return run(List.of(py, FAKE + "/stdin_shell.py", "shell"), command.getBytes(StandardCharsets.UTF_8), env);
+        }
+
+        @Override
+        public void write(String remotePath, byte[] data) throws IOException {
+            run(List.of(py, FAKE + "/stdin_shell.py", "push", remotePath), data, env);
+        }
+    }
+
+    static final class DirAssets implements Assets {
+        final Map<String, File> roots;
+
+        DirAssets(Map<String, File> roots) {
+            this.roots = roots;
+        }
+
+        File file(String path) {
+            String top = path.split("/", 2)[0];
+            File root = roots.get(top);
+            if (root == null) return new File("/nonexistent");
+            return path.contains("/") ? new File(root, path.split("/", 2)[1]) : root;
+        }
+
+        @Override
+        public byte[] read(String path) throws IOException {
+            return Files.readAllBytes(file(path).toPath());
+        }
+
+        @Override
+        public String[] list(String folder) {
+            String[] n = file(folder).list();
+            return n == null ? new String[0] : n;
+        }
+    }
+
+    static final class DirStore implements Store {
+        final File dir;
+
+        DirStore(File dir) {
+            this.dir = dir;
+        }
+
+        @Override
+        public String read(String name) throws IOException {
+            File f = new File(dir, name);
+            return f.isFile() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : null;
+        }
+
+        @Override
+        public void write(String name, String text) throws IOException {
+            File f = new File(dir, name);
+            f.getParentFile().mkdirs();
+            Files.write(f.toPath(), (text).getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    static final Progress QUIET = new Progress() {
+        @Override
+        public void step(int number, int total, String title) {
+            System.out.println("  step " + number + "/" + total + ": " + title);
+        }
+
+        @Override
+        public void line(String text) {
+            System.out.println("    " + text);
+        }
+    };
+
+    static void copy(File from, File to) throws IOException {
+        if (from.isDirectory()) {
+            to.mkdirs();
+            for (String n : from.list()) copy(new File(from, n), new File(to, n));
+        } else {
+            Files.copy(from.toPath(), to.toPath());
+        }
+    }
+
+    static void rm(File f) {
+        File[] c = f.listFiles();
+        if (c != null) for (File x : c) rm(x);
+        f.delete();
+    }
+
+    /** One case: name, where the TV comes from, what is done, what the family should then see. */
+    static String one(String name, String from, String mode, String expect) throws Exception {
+        String py = REPO + "/tools/venv/Scripts/python.exe";
+        File runs = new File(FAKE, "phone-runs");
+        File c = new File(runs, name);
+        rm(c);
+        c.mkdirs();
+        File tvDir = new File(c, "tv");
+        File phone = new File(c, "phone");
+        if (from.startsWith("keep:")) {
+            copy(new File(runs, from.substring(5) + "/tv"), tvDir);
+            copy(new File(runs, from.substring(5) + "/phone"), phone);
+            Files.write(new File(tvDir, "commands.log").toPath(), new byte[0]);
+        } else {
+            run(List.of(py, FAKE + "/make_state.py", tvDir.getPath(), from), null, Map.of());
+            phone.mkdirs();
+        }
+        String scratch = new File(FAKE).getParent();
+        Assets assets = new DirAssets(Map.of("examples", new File(REPO, "examples"),
+                "prebuilt", new File(scratch, "win/out/prebuilt"), "hadith", new File(scratch, "phone-assets/hadith")));
+        Setup s = new Setup(new FakeTv(tvDir, py), assets, new DirStore(phone), QUIET);
+        long t0 = System.currentTimeMillis();
+        JSONObject result = new JSONObject();
+        try {
+            Setup.About a = s.look();
+            assertTrue("the pretend Sony is a TV", a.isTv);
+            assertTrue("its own list is a strong match", !a.matches.isEmpty() && a.matches.get(0).strong()
+                    && a.matches.get(0).folder.equals("sony-bravia-vu31"));
+            if (mode.equals("undo")) {
+                // As the Choose screen does: the TV's list, used when this phone has no record of its own.
+                s.goBack(a.matches.isEmpty() ? null : a.matches.get(0).folder);
+            } else {
+                Setup.Choices ch = new Setup.Choices();
+                ch.folder = a.matches.isEmpty() ? "sony-bravia-vu31" : a.matches.get(0).folder;
+                ch.googleTv = a.hasLauncherX;
+                ch.lang = Lists.lang(a.locale);
+                ch.update = mode.equals("update");
+                s.run(ch);
+            }
+            result.put("ok", true);
+        } catch (IOException e) {
+            result.put("ok", false);
+            result.put("why", e.getMessage());
+        }
+        result.put("seconds", (System.currentTimeMillis() - t0) / 1000);
+        File rj = new File(c, "result.json");
+        Files.write(rj.toPath(), (result.toString()).getBytes(StandardCharsets.UTF_8));
+        String verdict = run(List.of(py, FAKE + "/check_tv.py", tvDir.getPath(), expect, rj.getPath()), null, Map.of()).trim();
+        System.out.println(name + ": " + verdict);
+        return verdict;
+    }
+
+    static void clean(String verdict) throws Exception {
+        JSONObject v = new JSONObject(verdict.substring(verdict.lastIndexOf("\n") + 1));
+        assertEquals(verdict, 0, v.getJSONArray("problems").length());
+        assertEquals(verdict, 0, v.getInt("shell_errors"));
+    }
+
+    @Test
+    public void sixCasesEndClean() throws Exception {
+        assumeTrue("set -Dfaketv=<pretend TV folder> to run", !FAKE.isEmpty());
+        List<String> verdicts = new ArrayList<>();
+        verdicts.add(one("A", "stock", "full", "installed"));
+        verdicts.add(one("B", "olduser", "update", "installed"));
+        verdicts.add(one("C", "keep:B", "update", "installed"));
+        verdicts.add(one("D", "keep:A", "full", "installed"));
+        verdicts.add(one("E", "keep:C", "undo", "stock"));
+        verdicts.add(one("F", "keep:D", "undo", "stock"));
+        for (String v : verdicts) clean(v);
+        assertTrue(Arrays.asList(verdicts.toArray()).size() == 6);
+    }
+}

@@ -6,7 +6,8 @@ Run on a Windows computer that has the build tools (JDK 17, Android SDK 34), fro
     set MUSLIMTV_KEYPASS=...
     tools\\venv\\Scripts\\python.exe muslim-tv\\windows-app\\build.py <work folder>
 
-It makes <work folder>/MuslimTV-Setup/ and <work folder>/MuslimTV-Setup.zip:
+It makes <work folder>/MuslimTV-Setup-v<version>/ and <work folder>/MuslimTV-Setup-v<version>.zip, the version
+being muslim-tv/VERSION. Each version is its own GitHub release (tag v<version>); older ones stay there as the archive.
 
     Muslim TV Setup.exe     the window (muslim_tv_setup.py, made with PyInstaller)
     app/                    the repo's setup scripts, tools and TV lists (from git, so nothing private)
@@ -166,12 +167,21 @@ def window(bundle, work):
         (shutil.copytree if os.path.isdir(s) else shutil.copy2)(s, d)
 
 
+def version():
+    with open(os.path.join(ROOT, "muslim-tv", "VERSION"), encoding="utf-8") as f:
+        v = f.read().strip()
+    if not v or not all(p.isdigit() for p in v.split(".")):
+        sys.exit("muslim-tv/VERSION must be numbers with dots, such as 1.1, not " + repr(v))
+    return v
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     work = os.path.abspath(sys.argv[1])
     dl = os.path.join(work, "dl")
-    bundle = os.path.join(work, "MuslimTV-Setup")
+    name = "MuslimTV-Setup-v" + version()
+    bundle = os.path.join(work, name)
     app = os.path.join(bundle, "app")
     os.makedirs(dl, exist_ok=True)
     shutil.rmtree(bundle, ignore_errors=True)
@@ -186,10 +196,12 @@ def main():
     mingit(bundle, dl)
     window(bundle, work)
     with open(os.path.join(bundle, "READ ME FIRST.txt"), "w", encoding="utf-8") as f:
-        f.write("Muslim TV Setup\r\n\r\nDouble-click 'Muslim TV Setup.exe' and follow the window.\r\n"
+        f.write(f"Muslim TV Setup {name[len('MuslimTV-Setup-'):]}\r\n\r\nDouble-click 'Muslim TV Setup.exe' and follow the window.\r\n"
                 "Keep this whole folder together: the app needs the 'app', 'git' and '_internal' folders.\r\n"
+                "To update the TV later, download the newest version from the Releases page and unzip it into a new\r\n"
+                "folder: this folder always installs the version it came with.\r\n"
                 "Free and open source (MIT): https://github.com/ruwaidatech-hash/Muslim-tv\r\n")
-    z = shutil.make_archive(os.path.join(work, "MuslimTV-Setup"), "zip", work, "MuslimTV-Setup")
+    z = shutil.make_archive(os.path.join(work, name), "zip", work, name)
     print("Made", z, os.path.getsize(z) // (1024 * 1024), "MB", flush=True)
 
 

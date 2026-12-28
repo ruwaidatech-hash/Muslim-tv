@@ -1,0 +1,108 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Signed with the Muslim TV release key when build.py passes it (MUSLIMTV_KEYSTORE / MUSLIMTV_KEYPASS); the key
+// never goes in the repo. Without it the debug key signs, for testing.
+def ks = System.getenv('MUSLIMTV_KEYSTORE')
+
+android {
+    namespace 'com.majnioui.tv.setup'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.majnioui.tv.setup'
+        minSdk 26
+        targetSdk 34
+        // One version for the whole project: muslim-tv/VERSION (1.1 makes versionCode 10100).
+        def v = file('../../VERSION').text.trim()
+        def p = (v.tokenize('.') + ['0', '0']).take(3).collect { it as int }
+        versionCode p[0] * 10000 + p[1] * 100 + p[2]
+        versionName v
+        buildConfigField 'String', 'RELEASES', '"https://github.com/ruwaidatech-hash/Muslim-tv/releases/latest"'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    // -PtestRelease runs the on-device tests against the shrunk, signed release build.
+    testBuildType = project.hasProperty('testRelease') ? 'release' : 'debug'
+    buildTypes.release.testProguardFiles 'test-rules.pro'
+    if (project.hasProperty('testRelease')) buildTypes.release.proguardFiles 'test-keep.pro'
+
+    signingConfigs {
+        if (ks) {
+            release {
+                storeFile file(ks)
+                storePassword System.getenv('MUSLIMTV_KEYPASS')
+                keyAlias 'muslimtv'
+                keyPassword System.getenv('MUSLIMTV_KEYPASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packagingOptions {
+        resources.excludes += ['META-INF/versions/9/OSGI-INF/MANIFEST.MF', 'META-INF/LICENSE*', 'META-INF/NOTICE*']
+    }
+
+    testOptions {
+        unitTests.all {
+            // The pretend TV (tests that drive the engine end to end) is found through these, when set.
+            systemProperty 'faketv', System.getProperty('faketv', '')
+        }
+    }
+}
+
+// What the phone carries to the TV, gathered at build time and never kept in the repo: the TV lists from examples/,
+// the ready-made TV apps (MUSLIMTV_PREBUILT, a folder with launcher.apk, prayer-times.apk, calendar.apk,
+// weather.apk) and the hadith pictures (MUSLIMTV_HADITH, a folder of <language>/<picture>.jpg).
+def packed = layout.buildDirectory.dir('packed')
+def gather = tasks.register('gatherTvFiles', Sync) {
+    into packed
+    from(rootProject.file('../../examples')) {
+        include '*/debloat.txt', '*/tv.json', '*/config.json'
+        into 'examples'
+    }
+    from(rootProject.file('../hadith')) {
+        include 'hadith.json', 'backgrounds/*.jpg', 'fonts/*.ttf', 'fonts/OFL.txt'
+        into 'art'
+    }
+    from(rootProject.file('../../launcher/app/src/main/res/font')) { include 'outfit.ttf'; into 'art/fonts' }
+    def pre = System.getenv('MUSLIMTV_PREBUILT')
+    if (pre) from(pre) { include 'launcher.apk', 'prayer-times.apk', 'calendar.apk', 'weather.apk'; into 'prebuilt' }
+    def had = System.getenv('MUSLIMTV_HADITH')
+    if (had) from(had) { include '*/*.jpg'; into 'hadith' }
+}
+android.sourceSets.main.assets.srcDirs += [layout.buildDirectory.dir('packed').get().asFile]
+tasks.matching { it.name ==~ /merge.*Assets|generate.*Assets|package.*Assets|.*[Ll]int.*/ }.configureEach {
+    dependsOn gather
+}
+android.aaptOptions.noCompress 'apk', 'jpg'
+
+dependencies {
+    // ADB client with Android 11+ wireless debugging pairing (Apache-2.0 option of its dual licence).
+    implementation 'com.github.MuntashirAkon:libadb-android:3.1.1'
+    // TLS 1.3 for the pairing and the connection, on every phone from Android 8.
+    implementation 'org.conscrypt:conscrypt-android:2.5.3'
+    // The phone's own certificate for the TV to remember (MIT-style Bouncy Castle licence).
+    implementation 'org.bouncycastle:bcpkix-jdk15to18:1.81'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'junit:junit:4.13.2'
+}
