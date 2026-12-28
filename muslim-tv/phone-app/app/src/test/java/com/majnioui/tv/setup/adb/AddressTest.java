@@ -26,7 +26,7 @@ public class AddressTest {
         assertNull(Address.parse("192.168.1.50"));
         assertNull(Address.parse("192.168.1.500:37123"));
         assertNull(Address.parse("192.168.1.50:70000"));
-        assertNull(Address.parse("237264"));
+        assertNull(Address.parse("123456"));
     }
 
     @Test
@@ -73,9 +73,9 @@ public class AddressTest {
         byte[] rd = {12, 'a', 'd', 'b', '-', 'x', 'y', 'z', '1', '2', '3', '4', '5', (byte) 0xc0, (byte) svc};
         o.write(0); o.write(rd.length); o.write(rd);
         o.write((byte) 0xc0); o.write((byte) inst);
-        o.write(new byte[] {0, 33, (byte) 0x80, 1, 0, 0, 0, 120, 0, 8, 0, 0, 0, 0, (byte) (45407 >> 8), (byte) (45407 & 0xff), (byte) 0xc0, (byte) inst});
+        o.write(new byte[] {0, 33, (byte) 0x80, 1, 0, 0, 0, 120, 0, 8, 0, 0, 0, 0, (byte) (41234 >> 8), (byte) (41234 & 0xff), (byte) 0xc0, (byte) inst});
         byte[] m = o.toByteArray();
-        assertEquals(45407, Address.srvPort(m, m.length, Address.PAIRING));
+        assertEquals(41234, Address.srvPort(m, m.length, Address.PAIRING));
         assertEquals(0, Address.srvPort(m, m.length, Address.CONNECT));
         byte[] q = Address.question(Address.PAIRING);
         assertEquals(12, q[q.length - 3]);
