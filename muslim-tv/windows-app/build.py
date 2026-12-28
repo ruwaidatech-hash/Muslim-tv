@@ -158,8 +158,19 @@ def window(bundle, work):
         sh([sys.executable, "-m", "venv", venv])
         sh([os.path.join(venv, "Scripts", "python.exe"), "-m", "pip", "install", "-q", "pyinstaller"])
     src = os.path.join(ROOT, "muslim-tv", "windows-app", "muslim_tv_setup.py")
+    # The .exe's icon: the Muslim TV logo (muslim-tv/brand/icon.png) at the sizes Windows asks for.
+    # Pillow comes from tools/requirements-photos.txt; without it the .exe keeps PyInstaller's own icon.
+    icon = []
+    try:
+        from PIL import Image
+        ico = os.path.join(work, "muslim-tv.ico")
+        Image.open(os.path.join(ROOT, "muslim-tv", "brand", "icon.png")).save(
+            ico, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+        icon = ["--icon", ico]
+    except ImportError:
+        print("Pillow is not installed (pip install -r tools/requirements-photos.txt): the .exe gets no logo icon.")
     sh([os.path.join(venv, "Scripts", "pyinstaller.exe"), "--noconfirm", "--windowed", "--onedir",
-        "--name", "Muslim TV Setup", "--distpath", os.path.join(work, "pyi-dist"),
+        "--name", "Muslim TV Setup"] + icon + ["--distpath", os.path.join(work, "pyi-dist"),
         "--workpath", os.path.join(work, "pyi-build"), "--specpath", work, src])
     made = os.path.join(work, "pyi-dist", "Muslim TV Setup")
     for item in os.listdir(made):

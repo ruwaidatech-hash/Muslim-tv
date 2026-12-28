@@ -164,8 +164,16 @@ class App(tk.Tk):
 
         head = tk.Frame(self, bg=GREEN, height=64)
         head.pack(fill="x")
-        tk.Label(head, text="☾  Muslim TV", bg=GREEN, fg=GOLD, font=("Segoe UI Semibold", 20)).pack(
-            side="left", padx=20, pady=12)
+        # The Muslim TV logo (muslim-tv/brand), with the plain name if the picture can't be read.
+        brand = os.path.join(APP, "muslim-tv", "brand")
+        try:
+            self.logo = tk.PhotoImage(file=os.path.join(brand, "setup-header.png"))
+            tk.Label(head, image=self.logo, bg=GREEN).pack(side="left", padx=(16, 8), pady=4)
+            self.icon = tk.PhotoImage(file=os.path.join(brand, "setup-window-icon.png"))
+            self.iconphoto(True, self.icon)
+        except (tk.TclError, OSError):
+            tk.Label(head, text="☾  Muslim TV", bg=GREEN, fg=GOLD, font=("Segoe UI Semibold", 20)).pack(
+                side="left", padx=20, pady=12)
         tk.Label(head, text="Setup", bg=GREEN, fg="white", font=("Segoe UI", 14)).pack(side="left", pady=12)
         if my_version():
             tk.Label(head, text="v" + my_version(), bg=GREEN, fg="#CFE3D8", font=("Segoe UI", 11)).pack(

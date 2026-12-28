@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="muslim-tv/brand/logo-wide.png" alt="Muslim TV: a gold TV with a play button, a crescent moon and a star, beside the words Muslim TV" width="480">
+</p>
+
 # Muslim TV
 
 **Turn your Android TV or Google TV into a TV for a Muslim home.** Prayer times on the Home screen, the azan at

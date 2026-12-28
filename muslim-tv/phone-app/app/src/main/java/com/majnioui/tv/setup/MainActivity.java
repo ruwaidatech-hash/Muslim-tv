@@ -16,6 +16,7 @@ import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -177,6 +178,15 @@ public class MainActivity extends Activity {
     // ---- 1. Get the TV ready ----
     void ready() {
         screen("STEP 1 OF 4", "Get the TV ready", "Do this once on the TV with its remote. The phone and the TV must be on the same Wi-Fi.");
+        // The Muslim TV logo above the first step, kept to its own shape (muslim-tv/brand).
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.logo_wide);
+        logo.setAdjustViewBounds(true);
+        logo.setScaleType(ImageView.ScaleType.FIT_START);
+        logo.setContentDescription("Muslim TV");
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(220), LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(-dp(8), 0, 0, dp(18));
+        page.addView(logo, 0, lp);
         LinearLayout c = card();
         numbered(c, 1, "Settings > System > About. Press OK on \"Android TV OS build\" 7 times, until it says you are a developer.");
         numbered(c, 2, "Back to Settings > System > Developer options. Turn on Wireless debugging.");
