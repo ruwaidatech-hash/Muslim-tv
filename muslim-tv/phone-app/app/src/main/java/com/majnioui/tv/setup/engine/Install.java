@@ -170,6 +170,8 @@ final class Install {
         tv.sh("cmd deviceidle whitelist +" + PRAYER);
         // Prayer Times' own page takes the hadith language picked for the pictures.
         boolean langOk = hadithLang != null && hadithLang.matches("en|bn|ur|id|tr|fr|ar");
+        // Weather takes the same city, so it isn't asked for again on the TV. Prayer Times opens after it, on top.
+        if (city != null && pkgs.containsKey("weather")) tv.sh("am start -S -n " + pkgs.get("weather") + "/.WeatherActivity" + city.extras());
         // -S: a Prayer Times page still open from before would only come to the front and miss the new extras.
         tv.sh("am start -S -n " + PRAYER + "/.MainActivity" + (langOk ? " --es hadith_lang " + hadithLang : "")
                 + (city == null ? "" : city.extras()));

@@ -187,6 +187,30 @@ public class MainActivity extends Activity {
         status.setText(getString(R.string.loading));
         right.addView(status);
 
+        // Two buttons anyone can see and reach with the remote, instead of keys to remember.
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        settingsButton = button("\u2699  " + getString(R.string.button_settings), v -> {
+            if (Place.get(this) == null) askCity();
+            else showSettings();
+        });
+        actions.addView(settingsButton, new LinearLayout.LayoutParams(-2, dp(40)));
+        if (getResources().getBoolean(R.bool.azan)) {
+            TextView test = button("\u25B6  " + getString(R.string.button_test_azan), v -> {
+                if (AzanService.isPlaying()) AzanService.stop(this);
+                else AzanService.play(this, "Dhuhr", true);
+            });
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, dp(40));
+            tl.leftMargin = dp(12);
+            actions.addView(test, tl);
+        }
+        // Top right, above the list: the one corner the page leaves free.
+        FrameLayout.LayoutParams al = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
+        al.topMargin = dp(8);
+        al.rightMargin = dp(66);
+        root.addView(actions, al);
+        settingsButton.requestFocus();
+
         setContentView(root);
     }
 
@@ -425,10 +449,13 @@ public class MainActivity extends Activity {
                 .show();
     }
 
-    /** OK plays the azan now (or stops it), to try the sound and the volume. */
+    /** Menu opens Settings; OK, when no button has the focus, plays the azan now (or stops it). */
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_MENU) {
+        // ◀ still opens Settings, as before the buttons, unless it moves to a button on the left.
+        View f = getCurrentFocus();
+        boolean leftMoves = keyCode == KeyEvent.KEYCODE_DPAD_LEFT && f != null && f.focusSearch(View.FOCUS_LEFT) != null;
+        if ((keyCode == KeyEvent.KEYCODE_DPAD_LEFT && !leftMoves) || keyCode == KeyEvent.KEYCODE_MENU) {
             if (Place.get(this) == null) askCity();
             else showSettings();
             return true;
@@ -634,13 +661,10 @@ public class MainActivity extends Activity {
         }
         boolean reminders = getResources().getBoolean(R.bool.reminders);
         String updated = getString(R.string.updated_at, new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date()));
-        String statusStr = (zoneWarning.isEmpty() ? "" : zoneWarning + " · ") + getString(R.string.city_change_hint) + " · "
+        String statusStr = (zoneWarning.isEmpty() ? "" : zoneWarning + " · ")
                 + (Masjid.timetableInUse(this) ? getString(R.string.masjid_name) + " · " : "") + (calculated ? getString(R.string.calculated_on_tv) : "Aladhan")
                 + (methodName.isEmpty() ? "" : " · " + methodName) + " · " + updated;
-        if (reminders) {
-            statusStr += " · " + getString(R.string.reminders_active);
-            if (getResources().getBoolean(R.bool.azan)) statusStr += " · " + getString(R.string.azan_test_hint);
-        }
+        if (reminders) statusStr += " · " + getString(R.string.reminders_active);
         status.setText(statusStr);
     }
 
@@ -663,6 +687,34 @@ public class MainActivity extends Activity {
         t.setGravity(Gravity.CENTER);
         t.setTextAlignment(TextView.TEXT_ALIGNMENT_CENTER);
         return t;
+    }
+
+    private TextView settingsButton;
+
+    /** A rounded button: gold and dark text while it has the remote's focus, a faint outline otherwise. */
+    private TextView button(String label, View.OnClickListener click) {
+        TextView b = text(14, 500, 0xFFFFFFFF);
+        b.setText(label);
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(dp(18), 0, dp(20), 0);
+        b.setFocusable(true);
+        b.setClickable(true);
+        b.setOnClickListener(click);
+        GradientDrawable on = new GradientDrawable();
+        on.setCornerRadius(dp(22));
+        on.setColor(GOLD);
+        GradientDrawable off = new GradientDrawable();
+        off.setCornerRadius(dp(22));
+        off.setColor(0x14FFFFFF);
+        off.setStroke(Math.max(1, dp(1)), 0x33FFFFFF);
+        android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
+        bg.addState(new int[] {android.R.attr.state_focused}, on);
+        bg.addState(new int[] {android.R.attr.state_pressed}, on);
+        bg.addState(new int[0], off);
+        b.setBackground(bg);
+        b.setTextColor(new android.content.res.ColorStateList(new int[][] {{android.R.attr.state_focused},
+                {android.R.attr.state_pressed}, {}}, new int[] {INK, INK, 0xFFFFFFFF}));
+        return b;
     }
 
     private TextView text(float sp, int weight, int color) {

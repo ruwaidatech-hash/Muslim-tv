@@ -21,13 +21,13 @@
     <string name="azan_stop">Ferma adhan</string>
     <string name="azan_press_to_stop">Un tasto ferma l\’adhan</string>
     <string name="azan_volume_only">I tasti volume regolano l\’audio · ◀ ▶ salta 15 s</string>
-    <string name="azan_test_hint">OK: prova adhan</string>
+    <string name="button_test_azan">Prova adhan</string>
     <string name="city_title">Scegli la città</string>
     <string name="city_hint">Nome della città</string>
     <string name="city_search">Cerca</string>
     <string name="city_searching">Ricerca…</string>
     <string name="city_none">Nessuna città con questo nome</string>
-    <string name="city_change_hint">◀ Impostazioni</string>
+    <string name="button_settings">Impostazioni</string>
     <string name="iqamah">Iqama %1$s</string>
     <string name="home_line_next">Prossima preghiera</string>
     <string name="home_line_iqamah">%1$s · Iqamah %2$s</string>

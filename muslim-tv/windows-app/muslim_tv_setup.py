@@ -522,7 +522,7 @@ class App(tk.Tk):
         self.clear()
         self.title_text("Done, alhamdulillah", "Now on the TV:")
         todo = ("1.  Press Home. For each new card it asks about, choose 'Show card'.\n"
-                "2.  Open Prayer Times and pick your city. Press Left there for Settings > Azan voices: choose one\n"
+                "2.  Open Prayer Times and pick your city. Choose Settings (top right) > Azan voices: choose one\n"
                 "     for Fajr and one for Dhuhr to Isha (or each prayer on its own). Choosing a voice plays it.\n"
                 "3.  Open Calendar and press Up to choose your country's holidays.\n"
                 "4.  Open Weather once and pick your city.\n"

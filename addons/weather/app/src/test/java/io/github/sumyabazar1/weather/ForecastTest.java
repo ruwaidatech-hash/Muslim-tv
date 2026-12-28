@@ -79,4 +79,18 @@ public class ForecastTest {
         assertEquals(10, Forecast.mph(16));
         assertEquals(62, Forecast.mph(100));
     }
+
+    @Test
+    public void takesTheCityFromSetupOnlyWhenItIsWhole() {
+        Forecast.Place p = Forecast.fromSetup("23.7104", "90.4074", " Dhaka, Bangladesh ");
+        assertEquals("Dhaka, Bangladesh", p.name);
+        assertEquals(23.7104, p.latitude, 1e-9);
+        assertEquals(90.4074, p.longitude, 1e-9);
+        assertEquals(null, Forecast.fromSetup("23.7", null, "Dhaka"));
+        assertEquals(null, Forecast.fromSetup("91", "0", "Nowhere"));
+        assertEquals(null, Forecast.fromSetup("0", "181", "Nowhere"));
+        assertEquals(null, Forecast.fromSetup("abc", "0", "Nowhere"));
+        assertEquals(null, Forecast.fromSetup("NaN", "0", "Nowhere"));
+        assertEquals(null, Forecast.fromSetup("1", "1", "  "));
+    }
 }

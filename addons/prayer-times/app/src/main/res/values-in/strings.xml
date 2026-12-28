@@ -21,13 +21,13 @@
     <string name="azan_stop">Hentikan azan</string>
     <string name="azan_press_to_stop">Tombol apa pun menghentikan azan</string>
     <string name="azan_volume_only">Tombol volume mengatur suara · ◀ ▶ lompat 15 detik</string>
-    <string name="azan_test_hint">OK: coba azan</string>
+    <string name="button_test_azan">Coba azan</string>
     <string name="city_title">Pilih kota Anda</string>
     <string name="city_hint">Nama kota</string>
     <string name="city_search">Cari</string>
     <string name="city_searching">Mencari…</string>
     <string name="city_none">Kota tidak ditemukan</string>
-    <string name="city_change_hint">◀ Pengaturan</string>
+    <string name="button_settings">Pengaturan</string>
     <string name="iqamah">Iqamah %1$s</string>
     <string name="home_line_next">Sholat berikutnya</string>
     <string name="home_line_iqamah">%1$s · Iqamah %2$s</string>

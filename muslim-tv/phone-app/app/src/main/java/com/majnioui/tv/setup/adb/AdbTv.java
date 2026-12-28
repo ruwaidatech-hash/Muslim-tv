@@ -84,44 +84,91 @@ public final class AdbTv extends AbsAdbConnectionManager implements Tv {
         setTimeout(20, TimeUnit.SECONDS);
     }
 
+    /** What the screen shows and offers while the phone looks for the TV's connection. */
+    public interface Search {
+        /** done of total ports tried, and about how many seconds are left at the speed so far. */
+        void progress(int done, int total, int secondsLeft);
+
+        /** A Port the person typed from the TV's Wireless debugging screen ("IP address & Port"), or 0. */
+        int typedPort();
+    }
+
     /**
-     * When the Wi-Fi doesn't pass on the TV's connection port: after pairing, ask the TV for it directly, else try
-     * each open port of the TV in the range Android picks from, skipping the pairing port, until one is Wireless
-     * debugging. Returns that port and
-     * leaves tv connected to it, or returns 0. A port that isn't Wireless debugging fails within a few seconds.
+     * When the Wi-Fi doesn't pass on the TV's connection port: after pairing, try at once a Port typed from the TV, ask
+     * the TV for it directly every few seconds, and try each open port of the TV in the range Android picks from
+     * (the pairing port aside) the moment it answers. Returns the port that is Wireless debugging and leaves tv
+     * connected to it, or returns 0 once every port was tried. A port that isn't Wireless debugging fails within a few seconds.
      */
-    public static int connectByPorts(AdbTv tv, String host, int pairingPort) throws InterruptedException {
-        // First ask the TV itself which port; a few tries, as the TV opens it a moment after pairing.
-        for (int i = 0; i < 4; i++) {
-            int asked = Address.askTv(host, Address.CONNECT, 1500);
-            if (asked > 0) {
-                try {
-                    if (tv.connect(host, asked)) return asked;
-                } catch (Exception e) {
-                    break;
+    public static int connectByPorts(AdbTv tv, String host, int pairingPort, Search search) throws InterruptedException {
+        java.util.concurrent.BlockingQueue<Integer> open = new java.util.concurrent.LinkedBlockingQueue<>();
+        java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean(), done =
+                new java.util.concurrent.atomic.AtomicBoolean();
+        long start = System.currentTimeMillis();
+        // Every port is knocked on in the background; each open one is tried straight away, while the TV is
+        // asked again every few seconds and a Port typed from the TV is used the moment it is typed.
+        Thread sweeper = new Thread(() -> {
+            try {
+                Address.sweep(host, Address.FIRST, Address.LAST, pairingPort, 1500, new Address.Sweep() {
+                    @Override
+                    public void open(int port) {
+                        open.add(port);
+                    }
+
+                    @Override
+                    public void progress(int d, int total) {
+                        long ms = System.currentTimeMillis() - start;
+                        int left = d <= 0 ? -1 : (int) Math.max(1, ms * (total - d) / d / 1000);
+                        search.progress(d, total, left);
+                    }
+
+                    @Override
+                    public boolean stop() {
+                        return stop.get();
+                    }
+                });
+            } catch (InterruptedException ignored) {
+                // stopped
+            } finally {
+                done.set(true);
+            }
+        }, "sweep");
+        sweeper.start();
+        java.util.Set<Integer> tried = new java.util.HashSet<>();
+        long nextAsk = 0;
+        try {
+            while (true) {
+                int typed = search.typedPort();
+                if (typed > 0 && tried.add(typed) && tryPort(tv, host, typed)) return typed;
+                if (System.currentTimeMillis() >= nextAsk) {
+                    int asked = Address.askTv(host, Address.CONNECT, 1200);
+                    nextAsk = System.currentTimeMillis() + 3000;
+                    if (asked > 0 && tried.add(asked) && tryPort(tv, host, asked)) return asked;
                 }
+                Integer p = open.poll(300, TimeUnit.MILLISECONDS);
+                if (p != null && tried.add(p) && tryPort(tv, host, p)) return p;
+                if (p == null && done.get() && open.isEmpty()) return 0;
             }
+        } finally {
+            stop.set(true);
+            sweeper.interrupt();
+            tv.setTimeout(20, TimeUnit.SECONDS);
         }
-        for (int p : Address.openPorts(host, Address.FIRST, Address.LAST, pairingPort, 1500)) {
-            tv.setTimeout(6, TimeUnit.SECONDS);
-            boolean ok = false;
-            try {
-                ok = tv.connect(host, p);
-            } catch (Exception notAdb) {
-                // another service of the TV
-            }
-            if (ok) {
-                tv.setTimeout(20, TimeUnit.SECONDS);
-                return p;
-            }
-            try {
-                tv.disconnect();
-            } catch (Exception ignored) {
-                // ready for the next port either way
-            }
+    }
+
+    /** Connects to host:port if it is the TV's Wireless debugging, else leaves it, ready for the next one. */
+    static boolean tryPort(AdbTv tv, String host, int port) {
+        tv.setTimeout(6, TimeUnit.SECONDS);
+        try {
+            if (tv.connect(host, port)) return true;
+        } catch (Exception notAdb) {
+            // another service of the TV
         }
-        tv.setTimeout(20, TimeUnit.SECONDS);
-        return 0;
+        try {
+            tv.disconnect();
+        } catch (Exception ignored) {
+            // ready for the next port either way
+        }
+        return false;
     }
 
     @Override

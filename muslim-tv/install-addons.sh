@@ -174,6 +174,13 @@ P=com.majnioui.tv.prayer
 # Keep the TV's battery saver from delaying the alarms.
 "$PY" -I tools/tv.py "cmd deviceidle whitelist +$P" || true
 
+# Weather takes the same city, so the TV doesn't ask for it again.
+if [ -n "${CITY_LAT:-}" ] && [ -n "${CITY_LON:-}" ]; then
+  wname=$(printf '%s' "${CITY_NAME:-$CITY_LAT, $CITY_LON}" | tr -d "'\"\\\\\$\`" | tr -d '[:cntrl:]')
+  wcc=$(printf '%s' "${CITY_CC:-}" | tr -cd 'A-Za-z' | cut -c1-2)
+  "$PY" -I tools/tv.py "am start -S -n io.github.sumyabazar1.weather/.WeatherActivity --es city_lat $CITY_LAT --es city_lon $CITY_LON${wcc:+ --es city_cc $wcc} --es city_name '$wname'" || true
+fi
+
 # 4. Open Prayer Times once: that loads today's times and schedules the first azan. It also takes the hadith
 #    language picked for the pictures, so its own page shows the hadith in that language too.
 case "${HADITH_LANG:-}" in
@@ -182,9 +189,9 @@ case "${HADITH_LANG:-}" in
 esac
 echo
 if [ -n "${CITY_LAT:-}" ]; then
-  echo "Done. Prayer Times shows your city's times. On the TV, press Home and answer 'Show card' for each app"
+  echo "Done. Prayer Times and Weather show your city. On the TV, press Home and answer 'Show card' for each app"
+  echo "('Keep hidden' for any you don't want)."
 else
   echo "Done. On the TV, pick your city in Prayer Times (it asks the first time), then press Home and answer"
-  echo "'Show card' for each app"
+  echo "'Show card' for each app ('Keep hidden' for any you don't want). Open Weather once to pick your city."
 fi
-echo "('Keep hidden' for any you don't want). Open Weather once to pick your city."

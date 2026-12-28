@@ -382,7 +382,7 @@ step 8 "closing ADB (for safety)"
 rm -f "$RESUME"
 say "All installed. Now on the TV:"
 say "  1. Press Home. For each new app choose 'Show card' (or 'Keep hidden')."
-say "  2. Open Weather once and pick your city.${CITY_NAME:+ Prayer Times already has $CITY_NAME.}"
+if [ -n "$CITY_LAT" ]; then say "  2. Prayer Times and Weather already show ${CITY_NAME:-your city}."; else say "  2. Open Prayer Times and Weather once and pick your city in each."; fi
 say "  3. Try the real remote: Home, Back, the app buttons, holding volume up and down."
 say "  4. Then go to Developer options and turn USB debugging off (and Network or Wireless debugging, if on)."
 if [ -t 0 ]; then

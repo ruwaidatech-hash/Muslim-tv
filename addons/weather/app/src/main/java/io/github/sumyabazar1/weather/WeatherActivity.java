@@ -62,6 +62,7 @@ public final class WeatherActivity extends Activity {
         setContentView(R.layout.activity_weather);
         place = getSharedPreferences(PREFS, MODE_PRIVATE);
         options = getSharedPreferences("options", MODE_PRIVATE);
+        fromSetup();
         readOptions();
         root = findViewById(R.id.root);
         content = findViewById(R.id.content);
@@ -73,6 +74,23 @@ public final class WeatherActivity extends Activity {
         if (!place.contains("name")) {
             message.setText(R.string.pick_first);
             pickCity();
+        }
+    }
+
+    /** Keeps the city picked during Muslim TV's setup, and degrees Fahrenheit for a city in the United States. */
+    private void fromSetup() {
+        if (getIntent() == null) return;
+        Forecast.Place p = Forecast.fromSetup(getIntent().getStringExtra("city_lat"),
+                getIntent().getStringExtra("city_lon"), getIntent().getStringExtra("city_name"));
+        if (p == null) return;
+        place.edit()
+                .putString("name", p.name)
+                .putLong("lat", Double.doubleToRawLongBits(p.latitude))
+                .putLong("lon", Double.doubleToRawLongBits(p.longitude))
+                .apply();
+        String cc = getIntent().getStringExtra("city_cc");
+        if (cc != null && !options.contains("fahrenheit")) {
+            options.edit().putBoolean("fahrenheit", "US".equalsIgnoreCase(cc.trim())).apply();
         }
     }
 

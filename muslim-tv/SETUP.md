@@ -7,7 +7,7 @@ What this sets up:
 | Clean home screen | The TV maker's and Google's ads, promos and tracking switched off (disabled, not deleted, so you can undo it), and a simple home screen: clock, date, your apps along the bottom, rotating wallpapers. |
 | Prayer line on Home | Under the clock: the **coming prayer and its azan time** (e.g. **"DHUHR 12:20 PM"**), **today's weather** under it, and a countdown (**"Dhuhr in 5h 15m"**, then from the azan **"Iqamah 12:45 PM · in 25m"** if you set an iqamah). At the iqamah it says **"DHUHR · IQAMAH 12:45 PM"** and a gently pulsing **"● Pray Dhuhr now"** for 10 minutes, then moves on to the next prayer. |
 | Prayer Times | **Your city's times**, calculated by the [Aladhan](https://aladhan.com) service, or by the TV itself when the internet is down. You pick the city on the TV the first time. The calculation method and the Asr time follow your country (Karachi with Hanafi Asr in Bangladesh, Pakistan and India, ISNA in North America, Umm al-Qura in Saudi Arabia, and so on), and you can change both on the TV. |
-| Azan | Plays at each prayer **only while the TV is on**. Whatever is playing pauses behind a blurred background and a clean box showing the prayer and its time. It is mandatory: only the volume keys work until the azan ends, then you are back where you were. **Choose the voice on the TV:** in Prayer Times press Left, then Azan voices: one for Fajr, one for Dhuhr to Isha, or each prayer on its own. OK on a voice plays it, OK again chooses it, and the azan volume is at the bottom. 4 Fajr voices, the regular azan, 17 Sunni and 12 Shia voices. |
+| Azan | Plays at each prayer **only while the TV is on**. Whatever is playing pauses behind a blurred background and a clean box showing the prayer and its time. It is mandatory: only the volume keys work until the azan ends, then you are back where you were. **Choose the voice on the TV:** in Prayer Times choose the Settings button (top right), then Azan voices: one for Fajr, one for Dhuhr to Isha, or each prayer on its own. OK on a voice plays it, OK again chooses it, and the azan volume is at the bottom. 4 Fajr voices, the regular azan, 17 Sunni and 12 Shia voices. |
 | Hadith wallpapers | 81 short hadith from Bukhari, Muslim, Tirmidhi, Abu Dawud and Ibn Majah, **in Arabic with the meaning in your TV's language** (Bangla, Urdu, Indonesian, Turkish, French or English), drawn over Islamic patterns. Each shows once before any comes back. |
 | Calendar (optional) | A whole month: each day with its Hijri date, the Islamic days in green, Ramadan shaded, and your country's public holidays in blue (press Up to choose: Canada, Ontario, US, UK, France, Germany, Italy, Spain, Netherlands, Belgium, Sweden, Austria, Australia, Japan, South Korea, China, Bangladesh, Pakistan, India). Left and Right change the month. |
 | Weather | Your city now and the next days. |
@@ -214,10 +214,10 @@ Then, on the TV:
    | Iqamah | Minutes after the azan for the iqamah line on Home (Maghrib at most 5). **Off** hides it. |
    | Jumu'ah | On Fridays, use this time for Dhuhr. |
 
-3. Press **OK** to hear the azan now. Set a comfortable TV volume, then press **OK** again to stop it.
+3. Choose **Test azan** (top right) to hear the azan now. Set a comfortable TV volume, then choose it again to stop it.
 4. Press **Home**. The home screen asks about each new app: choose **Show card** for Prayer Times, Calendar and Weather, or **Keep hidden** for any you don't want on the bottom row.
 5. Within a minute the **prayer line** appears under the clock.
-6. Open **Weather** once, type your city and pick it.
+6. Weather shows the city chosen during setup. If you skipped it there, open **Weather** once, type your city and pick it.
 
 **The clock and time zone:** Prayer Times, the Calendar and the home clock all use the TV's time zone. Check **Settings → System → Date & time**. If it differs from your city's, Prayer Times shows a warning.
 

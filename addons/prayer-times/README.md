@@ -16,7 +16,7 @@ row shows its iqamah. For the
   keyboard or voice, pick from the matches, from Open-Meteo's geocoding, no key). There is no built-in city, so
   nothing is scheduled until one is picked. Dhaka and Chittagong, or Toronto and Montreal, get their own times
   and weather: the times are calculated from the city's coordinates.
-- **Settings on the TV** (**Menu** or **Left** on the page):
+- **Settings on the TV** (the **Settings** button at the top right, or **Menu**):
 
   | Setting | Choices | Starts at |
   |---|---|---|
@@ -42,7 +42,7 @@ row shows its iqamah. For the
 - It reads Aladhan when the page opens and again after midnight. The countdown updates every minute.
   Offline, the TV calculates the day's times itself and the status line says "Calculated on this TV"; the azan
   still plays. The Hijri date then comes from Android's own Umm al-Qura calendar.
-- **Keys on the page:** OK plays or stops the azan (to try it), Left or Menu opens the settings.
+- **On the page:** two buttons at the top right, **Settings** and **Test azan** (plays or stops the azan, to try it). Menu, or Left from the Settings button, also opens the settings.
 - 24-hour times, localized prayer names and strings for English, Indonesian (`values-in`), and Arabic (`values-ar`).
 
 ## Azan

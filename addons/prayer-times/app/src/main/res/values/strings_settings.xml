@@ -2,7 +2,7 @@
 <!-- The settings menu and first-run prompt. English only for now; other languages fall back to these. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="choose_city">Choose your city</string>
-    <string name="choose_city_hint">Press Menu or ◀ and type your city to see its prayer times.</string>
+    <string name="choose_city_hint">Choose Settings below and type your city to see its prayer times.</string>
     <string name="settings_title">Prayer Times settings</string>
     <string name="setting_city">Your city: %1$s</string>
     <string name="setting_method">Prayer times follow: %1$s</string>

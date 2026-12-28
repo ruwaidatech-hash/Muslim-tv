@@ -64,35 +64,65 @@ public final class Address {
         return null;
     }
 
+    /** Told about each open port as soon as it answers, and how far the sweep has got. */
+    public interface Sweep {
+        void open(int port);
+
+        /** done of total ports tried so far. */
+        default void progress(int done, int total) {
+        }
+
+        /** True to end the sweep early. */
+        default boolean stop() {
+            return false;
+        }
+    }
+
     /** The open TCP ports of host between from and to (both included), skipping skip, smallest first. */
     public static List<Integer> openPorts(String host, int from, int to, int skip, int timeoutMs) throws InterruptedException {
         List<Integer> open = Collections.synchronizedList(new ArrayList<>());
-        ExecutorService pool = Executors.newFixedThreadPool(32);
-        long start = System.currentTimeMillis();
-        int sent = 0;
-        for (int p = from; p <= to; p++) {
-            if (p == skip) continue;
-            // Android reports every new connection to its system service; thousands a second overwhelm it and can
-            // restart the phone. So no more than PER_SECOND are started each second.
-            if (++sent % PER_SECOND == 0) {
-                long ahead = start + 1000L * sent / PER_SECOND - System.currentTimeMillis();
-                if (ahead > 0) Thread.sleep(ahead);
-            }
-            final int port = p;
-            pool.execute(() -> {
-                try (Socket s = new Socket()) {
-                    s.connect(new InetSocketAddress(host, port), timeoutMs);
-                    open.add(port);
-                } catch (Exception e) {
-                    // closed or no answer
-                }
-            });
-        }
-        pool.shutdown();
-        pool.awaitTermination(3, TimeUnit.MINUTES);
+        sweep(host, from, to, skip, timeoutMs, open::add);
         List<Integer> sorted = new ArrayList<>(open);
         Collections.sort(sorted);
         return sorted;
+    }
+
+    /**
+     * Knocks on every port of host between from and to (both included, skip left out) and tells found about each
+     * open one the moment it answers, so the caller can try it while the sweep goes on.
+     */
+    public static void sweep(String host, int from, int to, int skip, int timeoutMs, Sweep found) throws InterruptedException {
+        ExecutorService pool = Executors.newFixedThreadPool(32);
+        long start = System.currentTimeMillis();
+        int total = to - from + (skip >= from && skip <= to ? 0 : 1);
+        int sent = 0;
+        try {
+            for (int p = from; p <= to; p++) {
+                if (p == skip) continue;
+                if (found.stop()) return;
+                // Android reports every new connection to its system service; thousands a second overwhelm it and can
+                // restart the phone. So no more than PER_SECOND are started each second.
+                if (++sent % PER_SECOND == 0) {
+                    long ahead = start + 1000L * sent / PER_SECOND - System.currentTimeMillis();
+                    if (ahead > 0) Thread.sleep(ahead);
+                    found.progress(sent, total);
+                }
+                final int port = p;
+                pool.execute(() -> {
+                    try (Socket s = new Socket()) {
+                        s.connect(new InetSocketAddress(host, port), timeoutMs);
+                        found.open(port);
+                    } catch (Exception e) {
+                        // closed or no answer
+                    }
+                });
+            }
+            pool.shutdown();
+            pool.awaitTermination(3, TimeUnit.MINUTES);
+            found.progress(total, total);
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     /**

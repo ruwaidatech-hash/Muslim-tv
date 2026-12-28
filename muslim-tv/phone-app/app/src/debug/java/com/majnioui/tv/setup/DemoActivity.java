@@ -7,7 +7,7 @@ import com.majnioui.tv.setup.engine.Setup;
 import com.majnioui.tv.setup.engine.Tv;
 
 /**
- * Debug builds only: am start -n com.majnioui.tv.setup/.DemoActivity --es screen choose|again|install|done. Shows that
+ * Debug builds only: am start -n com.majnioui.tv.setup/.DemoActivity --es screen choose|again|searching|install|done. Shows that
  * screen as it looks for a pretend TCL Google TV; nothing is sent anywhere.
  */
 public class DemoActivity extends MainActivity {
@@ -48,7 +48,14 @@ public class DemoActivity extends MainActivity {
                     "Keeping com.google.android.apps.tv.launcherx on for now: it owns Home.", "Switched off 29 apps (disabled, not deleted).",
                     "== Installing the clean home screen", "Home is now Muslim TV.", "Screensaver: the clock over the wallpapers.",
                     "== Prayer Times, Calendar, Weather", "Installed prayer-times."}) progress.line(l);
+        } else if ("searching".equals(screen)) {
+            // Paired, and the Wi-Fi hides the TV's connection: the live search with the "Don't want to wait?" box.
+            code();
+            showAddress("192.168.1.50", 37123);
+            busy(true);
+            searching(9600, 28231, 94);
         } else if ("done".equals(screen)) {
+            city = new com.majnioui.tv.setup.engine.City(51.5074, -0.1278, "GB", "London");
             done(false);
         } else {
             choose();

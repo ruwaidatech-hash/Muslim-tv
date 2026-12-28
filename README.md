@@ -82,7 +82,7 @@ You need a Windows computer on the same Wi-Fi as the TV, and the TV's remote. No
 
 ### Prayer Times settings
 
-On the Prayer Times page, press **Menu** (or ◀) for its settings. Everything starts on the best choice for your city,
+On the Prayer Times page, choose the **Settings** button at the top right. Everything starts on the best choice for your city,
 so most families never need to change anything.
 
 | Setting | What it does |
@@ -158,7 +158,7 @@ Your TV is back exactly as it was.
 | Mac or Linux? | Use the guide for those: [muslim-tv/SETUP.md](muslim-tv/SETUP.md). |
 | The phone app says it could not find the TV | Some Wi-Fi routers hide the TV from the phone. Type the **IP address & Port** the TV shows under the pairing code into the second box and press **Connect** again. After the code is accepted, the phone finds the TV's connection by itself, which can take up to 3 minutes on such Wi-Fi. |
 | Can I set it up from my phone? | Yes, from an Android phone: see [Or set it up from an Android phone](#or-set-it-up-from-an-android-phone). Not from an iPhone. |
-| How do I get the hadith in Bangla (or another language)? | On the TV, in Prayer Times press **Menu → Hadith language**. For the hadith pictures, run the setup again, pick the language and choose **Update**. |
+| How do I get the hadith in Bangla (or another language)? | On the TV, in Prayer Times choose **Settings → Hadith language**. For the hadith pictures, run the setup again, pick the language and choose **Update**. |
 
 ## For developers
 

@@ -279,4 +279,23 @@ final class Forecast {
         }
         return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colours);
     }
+
+    /**
+     * The city Muslim TV's setup passes in (am start --es city_lat .. --es city_lon .. --es city_name ..), so Weather
+     * doesn't ask for it again; null when any part is missing or out of range.
+     */
+    static Place fromSetup(String lat, String lon, String name) {
+        if (lat == null || lon == null || name == null) return null;
+        String n = name.trim();
+        if (n.isEmpty() || n.length() > 120) return null;
+        double la, lo;
+        try {
+            la = Double.parseDouble(lat.trim());
+            lo = Double.parseDouble(lon.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        if (Double.isNaN(la) || Double.isNaN(lo) || la < -90 || la > 90 || lo < -180 || lo > 180) return null;
+        return new Place(n, "", la, lo);
+    }
 }

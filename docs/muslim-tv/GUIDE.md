@@ -61,6 +61,11 @@ On the phone, tap **The TV shows a code**.
    TV: the numbers **before** the `:` go in ②, the numbers **after** it go in ③.
 3. Tap **Connect**. The phone remembers your TV, so next time you only type the code.
 
+> **It says "Code accepted" and shows a bar?** On some Wi-Fi the phone has to search for the TV's
+> connection, and the bar shows how far it has got and about how long is left. To skip the wait, press
+> **Back** once on the TV remote: the TV shows **IP address & Port**. Type the number after the `:` in the
+> **Don't want to wait?** box and tap **Use it**.
+
 > **The code didn't work?** The code changes each time the TV screen opens. Press **Back** on the TV, choose
 > **Pair device with pairing code** again, and type the new code.
 
@@ -79,14 +84,14 @@ Answer four short questions:
 | **Calendar** | Choose **Yes** to add a calendar with Islamic days and holidays. |
 | **Unused apps** | They are switched off, not deleted. Tap **Choose which apps to keep** if you want any of them. |
 
-Tap **Start setup**. It takes about 5 minutes. **Don't touch the TV remote until the phone says it's done.**
+Tap **Start setup**. It takes about 5 minutes. The TV goes to its Home screen by itself. **Then put the remote down until the phone says it's done.**
 
 <p align="center"><img src="guide/07-phone-installing.png" alt="The phone installing Muslim TV, with a progress bar." width="300"> &nbsp; <img src="guide/08-phone-done.png" alt="The done screen with the last steps on the TV." width="300"></p>
 
 When the phone says **Muslim TV is on your TV**:
 
 1. Press **Home** on the TV remote. If the TV asks about a new app, choose **Show card**.
-2. Open **Prayer Times** and check your city's times. Open **Weather** once and pick your city there too.
+2. Open **Prayer Times** and check your city's times. **Weather** already shows the same city.
 3. Try the remote: **Home**, **Back** and the app buttons.
 4. Restart the TV once.
 
@@ -116,11 +121,11 @@ want to do:
 
 | You want to | Do this |
 |---|---|
-| Change the azan voice | Open **Prayer Times**, press **Menu** (or **◀**) on the remote, and choose **Azan voices**. Press **OK** to listen and **OK** again to choose. While it plays, **◀ ▶** skip back or forward 15 seconds. |
+| Change the azan voice | Open **Prayer Times**, choose the **Settings** button at the top right, then **Azan voices**. Press **OK** to listen and **OK** again to choose. While it plays, **◀ ▶** skip back or forward 15 seconds. |
 | Stop the azan | Press any button except volume and ◀ ▶. |
 | Skip ahead in the azan | Press **▶** (or **◀** to go back) while it plays. |
-| Change your city | Open **Prayer Times**, press **Menu** (or **◀**), and choose **Your city**. |
-| Hear the azan now, to check it | Open **Prayer Times**, press **Menu**, and choose **Test the azan in 1 minute**. |
+| Change your city | Open **Prayer Times**, choose **Settings**, then **Your city**. |
+| Hear the azan now, to check it | Open **Prayer Times** and choose the **Test azan** button at the top right. Choose it again to stop. |
 
 <p align="center"><img src="azan-voices.jpg" alt="The azan voices screen: Fajr, regular and Shia voices in groups, A to Z." width="700"></p>
 

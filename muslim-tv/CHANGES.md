@@ -28,6 +28,12 @@ with the zip and the phone app.
   from the phone's location or a search, and sets the prayer times and the Islamic date (a day after Saudi Arabia in
   Bangladesh, Pakistan and India). A TV that already has Muslim TV gets three clear choices: Update Muslim TV,
   Choose my apps again, or Remove Muslim TV. Fixed: the end of the setup stopped with a "Syntax error in regexp" on phones.
+- The phone app's Connect: greyed out while it works, so a second press can't start again with a used code. Where the
+  Wi-Fi hides the TV's connection, a bar shows how much is checked and about how long is left, each open port is
+  tried as soon as it answers, and a "Don't want to wait?" box takes the Port from the TV's Wireless debugging screen.
+- The install starts by taking the TV to its Home screen: left on the Wireless debugging screen, a TV held it up.
+- Weather shows the city chosen in the setup (in degrees Fahrenheit in the United States), so it isn't asked again.
+- Prayer Times has Settings and Test azan buttons at the top right, instead of keys to remember.
 - The hadith source is in the hadith's language (Bangla "সহীহ বুখারী ৪৫০", Urdu, Arabic…), and Bangla and Urdu lines no
   longer clip.
 - Azan voices in groups (Fajr, regular, Shia), A to Z, with "Fajr adhan (default)" as the built-in Fajr voice.

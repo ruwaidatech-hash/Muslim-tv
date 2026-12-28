@@ -101,6 +101,16 @@ public final class Setup {
         progress.line("== " + title);
     }
 
+    /**
+     * Takes the TV from the Wireless debugging screen to its Home screen, as a press of Home on the remote would.
+     * Wireless debugging stays on, so the phone keeps its connection; but a TV left on that screen (the pairing
+     * dialog open) held up the install until Home was pressed by hand.
+     */
+    void leaveSettings() throws IOException {
+        tv.sh("input keyevent KEYCODE_HOME");
+        progress.line("The TV went to its Home screen. Leave the remote down until this is done.");
+    }
+
     /** The whole setup, or the update. Throws with a plain reason where a script would stop. */
     public void run(Choices c) throws IOException {
         long t0 = System.currentTimeMillis();
@@ -108,6 +118,7 @@ public final class Setup {
         if (sdk.matches("\\d+") && Integer.parseInt(sdk) < 26) {
             throw new IOException("This TV runs Android SDK " + sdk + "; Muslim TV needs Android 8 (SDK 26) or newer. Nothing was changed.");
         }
+        leaveSettings();
         String stockLine = "";
         if (!c.update) {
             step(1, "Backing up the TV, then switching off the apps you don't use");
@@ -213,6 +224,7 @@ public final class Setup {
 
     /** muslim-tv/go-back.sh: the apps back on, the TV's own Home back, then Muslim TV's apps removed. */
     public void goBack(String folder) throws IOException {
+        leaveSettings();
         step(1, "Switching the TV's own apps back on");
         String listText = store.read(MY_LIST);
         if (listText == null) {

@@ -21,13 +21,13 @@
     <string name="azan_stop">إيقاف الأذان</string>
     <string name="azan_press_to_stop">أي زر يوقف الأذان</string>
     <string name="azan_volume_only">أزرار الصوت تضبط الصوت · ◀ ▶ تقديم أو إرجاع ١٥ ثانية</string>
-    <string name="azan_test_hint">OK: تجربة الأذان</string>
+    <string name="button_test_azan">تجربة الأذان</string>
     <string name="city_title">اختر مدينتك</string>
     <string name="city_hint">اسم المدينة</string>
     <string name="city_search">بحث</string>
     <string name="city_searching">جارٍ البحث…</string>
     <string name="city_none">لا توجد مدينة بهذا الاسم</string>
-    <string name="city_change_hint">◀ الإعدادات</string>
+    <string name="button_settings">الإعدادات</string>
     <string name="iqamah">الإقامة %1$s</string>
     <string name="home_line_next">الصلاة القادمة</string>
     <string name="home_line_iqamah">%1$s · الإقامة %2$s</string>

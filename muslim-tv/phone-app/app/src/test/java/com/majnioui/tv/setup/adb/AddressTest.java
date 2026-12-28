@@ -41,6 +41,46 @@ public class AddressTest {
     }
 
     @Test
+    public void sweepTellsEachOpenPortAtOnceAndCanStop() throws Exception {
+        try (ServerSocket a = new ServerSocket(0)) {
+            int at = a.getLocalPort(), lo = Math.max(1, at - 300), hi = Math.min(65535, at + 300);
+            List<Integer> open = new java.util.ArrayList<>();
+            int[] last = {0, 0};
+            Address.sweep("127.0.0.1", lo, hi, -1, 300, new Address.Sweep() {
+                @Override
+                public void open(int port) {
+                    synchronized (open) {
+                        open.add(port);
+                    }
+                }
+
+                @Override
+                public void progress(int done, int total) {
+                    last[0] = done;
+                    last[1] = total;
+                }
+            });
+            assertEquals(true, open.contains(at));
+            assertEquals(hi - lo + 1, last[1]);
+            assertEquals(last[1], last[0]);
+            // Stopped straight away: nothing is knocked on.
+            List<Integer> none = new java.util.ArrayList<>();
+            Address.sweep("127.0.0.1", lo, hi, -1, 300, new Address.Sweep() {
+                @Override
+                public void open(int port) {
+                    none.add(port);
+                }
+
+                @Override
+                public boolean stop() {
+                    return true;
+                }
+            });
+            assertEquals(0, none.size());
+        }
+    }
+
+    @Test
     public void searchesTheWholeHomeNetworkButItself() {
         List<String> hosts = Address.subnet("192.168.1.37");
         assertEquals(253, hosts.size());

@@ -180,7 +180,15 @@ public class PretendTvTest {
                 ch.googleTv = a.hasLauncherX;
                 ch.lang = Lists.lang(a.locale);
                 ch.update = mode.equals("update");
+                // Case A picks a city, as the City question does: Prayer Times and Weather both get it.
+                if (name.equals("A")) ch.city = new City(51.5074, -0.1278, "GB", "London");
                 s.run(ch);
+                if (ch.city != null) {
+                    String log = new String(Files.readAllBytes(new File(tvDir, "commands.log").toPath()), StandardCharsets.UTF_8);
+                    assertTrue("Weather got the city", log.contains("io.github.sumyabazar1.weather/.WeatherActivity --es city_lat 51.5074"));
+                    assertTrue("the TV was taken to Home first", log.indexOf("input keyevent KEYCODE_HOME") >= 0
+                            && log.indexOf("input keyevent KEYCODE_HOME") < log.indexOf("pm disable-user"));
+                }
             }
             result.put("ok", true);
         } catch (IOException e) {

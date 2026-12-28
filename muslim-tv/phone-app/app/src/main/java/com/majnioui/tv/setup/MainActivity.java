@@ -325,6 +325,14 @@ public class MainActivity extends Activity {
         status = text("Looking for your TV on the Wi-Fi: if the phone finds it, boxes \u2461 and \u2462 fill in by themselves.", 14, SOFT);
         status.setPadding(0, dp(14), 0, 0);
         page.addView(status);
+        searchBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        searchBar.setMax(1000);
+        searchBar.setProgressTintList(android.content.res.ColorStateList.valueOf(GOLD));
+        searchBar.setVisibility(View.GONE);
+        LinearLayout.LayoutParams sbl = new LinearLayout.LayoutParams(-1, dp(8));
+        sbl.topMargin = dp(10);
+        page.addView(searchBar, sbl);
+        quickCard = quickPortCard();
 
         String saved = KnownTv.here(this);
         if (pairHost != null) showAddress(pairHost, pairPort);
@@ -347,7 +355,8 @@ public class MainActivity extends Activity {
         }
         scan(saved);
 
-        button("Connect", true, v -> {
+        connectBtn = button("Connect", true, v -> {
+            quickPort = 0;
             String digits = e.getText().toString().trim();
             if (!digits.matches("\\d{6}")) {
                 say("Box \u2460: the pairing code has 6 digits.", 0xFFFF8A80);
@@ -362,7 +371,7 @@ public class MainActivity extends Activity {
                 }
                 if (portTyped.isEmpty()) {
                     say("Asking the TV at " + ipTyped + " for its Port...", SOFT);
-                    work.execute(() -> {
+                    connecting(() -> {
                         int asked = Address.askTv(ipTyped, Address.PAIRING, 3000);
                         if (asked > 0) {
                             showAddress(ipTyped, asked);
@@ -378,14 +387,14 @@ public class MainActivity extends Activity {
                     say("Box \u2462: the Port is a number from 1 to 65535, as the TV shows it.", 0xFFFF8A80);
                     return;
                 }
-                say("Connecting...", SOFT);
-                work.execute(() -> pairAndLook((String) hp[0], (Integer) hp[1], digits));
+                say("Connecting to your TV...", SOFT);
+                connecting(() -> pairAndLook((String) hp[0], (Integer) hp[1], digits));
             } else if (pairHost != null) {
-                say("Connecting...", SOFT);
-                work.execute(() -> pairAndLook(pairHost, pairPort, digits));
+                say("Connecting to your TV...", SOFT);
+                connecting(() -> pairAndLook(pairHost, pairPort, digits));
             } else if (scanning) {
                 say("Still looking for your TV... You can type boxes \u2461 and \u2462 meanwhile.", SOFT);
-                work.execute(() -> {
+                connecting(() -> {
                     try {
                         for (int i = 0; i < 240 && scanning && pairHost == null; i++) Thread.sleep(250);
                     } catch (InterruptedException ignored) {
@@ -408,6 +417,103 @@ public class MainActivity extends Activity {
     }
 
     volatile boolean scanning;
+    TextView connectBtn;
+    ProgressBar searchBar;
+    LinearLayout quickCard;
+    volatile int quickPort;
+
+    /**
+     * Shown while the phone searches for the TV's connection: the TV's own Wireless debugging screen shows that
+     * Port, so typing it ends the wait at once. The search goes on meanwhile.
+     */
+    LinearLayout quickPortCard() {
+        LinearLayout c = card();
+        c.setVisibility(View.GONE);
+        TextView t = text("Don't want to wait?", 16, TEXT);
+        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        c.addView(t);
+        TextView how = text("Press Back once on the TV remote. The TV shows \"IP address & Port\". Type the number after the \":\" here.", 14.5f, SOFT);
+        how.setPadding(0, dp(6), 0, dp(10));
+        c.addView(how);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        EditText port = box("41235", "0123456789");
+        port.setInputType(InputType.TYPE_CLASS_NUMBER);
+        port.setFilters(new InputFilter[] {new InputFilter.LengthFilter(5)});
+        row.addView(port, new LinearLayout.LayoutParams(0, dp(52), 1f));
+        TextView use = text("Use it", 16, INK);
+        use.setGravity(Gravity.CENTER);
+        use.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(26));
+        g.setColor(GOLD);
+        use.setBackground(g);
+        LinearLayout.LayoutParams ul = new LinearLayout.LayoutParams(dp(110), dp(52));
+        ul.leftMargin = dp(10);
+        row.addView(use, ul);
+        c.addView(row);
+        use.setOnClickListener(v -> {
+            String typed = port.getText().toString().trim();
+            int p = typed.matches("\\d{1,5}") ? Integer.parseInt(typed) : 0;
+            if (p < 1 || p > 65535) {
+                how.setText("Type the number after the \":\" in \"IP address & Port\" on the TV, for example 41235.");
+                how.setTextColor(0xFFFF8A80);
+                return;
+            }
+            quickPort = p;
+            how.setText("Trying Port " + p + "...");
+            how.setTextColor(SOFT);
+        });
+        return c;
+    }
+
+    /** Shows how far the search for the TV's connection has got, from the ports really tried so far. */
+    void searching(int done, int total, int secondsLeft) {
+        ui.post(() -> {
+            if (searchBar == null) return;
+            searchBar.setVisibility(View.VISIBLE);
+            if (quickCard != null) quickCard.setVisibility(View.VISIBLE);
+            searchBar.setProgress(total <= 0 ? 0 : (int) (1000L * done / total));
+            int pct = total <= 0 ? 0 : (int) (100L * done / total);
+            String left = secondsLeft < 0 ? "" : secondsLeft < 60 ? ", about " + secondsLeft + " s left"
+                    : ", about " + (secondsLeft / 60) + " min " + (secondsLeft % 60) + " s left";
+            if (status != null) {
+                status.setText("\u2713 Code accepted. Now finding the TV's connection: " + pct + "% checked" + left + ". It usually turns up before the end.");
+                status.setTextColor(SOFT);
+            }
+        });
+    }
+
+    void searchDone() {
+        ui.post(() -> {
+            if (searchBar != null) searchBar.setVisibility(View.GONE);
+            if (quickCard != null) quickCard.setVisibility(View.GONE);
+        });
+    }
+
+    /**
+     * Runs one connection attempt. Connect is greyed out and reads "Connecting..." until it ends, so a second press
+     * can't start another attempt with a code the TV has already used.
+     */
+    void connecting(Runnable job) {
+        busy(true);
+        work.execute(() -> {
+            try {
+                job.run();
+            } finally {
+                busy(false);
+            }
+        });
+    }
+
+    void busy(boolean on) {
+        ui.post(() -> {
+            if (connectBtn == null) return;
+            connectBtn.setEnabled(!on);
+            connectBtn.setAlpha(on ? 0.5f : 1f);
+            connectBtn.setText(on ? "Connecting..." : "Connect");
+        });
+    }
 
     /**
      * Looks for the TV while the code is typed: first the TV this phone set up before, then every device on the
@@ -447,8 +553,13 @@ public class MainActivity extends Activity {
         if (looking || setup != null || connectHost == null) return;
         try {
             if (tv.connect(connectHost, connectPort)) {
-                say("Found your TV. It knows this phone already.", GREEN);
-                look();
+                busy(true);
+                try {
+                    say("Found your TV. It knows this phone already.", GREEN);
+                    look();
+                } finally {
+                    busy(false);
+                }
             }
         } catch (Exception e) {
             // Not paired with this phone yet: the code is needed.
@@ -481,8 +592,23 @@ public class MainActivity extends Activity {
             if (connectHost != null && !connectHost.equals(host)) connectHost = null;  // announced by another TV
             if (connectHost == null) {
                 // The Wi-Fi didn't pass on the TV's connection port either: try the TV's open ports, as adb would.
-                say("Paired. Looking for the TV's connection: this can take up to 3 minutes on some Wi-Fi. Keep the TV on Wireless debugging.", SOFT);
-                int found = AdbTv.connectByPorts(tv, host, port);
+                searching(0, 1, -1);
+                int found;
+                try {
+                    found = AdbTv.connectByPorts(tv, host, port, new AdbTv.Search() {
+                        @Override
+                        public void progress(int done, int total, int secondsLeft) {
+                            searching(done, total, secondsLeft);
+                        }
+
+                        @Override
+                        public int typedPort() {
+                            return quickPort;
+                        }
+                    });
+                } finally {
+                    searchDone();
+                }
                 if (found > 0) {
                     connectHost = host;
                     connectPort = found;
@@ -881,6 +1007,7 @@ public class MainActivity extends Activity {
     final Progress progress = new Progress() {
         @Override
         public void step(int number, int total, String title) {
+            lastMove = System.currentTimeMillis();
             ui.post(() -> {
                 if (bar != null) {
                     bar.setMax(total);
@@ -892,6 +1019,7 @@ public class MainActivity extends Activity {
 
         @Override
         public void line(String t) {
+            lastMove = System.currentTimeMillis();
             ui.post(() -> {
                 if (details != null) details.append(t + "\n");
             });
@@ -918,7 +1046,7 @@ public class MainActivity extends Activity {
     }
 
     void installScreen(boolean undo) {
-        screen("STEP 4 OF 4", undo ? "Removing Muslim TV" : "Installing", "About 5 minutes. Keep the TV on and don't touch its remote until it's done.");
+        screen("STEP 4 OF 4", undo ? "Removing Muslim TV" : "Installing", "About 5 minutes. The TV goes to its Home screen by itself: keep it on, and put the remote down until it's done.");
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setProgressTintList(android.content.res.ColorStateList.valueOf(GOLD));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(10));
@@ -941,8 +1069,26 @@ public class MainActivity extends Activity {
             more.setText(show ? "Hide details" : "Show details");
         });
         page.removeView(log);
+        // Shown only if nothing has moved for a minute and a half: the one thing a person can do about it.
+        stuck = text("Taking a while? If the TV still shows the Wireless debugging screen, press Home on the TV remote once. Otherwise just wait: it carries on by itself.", 14.5f, GOLD);
+        stuck.setPadding(0, dp(4), 0, dp(8));
+        stuck.setVisibility(View.GONE);
+        page.addView(stuck);
         page.addView(more);
         page.addView(log);
+        lastMove = System.currentTimeMillis();
+        watchStuck();
+    }
+
+    TextView stuck;
+    volatile long lastMove;
+
+    void watchStuck() {
+        ui.postDelayed(() -> {
+            if (stuck == null || !stuck.isAttachedToWindow()) return;
+            stuck.setVisibility(System.currentTimeMillis() - lastMove > 90_000 ? View.VISIBLE : View.GONE);
+            watchStuck();
+        }, 5000);
     }
 
     void done(boolean undo) {
@@ -957,7 +1103,9 @@ public class MainActivity extends Activity {
         screen("DONE", "Muslim TV is on your TV", "All done. For safety, the phone's connection to the TV has been switched off.");
         LinearLayout c = card();
         numbered(c, 1, "Press Home on the TV remote. If the TV asks about a new app, choose \"Show card\".");
-        numbered(c, 2, "Open Prayer Times and check your city's times (pick the city there if you skipped it). Open Weather once and pick the city there too.");
+        numbered(c, 2, city != null
+                ? "Open Prayer Times and check the times for " + city.name + ". Weather shows the same city."
+                : "Open Prayer Times and Weather once and pick your city in each.");
         numbered(c, 3, "Try the real remote: Home, Back, the app buttons.");
         numbered(c, 4, "Restart the TV once.");
         page.addView(text("\nWant your old TV back later? Open this app again, do the same steps, and choose \"Remove Muslim TV\". Keep this app on your phone: it remembers what was switched off.", 14, DIM));

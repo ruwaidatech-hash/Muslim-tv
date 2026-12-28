@@ -21,13 +21,13 @@
     <string name="azan_stop">Stop azan</string>
     <string name="azan_press_to_stop">Any key stops azan</string>
     <string name="azan_volume_only">Volume keys adjust · ◀ ▶ skip 15 s · any other key stops</string>
-    <string name="azan_test_hint">OK: test azan</string>
+    <string name="button_test_azan">Test azan</string>
     <string name="city_title">Choose your city</string>
     <string name="city_hint">City name, e.g. Dhaka</string>
     <string name="city_search">Search</string>
     <string name="city_searching">Searching…</string>
     <string name="city_none">No city by that name</string>
-    <string name="city_change_hint">◀ Settings</string>
+    <string name="button_settings">Settings</string>
     <string name="iqamah">Iqamah %1$s</string>
     <string name="home_line_next">Next prayer</string>
     <string name="home_line_iqamah">%1$s · Iqamah %2$s</string>
