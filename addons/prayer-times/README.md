@@ -22,7 +22,7 @@ row shows its iqamah. For the
   |---|---|---|
   | Your city | any city or town | asked on first start |
   | Prayer times follow | Picked for your city, or one of Aladhan's [methods](https://aladhan.com/calculation-methods) | Picked for your city: its country's (Karachi for Bangladesh, Pakistan and India; ISNA for the US and Canada; Umm al-Qura for Saudi Arabia; Kemenag for Indonesia; Diyanet for Turkey; ... the Muslim World League elsewhere) |
-  | Hadith language | Same as the TV, English, Bangla, Urdu, Arabic, Indonesian, Turkish, French | The one picked in the setup for the hadith pictures, else the TV's |
+  | Hadith language | Same as the TV, English, Bangla, Urdu, Arabic, Indonesian, Turkish, French | The one picked in the setup, else the TV's. A change also redraws the hadith pictures on the Muslim TV home screen |
   | Azan voices | A screen of its own: the prayers on the left (Fajr, Dhuhr to Isha, each prayer on its own), the voices on the right. OK on a voice plays it, OK again chooses it; Left goes back to the prayers. The azan volume is at the bottom (Left and Right, in tens) | The sound set up with the app, `azan_volume` |
   | Test the azan in 1 minute | Plays the azan a minute later, to check it over other apps | |
 
@@ -97,13 +97,15 @@ clock, and it walks through each prayer in turn:
 
 Without an iqamah, "Pray Dhuhr now" starts at the azan. Sunrise is skipped. Under it, the new Home's line of the
 five prayers lights the same prayer. The provider behind it is
-exported without a permission and holds only prayer names and times.
+exported without a permission and holds only prayer names and times, and the hadith language (which the setup apps read,
+so an update keeps it).
 
 ## Permissions
 
 | Permission | Why |
 |---|---|
 | `INTERNET` | Aladhan: today's times for the chosen city's coordinates; Open-Meteo: the city search, and the current weather for the home screen's prayer line (every 30 minutes). |
+| `com.gathin.tvhome.permission.WRITE_WALLPAPERS` | Redraws the hadith pictures on the Muslim TV home screen when the hadith language changes. The home screen gives it only to apps signed with its own key. |
 | `SCHEDULE_EXACT_ALARM` | Exact alarm scheduling for prayer time reminders. |
 | `RECEIVE_BOOT_COMPLETED` | Reschedules prayer alarms automatically when the TV boots. |
 | `WAKE_LOCK` | Briefly wakes the screen to deliver the on-screen alert card. |

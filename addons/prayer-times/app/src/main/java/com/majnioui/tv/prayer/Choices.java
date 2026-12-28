@@ -110,6 +110,23 @@ public final class Choices {
         prefs(c).edit().putString("hadith_lang", lang).apply();
     }
 
+    /** The language of the hadith pictures: the chosen one, for "" the TV's; English when there are none in it. */
+    static String pictureLang(String chosen, String tvLang) {
+        String lang = chosen == null || chosen.isEmpty() ? tvLang : chosen;
+        if ("in".equals(lang)) lang = "id";
+        for (String l : HADITH_LANGS) if (!l.isEmpty() && l.equals(lang)) return l;
+        return "en";
+    }
+
+    /** The language the home-screen hadith pictures are in, or "" when not known (drawn before this was kept). */
+    public static String homePicturesLang(Context c) {
+        return prefs(c).getString("home_pictures_lang", "");
+    }
+
+    public static void setHomePicturesLang(Context c, String lang) {
+        prefs(c).edit().putString("home_pictures_lang", lang).commit();
+    }
+
     /** Azan loudness relative to the TV's volume, 0 to 100, set with the slider on the voices screen. */
     public static int azanVolume(Context c) {
         int v = prefs(c).getInt("azan_volume", c.getResources().getInteger(R.integer.azan_volume));

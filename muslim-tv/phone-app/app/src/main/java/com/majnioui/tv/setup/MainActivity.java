@@ -735,7 +735,9 @@ public class MainActivity extends Activity {
 
         // 2. The language of the hadith meanings.
         LinearLayout hadithCard = section(2, "HADITH", "Which language should hadith meanings be shown in?");
-        String tvLang = Lists.lang(about.locale);
+        // The language chosen on the TV, else the one picked here last time, else the TV's own.
+        String saved = about.hadithLang != null ? about.hadithLang : KnownTv.hadithLang(this);
+        String tvLang = saved != null ? saved : Lists.lang(about.locale);
         int sel = 0;
         String[] langNames = new String[LANGS.length];
         for (int i = 0; i < LANGS.length; i++) {
@@ -809,6 +811,7 @@ public class MainActivity extends Activity {
             // Google's home stays on in the background, so the remote's Netflix and YouTube buttons keep working.
             c.googleTv = about.hasLauncherX;
             c.lang = LANGS[lang[0]][0];
+            if (!mode[0].equals("undo")) KnownTv.saveHadithLang(this, c.lang);
             c.city = city;
             c.hijriOffset = city != null && hijriLater ? -1 : 0;
             c.calendar = calOn[0] == 0;

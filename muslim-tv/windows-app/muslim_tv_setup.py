@@ -313,7 +313,10 @@ class App(tk.Tk):
             host, "pm list packages -e com.google.android.apps.tv.launcherx").splitlines()
         loc = [x for x in tv(host, "settings get system system_locales; getprop persist.sys.locale").splitlines()
                if x and x != "null"]
-        lang = helper("lang", loc[0] if loc else "en").strip() or "en"
+        # An update keeps the hadith language chosen on the TV (Prayer Times > Settings).
+        chosen = re.search(r"\bhadith_lang=(en|bn|ur|ar|id|tr|fr)\b", tv(
+            host, "content query --uri content://com.majnioui.tv.prayer.homeline/hadith_lang 2>/dev/null; true")) if installed else None
+        lang = chosen.group(1) if chosen else helper("lang", loc[0] if loc else "en").strip() or "en"
         return {"who": " ".join(dict.fromkeys(who)), "matches": matches, "installed": installed, "gtv": gtv,
                 "lang": lang}
 

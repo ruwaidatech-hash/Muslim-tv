@@ -19,8 +19,8 @@ with the zip and the phone app.
   internet is down.
 - A simpler Prayer Times menu: your city, whose rules the times follow (picked for your city, with the Asr that goes
   with them), the hadith language, the azan voices and a test azan.
-- The hadith language picked in the setup is used for the pictures and for the Prayer Times page; the page's can be
-  changed from the TV.
+- One hadith language everywhere: the one picked in the setup is used for the home-screen pictures and the Prayer Times
+  page, and changing it on the TV (Prayer Times > Settings > Hadith language) changes both. The phone app remembers it.
 - Calendar with the Hijri date and public holidays for many countries; Weather.
 - The setup shows its version and says when a newer one is out. Each version unzips into its own folder.
 - The phone app: the pairing code, IP address and Port in separate boxes (the IP and Port fill in by themselves),

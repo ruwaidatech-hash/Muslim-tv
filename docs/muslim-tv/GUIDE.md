@@ -80,7 +80,7 @@ Answer four short questions:
 | Question | What to do |
 |---|---|
 | **Your city** | Tap **Use this phone's location**, or type your city and tap it in the list. This sets the prayer times and the Islamic date. |
-| **Hadith** | Choose the language for the hadith shown on the home screen. |
+| **Hadith** | Choose the language for the hadith. You can change it later on the TV: **Prayer Times**, then **Settings**, then **Hadith language**. |
 | **Calendar** | Choose **Yes** to add a calendar with Islamic days and holidays. |
 | **Unused apps** | They are switched off, not deleted. Tap **Choose which apps to keep** if you want any of them. |
 
@@ -124,6 +124,7 @@ want to do:
 | Change the azan voice | Open **Prayer Times**, choose the **Settings** button at the top right, then **Azan voices**. Press **OK** to listen and **OK** again to choose. While it plays, **◀ ▶** skip back or forward 15 seconds. |
 | Stop the azan | Press any button except volume and ◀ ▶. |
 | Skip ahead in the azan | Press **▶** (or **◀** to go back) while it plays. |
+| Change the hadith language | Open **Prayer Times**, choose **Settings**, then **Hadith language**. The TV redraws the home-screen pictures in it: keep that window open until it says **Done**. |
 | Change your city | Open **Prayer Times**, choose **Settings**, then **Your city**. |
 | Hear the azan now, to check it | Open **Prayer Times** and choose the **Test azan** button at the top right. Choose it again to stop. |
 

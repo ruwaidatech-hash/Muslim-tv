@@ -89,12 +89,18 @@ so most families never need to change anything.
 |---|---|
 | **Your city** | Type your city to get its prayer times. |
 | **Prayer times follow** | Whose rules the times use. It is picked for your city's country (Karachi for Bangladesh and Pakistan, ISNA for Canada and the US, Muslim World League in most of Europe…). Change it only if your masjid uses another. The Asr time goes with it: Karachi gives the later Hanafi Asr. |
-| **Hadith language** | The language of the hadith on the Prayer Times page: English, Bangla, Urdu, Arabic, Indonesian, Turkish or French. It starts with the one you picked in the setup. |
+| **Hadith language** | The language of the hadith everywhere, on the Prayer Times page and in the home-screen pictures: English, Bangla, Urdu, Arabic, Indonesian, Turkish or French. It starts with the one you picked in the setup. |
 | **Azan voices** | A voice for Fajr, one for the rest, or one for each prayer, and the azan volume. |
 | **Test the azan in 1 minute** | Plays the azan a minute later, so you can check it over Netflix, YouTube or a TV channel. |
 
 <p align="center">
   <img src="docs/muslim-tv/prayer-settings.jpg" alt="Three Prayer Times settings boxes: the menu with Your city, Prayer times follow, Hadith language, Azan voices and Test the azan; the list of prayer-time rules with the one picked for the city ticked; and the list of hadith languages." width="900">
+</p>
+
+Change the hadith language once, and the home screen follows: the TV redraws its hadith pictures in it.
+
+<p align="center">
+  <img src="docs/muslim-tv/hadith-language.jpg" alt="Left: Prayer Times counting the hadith pictures as it redraws them in Bangla. Right: one of the new pictures, the Arabic with its meaning in Bangla." width="900">
 </p>
 
 ## Or set it up from an Android phone
@@ -158,7 +164,7 @@ Your TV is back exactly as it was.
 | Mac or Linux? | Use the guide for those: [muslim-tv/SETUP.md](muslim-tv/SETUP.md). |
 | The phone app says it could not find the TV | Some Wi-Fi routers hide the TV from the phone. Type the **IP address & Port** the TV shows under the pairing code into the second box and press **Connect** again. After the code is accepted, the phone finds the TV's connection by itself, which can take up to 3 minutes on such Wi-Fi. |
 | Can I set it up from my phone? | Yes, from an Android phone: see [Or set it up from an Android phone](#or-set-it-up-from-an-android-phone). Not from an iPhone. |
-| How do I get the hadith in Bangla (or another language)? | On the TV, in Prayer Times choose **Settings → Hadith language**. For the hadith pictures, run the setup again, pick the language and choose **Update**. |
+| How do I get the hadith in Bangla (or another language)? | On the TV, in Prayer Times choose **Settings → Hadith language**. The Prayer Times page changes at once, and the TV redraws the home-screen pictures while you wait. |
 
 ## For developers
 

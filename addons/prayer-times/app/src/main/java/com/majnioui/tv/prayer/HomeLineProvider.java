@@ -41,6 +41,13 @@ public class HomeLineProvider extends ContentProvider {
 
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) {
+        // The setup apps ask which hadith language was chosen here, so an update keeps it.
+        if ("/hadith_lang".equals(uri.getPath())) {
+            MatrixCursor lang = new MatrixCursor(new String[] {"hadith_lang"});
+            String chosen = getContext() == null ? "" : Choices.hadithLang(getContext());
+            if (!chosen.isEmpty()) lang.addRow(new Object[] {chosen});
+            return lang;
+        }
         MatrixCursor out = new MatrixCursor(COLUMNS);
         Context ctx = getContext();
         if (ctx == null || !ctx.getResources().getBoolean(R.bool.home_line)) return out;

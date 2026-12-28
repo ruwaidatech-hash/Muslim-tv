@@ -42,6 +42,8 @@ public final class Setup {
     /** What the phone found on the TV before asking anything. */
     public static final class About {
         public String model = "", brand = "", sdk = "", locale = "";
+        /** The hadith language chosen on a TV that already has Muslim TV, or null. */
+        public String hadithLang;
         public boolean hasLauncherX;
         public boolean hasMuslimTv;
         /** Android TV or Google TV: the TV build characteristic, or the leanback (TV interface) feature. */
@@ -84,6 +86,7 @@ public final class Setup {
         a.locale = first(tv.sh("settings get system system_locales; getprop persist.sys.locale"));
         a.hasLauncherX = Install.has(tv.sh("pm list packages -e " + Install.LAUNCHERX), "package:" + Install.LAUNCHERX);
         a.hasMuslimTv = Install.has(tv.sh("pm list packages " + Install.APP), "package:" + Install.APP);
+        if (a.hasMuslimTv) a.hadithLang = Lists.chosenLang(tv.sh("content query --uri content://" + Install.PRAYER + ".homeline/hadith_lang 2>/dev/null"));
         String device = first(tv.sh("getprop ro.product.device"));
         a.isTv = first(tv.sh("getprop ro.build.characteristics")).contains("tv");
         if (!a.isTv) a.isTv = tv.sh("pm has-feature android.software.leanback; true").contains("true");

@@ -239,7 +239,63 @@ public class MainActivity extends Activity {
         String lang = intent == null ? null : intent.getStringExtra("hadith_lang");
         if (lang == null || !lang.matches("en|bn|ur|id|in|tr|fr|ar")) return false;
         Choices.setHadithLang(this, lang);
+        // The setup app has just drawn the home-screen pictures in this language.
+        Choices.setHomePicturesLang(this, HomePictures.drawnIn(lang));
         return true;
+    }
+
+    private boolean redrawing;
+
+    /**
+     * After a change of hadith language: the home-screen pictures follow it. Drawn here, with a window that counts
+     * them; if Prayer Times is closed half-way, the next visit finishes it. Without the home screen's permission
+     * (an older Muslim TV home screen), it says how to change them from the phone.
+     */
+    private void followHomePictures(boolean afterChoice) {
+        if (redrawing) return;
+        String lang = HomePictures.drawnIn(Choices.hadithLang(this));
+        if (lang.equals(Choices.homePicturesLang(this))) return;
+        String name = langName(lang);
+        if (!HomePictures.canChange(this)) {
+            if (afterChoice && getPackageManager().resolveContentProvider(HomePictures.WALLPAPERS.getAuthority(), 0) != null) {
+                new android.app.AlertDialog.Builder(this).setMessage(getString(R.string.home_pictures_need_phone, name))
+                        .setPositiveButton(android.R.string.ok, null).show();
+            }
+            return;
+        }
+        if (!afterChoice && !HomePictures.behind(this)) return;
+        redrawing = true;
+        TextView text = new TextView(this);
+        text.setTextSize(18);
+        text.setPadding(dp(24), dp(16), dp(24), dp(8));
+        text.setText(getString(R.string.home_pictures_progress, name, 0, 0));
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this).setTitle(R.string.home_pictures_title)
+                .setView(text).setCancelable(false).show();
+        new Thread(() -> {
+            String done;
+            try {
+                HomePictures.redraw(getApplicationContext(), lang,
+                        (n, total) -> runOnUiThread(() -> text.setText(getString(R.string.home_pictures_progress, name, n, total))));
+                done = getString(R.string.home_pictures_done, name);
+            } catch (Exception | OutOfMemoryError e) {
+                android.util.Log.w("PrayerTimes", "home pictures not changed", e);
+                done = getString(R.string.home_pictures_failed);
+            }
+            String message = done;
+            runOnUiThread(() -> {
+                redrawing = false;
+                if (isFinishing() || isDestroyed()) return;
+                dialog.dismiss();
+                new android.app.AlertDialog.Builder(this).setMessage(message).setPositiveButton(android.R.string.ok, null).show();
+            });
+        }, "home-pictures").start();
+    }
+
+    private String langName(String lang) {
+        for (int i = 0; i < Choices.HADITH_LANGS.length; i++) {
+            if (Choices.HADITH_LANGS[i].equals(lang)) return Choices.HADITH_LANG_NAMES[i];
+        }
+        return lang;
     }
 
     /** One hadith a day from res/values/hadith.xml, in the language chosen in settings, else the TV's. */
@@ -283,6 +339,8 @@ public class MainActivity extends Activity {
         placeView.setText(here.name.toUpperCase(Locale.getDefault()));
         load();
         main.postDelayed(tick, MINUTE_MS);
+        // Finishes a change of home-screen pictures that was cut short.
+        followHomePictures(false);
 
     }
 
@@ -407,6 +465,7 @@ public class MainActivity extends Activity {
                     Choices.setHadithLang(this, Choices.HADITH_LANGS[which]);
                     d.dismiss();
                     showHadith();
+                    followHomePictures(true);
                 })
                 .show();
     }

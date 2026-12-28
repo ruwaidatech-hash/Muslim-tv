@@ -90,4 +90,13 @@ public class ChoicesTest {
         assertEquals("", PrayerScheduler.highLatitude(23.8));                              // Dhaka
         assertEquals("", PrayerScheduler.highLatitude(-33.9));                             // Sydney
     }
+
+    @Test
+    public void homePicturesFollowTheHadithLanguage() {
+        org.junit.Assert.assertEquals("bn", Choices.pictureLang("bn", "en"));
+        org.junit.Assert.assertEquals("tr", Choices.pictureLang("", "tr"));
+        org.junit.Assert.assertEquals("id", Choices.pictureLang("", "in"));
+        org.junit.Assert.assertEquals("en", Choices.pictureLang("", "de"));
+        org.junit.Assert.assertEquals("en", Choices.pictureLang(null, "en"));
+    }
 }

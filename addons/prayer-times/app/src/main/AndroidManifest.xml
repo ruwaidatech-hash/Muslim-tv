@@ -5,6 +5,13 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Defined by the Muslim TV home screen (com.gathin.tvhome) and granted only to apps signed with the same key:
+         lets a change of hadith language redraw the home-screen hadith pictures. -->
+    <uses-permission android:name="com.gathin.tvhome.permission.WRITE_WALLPAPERS" />
+
+    <queries>
+        <provider android:authorities="com.gathin.tvhome.theme" />
+    </queries>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />

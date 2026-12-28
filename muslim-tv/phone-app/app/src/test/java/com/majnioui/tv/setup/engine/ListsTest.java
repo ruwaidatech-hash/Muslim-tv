@@ -46,4 +46,13 @@ public class ListsTest {
         assertEquals("en", Lists.lang("en-CA"));
         assertEquals("en", Lists.lang(""));
     }
+
+    @Test
+    public void readsTheHadithLanguageChosenOnTheTv() {
+        org.junit.Assert.assertEquals("bn", Lists.chosenLang("Row: 0 hadith_lang=bn\r\n"));
+        org.junit.Assert.assertNull(Lists.chosenLang("No result found."));
+        org.junit.Assert.assertNull(Lists.chosenLang("Row: 0 hadith_lang=xx"));
+        org.junit.Assert.assertNull(Lists.chosenLang("Row: 0 name=Fajr, time=06:23"));
+        org.junit.Assert.assertNull(Lists.chosenLang(null));
+    }
 }

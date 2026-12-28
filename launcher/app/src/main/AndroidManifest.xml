@@ -7,6 +7,12 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
+    <!-- Lets a companion app signed with this launcher's own key change the wallpaper collection through
+         ThemeProvider (for example a module that redraws its pictures in another language). Apps signed
+         with any other key cannot hold it, so nothing changes for anyone else. -->
+    <permission android:name="${applicationId}.permission.WRITE_WALLPAPERS"
+        android:protectionLevel="signature" />
+
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Needed since Android 10 to read the Wi-Fi network name for the network pill. Never requested at
@@ -223,7 +229,10 @@
             android:name=".ThemeProvider"
             android:authorities="${applicationId}.theme"
             android:exported="true"
-            android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+            android:permission="android.permission.WRITE_SECURE_SETTINGS">
+            <path-permission android:pathPrefix="/wallpapers"
+                android:writePermission="${applicationId}.permission.WRITE_WALLPAPERS" />
+        </provider>
 
         <!-- The remote's Input button (KEYCODE_TV or KEYCODE_TV_INPUT) opens the input switcher, and input_key_keycodes and
          app_keys (config.xml or a theme) bring back other remote buttons; see InputKeyService. -->

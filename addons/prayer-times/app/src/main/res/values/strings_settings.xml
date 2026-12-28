@@ -11,8 +11,13 @@
     <string name="choice_picked">%1$s, picked for your city</string>
     <string name="with_hanafi_asr">%1$s · Hanafi Asr</string>
     <string name="setting_hadith_lang">Hadith language: %1$s</string>
-    <string name="setting_hadith_lang_title">Which language for the hadith on this page?</string>
-    <string name="setting_hadith_lang_help">The Arabic hadith pictures on the home screen keep the language picked in the setup app.</string>
+    <string name="setting_hadith_lang_title">Which language for the hadith?</string>
+    <string name="setting_hadith_lang_help">Used on this page and in the hadith pictures on the home screen.</string>
+    <string name="home_pictures_title">Changing the home screen</string>
+    <string name="home_pictures_progress">Drawing the hadith pictures in %1$s: %2$d of %3$d. Keep this open, it takes about a minute.</string>
+    <string name="home_pictures_done">Done. The home screen now shows the hadith in %1$s.</string>
+    <string name="home_pictures_failed">The home-screen pictures could not be changed. Open Muslim TV Setup on your phone and choose Update Muslim TV.</string>
+    <string name="home_pictures_need_phone">This page now shows %1$s. To change the home-screen pictures too, open Muslim TV Setup on your phone once and choose Update Muslim TV.</string>
     <string name="hadith_lang_tv">Same as the TV</string>
     <string name="zone_warning">The TV\'s time zone is not %1$s: set it in TV Settings</string>
     <string name="setting_voices">Azan voices</string>

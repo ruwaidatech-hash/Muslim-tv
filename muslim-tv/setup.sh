@@ -241,11 +241,14 @@ if [ "$FROM" -le 3 ]; then
   if [ -z "${HADITH_LANG:-}" ]; then
     loc=$(tv "settings get system system_locales; getprop persist.sys.locale" | grep -v '^null$' | grep -v '^$' | head -n 1 || true)
     guess=$("$PY" -I muslim-tv/setup_helper.py lang "${loc:-en}")
+    # A TV that already has Prayer Times keeps the language chosen there.
+    chosen=$(tv "content query --uri content://com.majnioui.tv.prayer.homeline/hadith_lang 2>/dev/null; true" | tr -d '\r' | sed -nE 's/.*hadith_lang=(en|bn|ur|ar|id|tr|fr)$/\1/p' | head -n 1 || true)
+    [ -n "$chosen" ] && guess=$chosen
     say
     say "Hadith pictures: the Arabic, with its meaning in"
     say "  en English   bn বাংলা (Bangla)   ur اردو (Urdu)   id Bahasa Indonesia   tr Türkçe   fr Français   ar العربية only"
     while :; do
-      ask HADITH_LANG "Which? (the TV's language gives: $guess)" "$guess"
+      ask HADITH_LANG "Which? (Enter for: $guess)" "$guess"
       case "$HADITH_LANG" in en|bn|ur|id|tr|fr|ar) break ;; *) HADITH_LANG="" ;; esac
     done
   fi

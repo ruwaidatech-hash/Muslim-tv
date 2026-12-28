@@ -27,6 +27,15 @@ final class KnownTv {
         prefs(c).edit().putString("host", host).putString("net", net).apply();
     }
 
+    /** The hadith language picked last time, so an update keeps it; null before the first setup. */
+    static String hadithLang(Context c) {
+        return prefs(c).getString("hadith_lang", null);
+    }
+
+    static void saveHadithLang(Context c, String lang) {
+        prefs(c).edit().putString("hadith_lang", lang).apply();
+    }
+
     /** The saved TV's IP address when the phone is on the same network as then, else null. */
     static String here(Context c) {
         SharedPreferences p = prefs(c);

@@ -180,6 +180,12 @@ public final class Lists {
         return out;
     }
 
+    /** The language in Prayer Times' answer ("Row: 0 hadith_lang=bn"), or null: none chosen, or an older version. */
+    public static String chosenLang(String answer) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\bhadith_lang=(en|bn|ur|ar|id|tr|fr)\\b").matcher(answer == null ? "" : answer);
+        return m.find() ? m.group(1) : null;
+    }
+
     /** The hadith language for a TV locale (setup_helper.lang): bn-BD gives bn; anything unknown gives en. */
     public static String lang(String locale) {
         String first = (locale == null || locale.trim().isEmpty() ? "en" : locale.trim().toLowerCase(Locale.ROOT))

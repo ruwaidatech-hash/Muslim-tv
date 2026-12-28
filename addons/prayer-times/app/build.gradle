@@ -34,3 +34,19 @@ dependencies {
     // Test only (never in the APK): plain JVM tests, src/test.
     testImplementation 'junit:junit:4.13.2'
 }
+
+// The hadith pictures' backgrounds, fonts and texts, from muslim-tv/hadith (the same ones the phone app draws with),
+// gathered at build time so a change of hadith language can redraw the home-screen pictures on the TV.
+def art = layout.buildDirectory.dir('art')
+def gatherArt = tasks.register('gatherHadithArt', Sync) {
+    into art
+    from(rootProject.file('../../muslim-tv/hadith')) {
+        include 'hadith.json', 'backgrounds/*.jpg', 'fonts/*.ttf', 'fonts/OFL.txt'
+        into 'art'
+    }
+    from(rootProject.file('../../launcher/app/src/main/res/font')) { include 'outfit.ttf'; into 'art/fonts' }
+}
+android.sourceSets.main.assets.srcDirs += [art.get().asFile]
+tasks.matching { it.name ==~ /merge.*Assets|generate.*Assets|package.*Assets|.*[Ll]int.*/ }.configureEach {
+    dependsOn gatherArt
+}
