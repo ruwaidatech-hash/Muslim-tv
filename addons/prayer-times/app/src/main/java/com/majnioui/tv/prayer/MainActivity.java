@@ -92,6 +92,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         takeHadithLang(getIntent());
+        takePlace(getIntent());
         font = getResources().getFont(R.font.outfit);
         accent = getColor(R.color.accent);
         soft = blend(accent, 0xFFFFFFFF, 0.55f);
@@ -194,6 +195,19 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         if (takeHadithLang(intent) && hadithText != null) showHadith();
+        takePlace(intent);
+    }
+
+    /**
+     * The phone setup sends the city picked on the phone (city_lat, city_lon, city_cc, city_name), so the TV
+     * does not ask again. The city can still be changed here. onResume, which follows, loads its times.
+     */
+    private void takePlace(android.content.Intent intent) {
+        Place p = intent == null ? null : Place.fromSetup(intent.getStringExtra("city_lat"),
+                intent.getStringExtra("city_lon"), intent.getStringExtra("city_cc"), intent.getStringExtra("city_name"));
+        if (p == null) return;
+        Place.setManual(this, p);
+        HomeWeather.clear(this);
     }
 
     /** The setup sends the hadith language picked for the pictures, so this page shows the same one. */
@@ -208,7 +222,8 @@ public class MainActivity extends Activity {
     private void showHadith() {
         String[] all;
         String lang = Choices.hadithLang(this);
-        switch (lang.isEmpty() ? Locale.getDefault().getLanguage() : lang) {
+        String shown = lang.isEmpty() ? Locale.getDefault().getLanguage() : lang;
+        switch (shown) {
             case "ar": all = getResources().getStringArray(R.array.hadith_ar); break;
             case "in": case "id": all = getResources().getStringArray(R.array.hadith_in); break;
             case "bn": all = getResources().getStringArray(R.array.hadith_bn); break;
@@ -221,7 +236,11 @@ public class MainActivity extends Activity {
         if (all.length == 0) return;
         int i = Calendar.getInstance().get(Calendar.DAY_OF_YEAR) % all.length;
         hadithText.setText("\u201C" + all[i] + "\u201D");
-        hadithSource.setText(i < from.length ? "\u2014 " + from[i] : "");
+        hadithSource.setText(i < from.length ? "\u2014 " + HadithSource.in(shown, from[i]) : "");
+        // Bangla, Urdu and Arabic carry marks above and below the letters: give them their own room between lines.
+        boolean tall = HadithSource.tall(shown);
+        hadithText.setIncludeFontPadding(tall);
+        hadithText.setLineSpacing(0, tall ? 1.15f : 1.25f);
     }
 
     @Override

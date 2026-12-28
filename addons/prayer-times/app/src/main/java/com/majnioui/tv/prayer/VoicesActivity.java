@@ -209,7 +209,8 @@ public class VoicesActivity extends Activity {
         if (at >= 0) t.setSpan(new ForegroundColorSpan(GOLD), at, at + name.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         title.setText(t);
 
-        String[][] voices = Voices.list(s);
+        String[][] voices = Voices.list(s, getString(R.string.voices_group_fajr), getString(R.string.voices_group_regular),
+                getString(R.string.voices_group_shia));
         shown = new String[voices.length + 1][];
         shown[0] = new String[] {null, getString(isOnePrayer(s) ? R.string.voice_same : R.string.voice_built_in)};
         System.arraycopy(voices, 0, shown, 1, voices.length);
@@ -220,6 +221,15 @@ public class VoicesActivity extends Activity {
         View last = null;
         for (int i = 0; i < shown.length; i++) {
             final int vi = i;
+            if (Voices.heading(shown[i])) {
+                // A group's heading: not focusable, so the remote moves past it.
+                TextView h = text(13, 600, GOLD);
+                h.setText(shown[i][1].toUpperCase(java.util.Locale.getDefault()));
+                h.setLetterSpacing(0.12f);
+                h.setPadding(dp(14), dp(i == 1 ? 4 : 14), 0, dp(6));
+                voiceList.addView(h, new LinearLayout.LayoutParams(-1, -2));
+                continue;
+            }
             LinearLayout wrap = new LinearLayout(this);
             wrap.setOrientation(LinearLayout.VERTICAL);
             wrap.setFocusable(true);
@@ -252,6 +262,14 @@ public class VoicesActivity extends Activity {
             wrap.addView(bar, bl);
             wrap.setOnFocusChangeListener((v, has) -> updateStates());
             wrap.setOnClickListener(v -> press(vi));
+            // While a voice plays, Right and Left move it on or back, so a long azan can be heard to its end.
+            wrap.setOnKeyListener((v, code, e) -> {
+                if (e.getAction() != KeyEvent.ACTION_DOWN || vi == 0 || !shown[vi][0].equals(Voices.previewing())) return false;
+                int by = code == KeyEvent.KEYCODE_DPAD_RIGHT ? Voices.SKIP_MS : code == KeyEvent.KEYCODE_DPAD_LEFT ? -Voices.SKIP_MS : 0;
+                if (by == 0 || !Voices.seekPreview(by)) return false;
+                updateStates();
+                return true;
+            });
             voiceIcon[i] = icon;
             voiceState[i] = st;
             voiceProgress[i] = fill;
@@ -269,13 +287,14 @@ public class VoicesActivity extends Activity {
     }
 
     private void focusVoices() {
-        if (voiceList.getChildCount() > 0) voiceList.getChildAt(Math.max(0, chosenIndex())).requestFocus();
+        if (voiceList.getChildCount() > 0) voiceList.getChildAt(Math.max(0, chosenIndex())).requestFocus();  // 0 is never a heading
     }
 
     /** The line of the voice the slot plays now. */
     private int chosenIndex() {
         String now = Voices.chosen(this, Voices.SLOTS[slot]);
         if (now == null) return 0;
+        if ("fajr-2".equals(now)) now = "fajr";
         for (int i = 1; i < shown.length; i++) if (now.equals(shown[i][0])) return i;
         return 0;
     }
@@ -321,6 +340,7 @@ public class VoicesActivity extends Activity {
         int[] at = Voices.previewProgress();
         int chosen = chosenIndex();
         for (int i = 0; i < shown.length; i++) {
+            if (Voices.heading(shown[i])) continue;
             View wrap = voiceList.getChildAt(i);
             boolean focus = wrap.hasFocus() || wrap.isFocused();
             boolean play = i > 0 && shown[i][0].equals(playing);

@@ -4,8 +4,7 @@
 
 | Voice | File | Length |
 |---|---|---|
-| Azan fajr (the default) | `fajr.mp3` | 3 min 9 s |
-| Fajr adhan, a second voice | `fajr-2.mp3` | 3 min 11 s |
+| Fajr adhan (the default) | `fajr.mp3` | 3 min 11 s |
 | Sheikh Mishary Rashid Alafasy | `fajr-mishary-alafasy.mp3` | 3 min 4 s |
 | Sheikh Abdul Wali Al-Arkani | `fajr-abdul-wali-al-arkani.mp3` | 2 min 39 s |
 

@@ -71,6 +71,22 @@ public final class Place {
         return prefs(ctx).getBoolean("manual", false);
     }
 
+    /** A city sent by the setup, or null when a value is missing or out of range. */
+    static Place fromSetup(String lat, String lon, String cc, String name) {
+        if (lat == null || lon == null || name == null || name.trim().isEmpty() || name.length() > 120) return null;
+        double la, lo;
+        try {
+            la = Double.parseDouble(lat);
+            lo = Double.parseDouble(lon);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        if (Double.isNaN(la) || Double.isNaN(lo) || la < -90 || la > 90 || lo < -180 || lo > 180) return null;
+        String c = cc == null ? "" : cc.trim().toUpperCase(java.util.Locale.ROOT);
+        if (!c.matches("[A-Z]{2}")) c = "";
+        return new Place(la, lo, name.trim(), "manual", c);
+    }
+
     public static void setManual(Context ctx, Place place) {
         prefs(ctx).edit().putBoolean("manual", true).putFloat("m_lat", (float) place.lat)
                 .putFloat("m_lon", (float) place.lon).putString("m_name", place.name)

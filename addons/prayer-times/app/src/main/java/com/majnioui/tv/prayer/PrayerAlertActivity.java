@@ -367,8 +367,13 @@ public class PrayerAlertActivity extends Activity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        // Volume keys only change the volume; any other key stops the azan and closes the card.
+        // Volume keys only change the volume; Left and Right skip; any other key stops the azan and closes the card.
         if (volumeKey(keyCode)) return super.onKeyDown(keyCode, event);
+        // Right and Left move the azan on or back by 15 seconds; it keeps playing.
+        if (azanMode && (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT || keyCode == KeyEvent.KEYCODE_DPAD_LEFT)
+                && AzanService.seek(keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ? Voices.SKIP_MS : -Voices.SKIP_MS)) {
+            return true;
+        }
         if (azanMode) AzanService.stop(this);
         finish();
         return super.onKeyDown(keyCode, event);

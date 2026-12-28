@@ -23,3 +23,14 @@ with the zip and the phone app.
   changed from the TV.
 - Calendar with the Hijri date and public holidays for many countries; Weather.
 - The setup shows its version and says when a newer one is out. Each version unzips into its own folder.
+- The phone app: the pairing code, IP address and Port in separate boxes (the IP and Port fill in by themselves),
+  the TV remembered for next time, and the questions grouped as City, Hadith, Calendar and Unused apps. The city comes
+  from the phone's location or a search, and sets the prayer times and the Islamic date (a day after Saudi Arabia in
+  Bangladesh, Pakistan and India). A TV that already has Muslim TV gets three clear choices: Update Muslim TV,
+  Choose my apps again, or Remove Muslim TV. Fixed: the end of the setup stopped with a "Syntax error in regexp" on phones.
+- The hadith source is in the hadith's language (Bangla "সহীহ বুখারী ৪৫০", Urdu, Arabic…), and Bangla and Urdu lines no
+  longer clip.
+- Azan voices in groups (Fajr, regular, Shia), A to Z, with "Fajr adhan (default)" as the built-in Fajr voice.
+  ◀ ▶ skip 15 seconds while a voice is tried and while the azan plays.
+- The Calendar tile says "Calendar" under its picture.
+- A [step-by-step guide](../docs/muslim-tv/GUIDE.md) with pictures, also as a PDF on the release.

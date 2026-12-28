@@ -149,7 +149,7 @@ final class Install {
     }
 
     /** muslim-tv/install-addons.sh with PREBUILT. apks: folder name to APK bytes (prayer-times, calendar, weather). */
-    static void addons(Tv tv, Map<String, byte[]> apks, boolean calendar, String hadithLang, Progress log)
+    static void addons(Tv tv, Map<String, byte[]> apks, boolean calendar, String hadithLang, City city, Progress log)
             throws IOException {
         Map<String, String> pkgs = new LinkedHashMap<>();
         pkgs.put("prayer-times", PRAYER);
@@ -170,7 +170,9 @@ final class Install {
         tv.sh("cmd deviceidle whitelist +" + PRAYER);
         // Prayer Times' own page takes the hadith language picked for the pictures.
         boolean langOk = hadithLang != null && hadithLang.matches("en|bn|ur|id|tr|fr|ar");
-        tv.sh("am start -n " + PRAYER + "/.MainActivity" + (langOk ? " --es hadith_lang " + hadithLang : ""));
+        // -S: a Prayer Times page still open from before would only come to the front and miss the new extras.
+        tv.sh("am start -S -n " + PRAYER + "/.MainActivity" + (langOk ? " --es hadith_lang " + hadithLang : "")
+                + (city == null ? "" : city.extras()));
     }
 
     // ---- the theme (tools/theme.sh) ----
@@ -263,7 +265,7 @@ final class Install {
             String[] binds = block.split("(?m)^\\s*\\* IntentBindRecord\\{");
             for (int i = 1; i < binds.length; i++) {
                 String binding = binds[i].split("All Connections:", 2)[0];
-                Matcher in = Pattern.compile("(?m)^\\s*intent=\\{([^}\\n]*)}").matcher(binding);
+                Matcher in = Pattern.compile("(?m)^\\s*intent=\\{([^}\\n]*)\\}").matcher(binding);
                 if (!in.find()) continue;
                 Matcher cmp = Pattern.compile("\\bcmp=([A-Za-z0-9_.$]+/[A-Za-z0-9_.$]+)").matcher(in.group(1));
                 Matcher act = Pattern.compile("\\bact=(\\S+)").matcher(in.group(1));
@@ -271,7 +273,7 @@ final class Install {
                         && (!act.find() || act.group(1).equals("android.accessibilityservice.AccessibilityService"))
                         && Pattern.compile("(?m)^\\s*binder=(?!null(?:\\s|$))\\S+").matcher(binding).find()
                         && binding.contains("requested=true received=true hasBound=true")
-                        && Pattern.compile("Client AppBindRecord\\{[^\\n]*ProcessRecord\\{[^}\\n]*:system/1000}").matcher(binding).find()) {
+                        && Pattern.compile("Client AppBindRecord\\{[^\\n]*ProcessRecord\\{[^}\\n]*:system/1000\\}").matcher(binding).find()) {
                     found.addAll(components(h.group(2)).keySet());
                     break;
                 }

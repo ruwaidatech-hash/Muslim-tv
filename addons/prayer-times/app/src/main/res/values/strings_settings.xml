@@ -38,7 +38,10 @@
     <!-- The azan voices screen: prayers on the left, voices on the right, the volume below. -->
     <string name="voices_each">EACH PRAYER</string>
     <string name="voices_for">Voice for %1$s</string>
-    <string name="voices_hint">OK to listen · OK again to choose · ◀ back to the prayers</string>
+    <string name="voices_hint">OK to listen · OK again to choose · ◀ ▶ skip 15 s while it plays</string>
+    <string name="voices_group_fajr">Fajr azan</string>
+    <string name="voices_group_regular">Regular azan</string>
+    <string name="voices_group_shia">Shia azan</string>
     <string name="voices_loading">Loading…</string>
     <string name="voices_choose_now">OK to choose</string>
     <string name="voices_volume">Azan volume</string>

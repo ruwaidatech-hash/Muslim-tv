@@ -81,4 +81,13 @@ public class AddressTest {
         assertEquals(12, q[q.length - 3]);
         assertEquals((byte) 0x80, q[q.length - 2]);
     }
+
+    @Test
+    public void ipProblems() {
+        org.junit.Assert.assertNull(Address.ipProblem("192.168.1.50"));
+        org.junit.Assert.assertTrue(Address.ipProblem("192.168.1.256").contains("0 to 255"));
+        org.junit.Assert.assertTrue(Address.ipProblem("10.0.0").contains("4 numbers"));
+        org.junit.Assert.assertTrue(Address.ipProblem("192.168.1.50.3").contains("4 numbers"));
+        org.junit.Assert.assertTrue(Address.ipProblem("10..0.2").contains("4 numbers"));
+    }
 }

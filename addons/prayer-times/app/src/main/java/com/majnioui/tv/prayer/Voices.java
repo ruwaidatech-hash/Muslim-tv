@@ -26,19 +26,21 @@ final class Voices {
     private static final String TAG = "Voices";
     private static final String PREFS = "voices";
 
-    /** {file name without .mp3, label}. Fajr voices have the Fajr words; a Shia azan plays at all five. */
+    /**
+     * {file name without .mp3, label}, A to Z in each group. Fajr voices have the Fajr words ("as-salatu khayrun
+     * min an-nawm"), so they play at Fajr only; a Shia azan plays at all five.
+     */
     static final String[][] FAJR = {
-            {"fajr", "Azan fajr"}, {"fajr-2", "Fajr adhan, a second voice"},
-            {"fajr-mishary-alafasy", "Sheikh Mishary Rashid Alafasy"},
-            {"fajr-abdul-wali-al-arkani", "Sheikh Abdul Wali Al-Arkani"}};
+            {"fajr", "Fajr adhan (default)"}, {"fajr-abdul-wali-al-arkani", "Sheikh Abdul Wali Al-Arkani"},
+            {"fajr-mishary-alafasy", "Sheikh Mishary Rashid Alafasy"}};
     static final String[][] REGULAR = {
-            {"regular", "Regular azan"}, {"sunni-abdul-basit", "Abdul Basit"},
-            {"sunni-abdul-ghaffar", "Abdul Ghaffar"}, {"sunni-abdul-hakam", "Abdul Hakam"},
-            {"sunni-al-hussaini", "Al-Hussaini"}, {"sunni-alaqsa", "Al-Aqsa adhan"}, {"sunni-bakir-bash", "Bakir Bash"},
-            {"sunni-egypt", "Egypt adhan"}, {"sunni-hafez", "Hafez"}, {"sunni-hafiz-murad", "Hafiz Murad"},
-            {"sunni-halab", "Halab (Aleppo) adhan"}, {"sunni-madinah", "Madinah adhan"},
-            {"sunni-makkah", "Makkah adhan"}, {"sunni-minshawi", "Minshawi"}, {"sunni-naghshbandi", "Naghshbandi"},
-            {"sunni-saber", "Saber"}, {"sunni-sharif-doman", "Sharif Doman"}, {"sunni-yusuf-islam", "Yusuf Islam"}};
+            {"sunni-abdul-basit", "Abdul Basit"}, {"sunni-abdul-ghaffar", "Abdul Ghaffar"},
+            {"sunni-abdul-hakam", "Abdul Hakam"}, {"sunni-al-hussaini", "Al-Hussaini"},
+            {"sunni-alaqsa", "Al-Aqsa adhan"}, {"sunni-bakir-bash", "Bakir Bash"}, {"sunni-egypt", "Egypt adhan"},
+            {"sunni-hafez", "Hafez"}, {"sunni-hafiz-murad", "Hafiz Murad"}, {"sunni-halab", "Halab (Aleppo) adhan"},
+            {"sunni-madinah", "Madinah adhan"}, {"sunni-makkah", "Makkah adhan"}, {"sunni-minshawi", "Minshawi"},
+            {"sunni-naghshbandi", "Naghshbandi"}, {"regular", "Regular azan (default)"}, {"sunni-saber", "Saber"},
+            {"sunni-sharif-doman", "Sharif Doman"}, {"sunni-yusuf-islam", "Yusuf Islam"}};
     static final String[][] SHIA = {
             {"shia-aghati", "Aghati (Shia)"}, {"shia-ghalwash", "Ghalwash (Shia)"},
             {"shia-kazem-zadeh", "Kazem Zadeh (Shia)"}, {"shia-moazzen-zadeh", "Moazzen Zadeh (Shia)"},
@@ -46,6 +48,10 @@ final class Voices {
             {"shia-rowhani-nejad", "Rowhani Nejad (Shia)"}, {"shia-salimi", "Salimi (Shia)"},
             {"shia-sharif", "Sharif (Shia)"}, {"shia-sobhdel", "Sobhdel (Shia)"},
             {"shia-tasvieh-chi", "Tasvieh-Chi (Shia)"}, {"shia-tookhi", "Tookhi (Shia)"}};
+    /** A heading line in the list: its "file" starts with this, and it can't be chosen. */
+    static final String HEADING = "#";
+    /** How far Left and Right move the voice playing, in milliseconds. */
+    static final int SKIP_MS = 15000;
 
     interface Done {
         void done(boolean ok);
@@ -62,13 +68,20 @@ final class Voices {
     /** The slots, in the order of the menu. */
     static final String[] SLOTS = {"fajr", "all", "dhuhr", "asr", "maghrib", "isha"};
 
-    /** The voices for a slot: Fajr's own for Fajr, the regular azan for the others; Shia ones last. */
-    static String[][] list(String slot) {
-        String[][] a = "fajr".equals(slot) ? FAJR : REGULAR;
-        String[][] all = new String[a.length + SHIA.length][];
-        System.arraycopy(a, 0, all, 0, a.length);
-        System.arraycopy(SHIA, 0, all, a.length, SHIA.length);
+    /** The voices for a slot, under headings: Fajr's own for Fajr, the regular azan for the others; Shia ones last. */
+    static String[][] list(String slot, String fajrHeading, String regularHeading, String shiaHeading) {
+        boolean fajr = "fajr".equals(slot);
+        String[][] a = fajr ? FAJR : REGULAR;
+        String[][] all = new String[a.length + SHIA.length + 2][];
+        all[0] = new String[] {HEADING, fajr ? fajrHeading : regularHeading};
+        System.arraycopy(a, 0, all, 1, a.length);
+        all[a.length + 1] = new String[] {HEADING, shiaHeading};
+        System.arraycopy(SHIA, 0, all, a.length + 2, SHIA.length);
         return all;
+    }
+
+    static boolean heading(String[] line) {
+        return line[0] != null && line[0].startsWith(HEADING);
     }
 
     private static SharedPreferences prefs(Context c) {
@@ -83,6 +96,7 @@ final class Voices {
     }
 
     static String label(String file) {
+        if ("fajr-2".equals(file)) return FAJR[0][1];  // the second Fajr voice became the default, as "fajr"
         for (String[][] l : new String[][][] {FAJR, REGULAR, SHIA}) {
             for (String[] v : l) if (v[0].equals(file)) return v[1];
         }
@@ -145,6 +159,19 @@ final class Voices {
             return new int[] {mp.getCurrentPosition(), mp.getDuration()};
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    /** Moves the voice being tried by ms (back when negative); false when none is playing. */
+    static boolean seekPreview(int ms) {
+        MediaPlayer mp = preview;
+        if (mp == null || !previewStarted) return false;
+        try {
+            int to = Math.max(0, Math.min(mp.getDuration() - 1000, mp.getCurrentPosition() + ms));
+            mp.seekTo(to);
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 

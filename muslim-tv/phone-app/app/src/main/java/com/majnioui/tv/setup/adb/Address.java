@@ -51,6 +51,19 @@ public final class Address {
         return new Object[] {host.toString(), port};
     }
 
+    /** Why typed is not an IP address the TV could show (in plain words), or null when it is one. */
+    public static String ipProblem(String typed) {
+        String[] parts = typed.trim().split("\\.", -1);
+        if (parts.length != 4) return "an IP address has 4 numbers with dots between them, like 192.168.1.50.";
+        for (String part : parts) {
+            if (!part.matches("\\d{1,3}")) return "an IP address has 4 numbers with dots between them, like 192.168.1.50.";
+            if (Integer.parseInt(part) > 255) {
+                return typed.trim() + " can't be right: each number in an IP address is 0 to 255. Check it on the TV.";
+            }
+        }
+        return null;
+    }
+
     /** The open TCP ports of host between from and to (both included), skipping skip, smallest first. */
     public static List<Integer> openPorts(String host, int from, int to, int skip, int timeoutMs) throws InterruptedException {
         List<Integer> open = Collections.synchronizedList(new ArrayList<>());

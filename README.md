@@ -17,7 +17,7 @@ off. Nothing is deleted from the TV, and it can all be undone.
 | | |
 |---|---|
 | 🕌 **Prayer times on Home** | The next prayer and a countdown, all five times of the day and the weather, on one glass card. |
-| 📢 **The azan** | Plays at each prayer while the TV is on. Choose the voice on the TV: one for Fajr, one for the rest, or a different one for each prayer. |
+| 📢 **The azan** | Plays at each prayer while the TV is on. Choose the voice on the TV (Fajr, regular and Shia voices, A to Z): one for Fajr, one for the rest, or a different one for each prayer. ◀ ▶ skip 15 seconds while it plays. |
 | 📜 **Hadith pictures** | 81 short hadith from Bukhari, Muslim and others, in Arabic with the meaning in English, Bangla, Urdu, Indonesian, Turkish or French. |
 | 🌙 **Hijri date and Calendar** | The Hijri date under today's date. A full-month Calendar with Ramadan, Eid and the Islamic days, plus your country's holidays. |
 | 📶 **Works without internet** | If the internet is down, the TV works the prayer times out itself, and the azan still plays. |
@@ -73,7 +73,7 @@ You need a Windows computer on the same Wi-Fi as the TV, and the TV's remote. No
 </p>
 
 <p align="center">
-  <img src="docs/muslim-tv/azan-voices.jpg" alt="The Azan voices screen: the prayers on the left with the voice each plays, the voices for the chosen prayer on the right with the one playing outlined in gold, and the azan volume at the bottom." width="800">
+  <img src="docs/muslim-tv/azan-voices.jpg" alt="The Azan voices screen: the prayers on the left, and for Fajr the Fajr voices A to Z under a Fajr azan heading, with Fajr adhan (default) playing at 1:01 of 3:08, and the azan volume at the bottom." width="800">
 </p>
 
 <p align="center">
@@ -99,23 +99,27 @@ so most families never need to change anything.
 
 ## Or set it up from an Android phone
 
-**Muslim TV Setup for phones** does the same as the Windows app, over the TV's **Wireless debugging**: no computer,
-no cable. Android phones only (Android 8 or newer); it does not work on an iPhone.
+**Muslim TV Setup for phones** does the same as the Windows app, with no computer and no cable. Android phones only
+(Android 8 or newer); it does not work on an iPhone.
+
+> **New to this? Follow the [step-by-step guide with pictures](docs/muslim-tv/GUIDE.md)**, or
+> [download it as a PDF](https://github.com/ruwaidatech-hash/Muslim-tv/releases/download/v1.0/MuslimTV-Guide.pdf) to print.
 
 | # | Do this |
 |---|---|
 | 1 | On the phone, open the **[newest release](https://github.com/ruwaidatech-hash/Muslim-tv/releases/latest)** and download **MuslimTV-Phone-Setup-v….apk** (about 27 MB). Open it and allow the install. If Play Protect warns about an unknown app, tap **More details → Install anyway** |
 | 2 | On the TV: **Settings → System → About**, press **OK** on **Android TV OS build** 7 times |
 | 3 | On the TV: **Settings → System → Developer options → Wireless debugging**: turn it on and choose **Pair device with pairing code** |
-| 4 | In the phone app, tap **The TV shows a code**, type the 6 digits and press **Connect**. The phone looks for the TV on the Wi-Fi by itself. If it can't find it, it asks you to type the **IP address & Port** the TV shows under the code (for example `192.168.1.50:37123`) |
-| 5 | Pick your TV's list, the apps your family uses and the hadith language, then **Start**. It takes about 5 minutes |
+| 4 | In the phone app, tap **The TV shows a code** and type the 6 digits. The IP address and Port usually fill in by themselves; if not, copy them from the TV (before the `:` is the IP address, after it the Port). Press **Connect** |
+| 5 | Answer four short questions: your city (or tap **Use this phone's location**), the hadith language, the Calendar, and which unused apps to keep. Tap **Start setup**. It takes about 5 minutes |
 | 6 | At the end the phone switches Wireless debugging off by itself |
 
-The phone keeps the record of what it switched off, so **Go back to the old TV** in the same app puts the TV back
-exactly as it was. The phone and the TV must be on the same Wi-Fi.
+Already have Muslim TV? Do the same steps and the phone asks what you want: **Update Muslim TV**,
+**Choose my apps again**, or **Remove Muslim TV** (the TV goes back exactly as it was). The phone remembers your TV, and
+the record of what it switched off. The phone and the TV must be on the same Wi-Fi.
 
 <p align="center">
-  <img src="docs/muslim-tv/phone-app.jpg" alt="Six screens of the phone app: getting the TV ready, typing the 6-digit code, choosing the TV's list and the apps to keep, the hadith language and the Google TV way, installing with a progress bar, and done with the steps on the TV." width="900">
+  <img src="docs/muslim-tv/phone-app.jpg" alt="Six screens of the phone app: getting the TV ready, the pairing code with the IP address and Port, your city, hadith language and calendar, installing with a progress bar, done with the steps on the TV, and next time: update or remove Muslim TV." width="900">
 </p>
 
 ## Update to a new version
@@ -129,6 +133,8 @@ Older versions stay on the [Releases page](https://github.com/ruwaidatech-hash/M
 [muslim-tv/CHANGES.md](muslim-tv/CHANGES.md) lists what each one changed.
 
 ## Go back to the TV's old Home screen
+
+From the phone app: do the same steps as the first time and choose **Remove Muslim TV**. From Windows:
 
 | # | Do this |
 |---|---|

@@ -99,6 +99,22 @@ public class AzanService extends Service {
         }
     }
 
+    /** The service whose azan is playing now, for Left and Right on the azan card. */
+    private static volatile AzanService live;
+
+    /** Moves the azan playing by ms (back when negative); false when none plays. */
+    static boolean seek(int ms) {
+        AzanService s = live;
+        MediaPlayer mp = s == null ? null : s.player;
+        if (mp == null) return false;
+        try {
+            mp.seekTo(Math.max(0, Math.min(mp.getDuration() - 1000, mp.getCurrentPosition() + ms)));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public static void stop(Context ctx) {
         if (!isPlaying()) return;
         try {
@@ -207,6 +223,7 @@ public class AzanService extends Service {
             });
             player.prepare();
             player.start();
+            live = this;
             lastName = name;
             lastAt = SystemClock.elapsedRealtime();
             int length = player.getDuration();
@@ -248,6 +265,7 @@ public class AzanService extends Service {
     }
 
     private void finishPlayback() {
+        if (live == this) live = null;
         releasePlayer();
         sendBroadcast(new Intent(ACTION_FINISHED).setPackage(getPackageName()));
         stopForeground(STOP_FOREGROUND_REMOVE);

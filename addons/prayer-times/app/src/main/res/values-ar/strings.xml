@@ -20,7 +20,7 @@
     <string name="azan_playing">الأذان: %1$s</string>
     <string name="azan_stop">إيقاف الأذان</string>
     <string name="azan_press_to_stop">أي زر يوقف الأذان</string>
-    <string name="azan_volume_only">أزرار الصوت تضبط الصوت</string>
+    <string name="azan_volume_only">أزرار الصوت تضبط الصوت · ◀ ▶ تقديم أو إرجاع ١٥ ثانية</string>
     <string name="azan_test_hint">OK: تجربة الأذان</string>
     <string name="city_title">اختر مدينتك</string>
     <string name="city_hint">اسم المدينة</string>

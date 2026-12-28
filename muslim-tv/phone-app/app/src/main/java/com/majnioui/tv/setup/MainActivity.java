@@ -27,6 +27,7 @@ import android.widget.TextView;
 import com.majnioui.tv.setup.adb.Address;
 import com.majnioui.tv.setup.adb.AdbTv;
 import com.majnioui.tv.setup.adb.Finder;
+import com.majnioui.tv.setup.engine.City;
 import com.majnioui.tv.setup.engine.Lists;
 import com.majnioui.tv.setup.engine.Progress;
 import com.majnioui.tv.setup.engine.Setup;
@@ -57,7 +58,7 @@ public class MainActivity extends Activity {
     Setup.About about;
     LinearLayout page;
     TextView status;
-    EditText addressBox;
+    EditText addressBox, portBox;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -98,6 +99,31 @@ public class MainActivity extends Activity {
         if (body != null) page.addView(text(body, 16, SOFT));
         setContentView(sv);
         return page;
+    }
+
+    EditText box(String hint, String digits) {
+        EditText e = new EditText(this);
+        e.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        e.setKeyListener(DigitsKeyListener.getInstance(digits));
+        e.setTextSize(20);
+        e.setGravity(Gravity.CENTER);
+        e.setTextColor(TEXT);
+        e.setHint(hint);
+        e.setHintTextColor(0x40FFFFFF);
+        e.setSingleLine(true);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0x14FFFFFF);
+        g.setStroke(dp(1), SOFT);
+        g.setCornerRadius(dp(14));
+        e.setBackground(g);
+        return e;
+    }
+
+    void showAddress(String host, int port) {
+        ui.post(() -> {
+            if (addressBox != null) addressBox.setText(host);
+            if (portBox != null) portBox.setText(String.valueOf(port));
+        });
     }
 
     TextView text(String t, float sp, int color) {
@@ -194,7 +220,7 @@ public class MainActivity extends Activity {
         numbered(c, 1, "Settings > System > About. Press OK on \"Android TV OS build\" 7 times, until it says you are a developer.");
         numbered(c, 2, "Back to Settings > System > Developer options. Turn on Wireless debugging.");
         numbered(c, 3, "Open Wireless debugging and choose \"Pair device with pairing code\". Leave the code on the screen.");
-        page.addView(text("\nNothing is deleted: apps you don't use are switched off, and \"Go back\" brings the TV back as it was.", 14, DIM));
+        page.addView(text("\nNothing is deleted: apps you don't use are switched off. Already have Muslim TV? Do the same steps to update it or remove it.", 14, DIM));
         button("The TV shows a code", true, v -> code());
         TextView ver = text("\nVersion " + BuildConfig.VERSION_NAME, 13, DIM);
         page.addView(ver);
@@ -248,13 +274,23 @@ public class MainActivity extends Activity {
         return false;
     }
 
-    // ---- 2. Type the code ----
+    // ---- 2. Copy the numbers from the TV ----
+    // One screen with the three numbers the TV shows, in the TV's own order, so nobody types the code and then waits
+    // to be asked for more. The phone looks for the TV as soon as this opens and fills in the IP address and Port
+    // when it finds it, so usually only the code is typed.
     void code() {
-        screen("STEP 2 OF 4", "Type the 6-digit code", "The code the TV shows under \"Pair device with pairing code\".");
+        screen("STEP 2 OF 4", "Copy the numbers from the TV", "The TV shows them under \"Pair device with pairing code\". Type them in the same order.");
+        LinearLayout how = card();
+        how.addView(text("How to get them", 12, GOLD));
+        numbered(how, 1, "On the TV: Settings > System > Developer options > Wireless debugging.");
+        numbered(how, 2, "Choose \"Pair device with pairing code\". The TV shows the code, and under it the IP address & Port, like 192.168.1.50:37123.");
+        numbered(how, 3, "Type the code in box \u2460. Boxes \u2461 and \u2462 fill in by themselves when the phone finds the TV. If they stay empty, copy them: the number before the \":\" is the IP address, the one after it is the Port.");
+
+        page.addView(label("\u2460  Pairing code (6 digits)"));
         EditText e = new EditText(this);
         e.setInputType(InputType.TYPE_CLASS_NUMBER);
         e.setFilters(new InputFilter[] {new InputFilter.LengthFilter(6)});
-        e.setTextSize(32);
+        e.setTextSize(30);
         e.setLetterSpacing(0.5f);
         e.setGravity(Gravity.CENTER);
         e.setTextColor(TEXT);
@@ -265,39 +301,40 @@ public class MainActivity extends Activity {
         g.setStroke(dp(1.5f), GOLD);
         g.setCornerRadius(dp(14));
         e.setBackground(g);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(72));
-        lp.topMargin = dp(20);
-        page.addView(e, lp);
-        // Some home Wi-Fi doesn't pass on the TV's announcement, so the phone can't find it by itself: then the
-        // "IP address & Port" the TV shows under the code is typed here. Filled in when the phone finds the TV.
-        TextView addrLabel = text("IP address & Port (the TV shows it under the code)", 13, SOFT);
-        addrLabel.setPadding(0, dp(16), 0, dp(4));
-        page.addView(addrLabel);
-        EditText a = new EditText(this);
-        a.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        a.setKeyListener(DigitsKeyListener.getInstance("0123456789.:, "));
-        a.setTextSize(20);
-        a.setGravity(Gravity.CENTER);
-        a.setTextColor(TEXT);
-        a.setHint("192.168.1.50:37123");
-        a.setHintTextColor(0x40FFFFFF);
-        GradientDrawable ga = new GradientDrawable();
-        ga.setColor(0x14FFFFFF);
-        ga.setStroke(dp(1), SOFT);
-        ga.setCornerRadius(dp(14));
-        a.setBackground(ga);
-        page.addView(a, new LinearLayout.LayoutParams(-1, dp(56)));
+        page.addView(e, new LinearLayout.LayoutParams(-1, dp(64)));
+
+        // Two boxes, so no ":" is needed: phone number pads (Samsung's among them) have none.
+        LinearLayout labels = new LinearLayout(this);
+        TextView ipLabel = label("\u2461  IP address"), portLabel = label("\u2462  Port");
+        labels.addView(ipLabel, new LinearLayout.LayoutParams(0, -2, 2f));
+        labels.addView(portLabel, new LinearLayout.LayoutParams(0, -2, 1f));
+        page.addView(labels);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        EditText a = box("192.168.1.50", "0123456789.,");
+        EditText pt = box("37123", "0123456789");
+        pt.setInputType(InputType.TYPE_CLASS_NUMBER);
+        pt.setFilters(new InputFilter[] {new InputFilter.LengthFilter(5)});
+        LinearLayout.LayoutParams ipLp = new LinearLayout.LayoutParams(0, dp(56), 2f);
+        ipLp.rightMargin = dp(10);
+        row.addView(a, ipLp);
+        row.addView(pt, new LinearLayout.LayoutParams(0, dp(56), 1f));
+        page.addView(row);
         addressBox = a;
-        status = text("Looking for your TV on the Wi-Fi...", 15, SOFT);
+        portBox = pt;
+        status = text("Looking for your TV on the Wi-Fi: if the phone finds it, boxes \u2461 and \u2462 fill in by themselves.", 14, SOFT);
         status.setPadding(0, dp(14), 0, 0);
         page.addView(status);
-        if (pairHost != null) a.setText(pairHost + ":" + pairPort);
+
+        String saved = KnownTv.here(this);
+        if (pairHost != null) showAddress(pairHost, pairPort);
+        else if (saved != null) a.setText(saved);
         if (finder == null) {
             finder = new Finder(this, (h, p) -> {
                 pairHost = h;
                 pairPort = p;
-                ui.post(() -> { if (addressBox != null) addressBox.setText(h + ":" + p); });
-                say("Found your TV. Type its code.", GREEN);
+                showAddress(h, p);
+                say("Found your TV: boxes \u2461 and \u2462 are filled in. Type the code and press Connect.", GREEN);
             }, (h, p) -> {
                 connectHost = h;
                 connectPort = p;
@@ -306,49 +343,105 @@ public class MainActivity extends Activity {
             });
             finder.start();
         } else if (pairHost != null) {
-            say("Found your TV. Type its code.", GREEN);
+            say("Found your TV: boxes \u2461 and \u2462 are filled in. Type the code and press Connect.", GREEN);
         }
-        TextView go = button("Connect", true, v -> {
+        scan(saved);
+
+        button("Connect", true, v -> {
             String digits = e.getText().toString().trim();
             if (!digits.matches("\\d{6}")) {
-                say("The code has 6 digits.", 0xFFFF8A80);
+                say("Box \u2460: the pairing code has 6 digits.", 0xFFFF8A80);
                 return;
             }
-            String typed = a.getText().toString().trim();
-            final String host;
-            final int port;
-            if (!typed.isEmpty()) {
-                Object[] hp = Address.parse(typed);
-                if (hp == null) {
-                    say("Type the IP address & Port as the TV shows it, for example 192.168.1.50:37123.", 0xFFFF8A80);
+            String ipTyped = a.getText().toString().trim().replace(',', '.'), portTyped = pt.getText().toString().trim();
+            if (!ipTyped.isEmpty()) {
+                String bad = Address.ipProblem(ipTyped);
+                if (bad != null) {
+                    say("Box \u2461: " + bad, 0xFFFF8A80);
                     return;
                 }
-                host = (String) hp[0];
-                port = (Integer) hp[1];
+                if (portTyped.isEmpty()) {
+                    say("Asking the TV at " + ipTyped + " for its Port...", SOFT);
+                    work.execute(() -> {
+                        int asked = Address.askTv(ipTyped, Address.PAIRING, 3000);
+                        if (asked > 0) {
+                            showAddress(ipTyped, asked);
+                            pairAndLook(ipTyped, asked, digits);
+                        } else {
+                            say("Box \u2462: type the Port, the number after the \":\" on the TV.", 0xFFFF8A80);
+                        }
+                    });
+                    return;
+                }
+                Object[] hp = Address.parse(ipTyped + ":" + portTyped);
+                if (hp == null) {
+                    say("Box \u2462: the Port is a number from 1 to 65535, as the TV shows it.", 0xFFFF8A80);
+                    return;
+                }
+                say("Connecting...", SOFT);
+                work.execute(() -> pairAndLook((String) hp[0], (Integer) hp[1], digits));
             } else if (pairHost != null) {
-                host = pairHost;
-                port = pairPort;
-            } else {
-                // The Wi-Fi didn't pass on the TV's announcement: search for the TV, then ask for its address.
-                if (searching) return;
-                searching = true;
-                say("Searching your Wi-Fi for the TV (up to a minute)...", SOFT);
+                say("Connecting...", SOFT);
+                work.execute(() -> pairAndLook(pairHost, pairPort, digits));
+            } else if (scanning) {
+                say("Still looking for your TV... You can type boxes \u2461 and \u2462 meanwhile.", SOFT);
                 work.execute(() -> {
                     try {
-                        searchAndLook(digits);
-                    } finally {
-                        searching = false;
+                        for (int i = 0; i < 240 && scanning && pairHost == null; i++) Thread.sleep(250);
+                    } catch (InterruptedException ignored) {
+                        return;
                     }
+                    if (pairHost != null) pairAndLook(pairHost, pairPort, digits);
+                    else say("The phone could not find the TV by itself on this Wi-Fi. Type boxes \u2461 and \u2462 as the TV shows them, then press Connect.", 0xFFFF8A80);
                 });
-                return;
+            } else {
+                say("The phone could not find the TV by itself on this Wi-Fi. Type boxes \u2461 and \u2462 as the TV shows them, then press Connect.", 0xFFFF8A80);
             }
-            say("Connecting...", SOFT);
-            work.execute(() -> pairAndLook(host, port, digits));
         });
         button("Back", false, v -> ready());
     }
 
-    volatile boolean looking, searching;
+    TextView label(String t) {
+        TextView v = text(t, 13, SOFT);
+        v.setPadding(0, dp(16), 0, dp(6));
+        return v;
+    }
+
+    volatile boolean scanning;
+
+    /**
+     * Looks for the TV while the code is typed: first the TV this phone set up before, then every device on the
+     * Wi-Fi with a TV's ports open, asking each for its pairing Port. Fills in boxes 2 and 3 when found.
+     */
+    void scan(String saved) {
+        if (scanning || pairHost != null) return;
+        scanning = true;
+        new Thread(() -> {
+            try {
+                List<String> hosts = new ArrayList<>();
+                if (saved != null) hosts.add(saved);
+                for (String h : Address.tvs(Address.neighbours(), 600)) if (!hosts.contains(h)) hosts.add(h);
+                for (String h : hosts) {
+                    if (pairHost != null) return;
+                    int p = Address.askTv(h, Address.PAIRING, 2000);
+                    if (p > 0 && pairHost == null) {
+                        pairHost = h;
+                        pairPort = p;
+                        showAddress(h, p);
+                        say("Found your TV: boxes \u2461 and \u2462 are filled in. Type the code and press Connect.", GREEN);
+                        return;
+                    }
+                }
+                if (pairHost == null) say("The phone could not find the TV by itself. Type boxes \u2461 and \u2462 as the TV shows them.", SOFT);
+            } catch (Exception ignored) {
+                // the typed boxes still work
+            } finally {
+                scanning = false;
+            }
+        }, "scan").start();
+    }
+
+    volatile boolean looking;
 
     void tryKnownTv() {
         if (looking || setup != null || connectHost == null) return;
@@ -369,32 +462,11 @@ public class MainActivity extends Activity {
             HadithArt art = new HadithArt(this);
             setup = new Setup(tv, AppFiles.assets(this), AppFiles.store(this), progress, lang -> art.all(lang, null));
             about = setup.look();
+            KnownTv.save(this, connectHost);
             ui.post(this::choose);
         } finally {
             looking = false;
         }
-    }
-
-    void searchAndLook(String code) {
-        try {
-            for (String h : Address.tvs(Address.neighbours(), 600)) {
-                if (pairHost != null) break;  // the announcement arrived after all
-                int p = Address.askTv(h, Address.PAIRING, 2000);
-                if (p > 0) {
-                    ui.post(() -> { if (addressBox != null) addressBox.setText(h + ":" + p); });
-                    say("Found your TV at " + h + ". Connecting...", SOFT);
-                    pairAndLook(h, p, code);
-                    return;
-                }
-            }
-            if (pairHost != null) {
-                pairAndLook(pairHost, pairPort, code);
-                return;
-            }
-        } catch (Exception e) {
-            // fall through to typing the address
-        }
-        say("The phone could not find the TV by itself on this Wi-Fi. Type the IP address & Port the TV shows under the code, then press Connect. If the code has changed, type the new one too.", 0xFFFF8A80);
     }
 
     /** Pairs with code at host:port (or, with code null, uses a pairing that was just made), connects and looks. */
@@ -429,10 +501,10 @@ public class MainActivity extends Activity {
     // ---- 3. Choose ----
     void choose() {
         String name = (about.brand + " " + about.model).trim();
-        screen("STEP 3 OF 4", "Choose", null);
+        screen("STEP 3 OF 4", "Set up your TV", null);
         LinearLayout tvCard = card();
         tvCard.addView(text(name.isEmpty() ? "Your TV" : name, 17, TEXT));
-        tvCard.addView(text("Android SDK " + about.sdk + (about.hasLauncherX ? " · Google TV" : "") + "  ✓ connected", 13, DIM));
+        tvCard.addView(text((about.hasLauncherX ? "Google TV" : "Android TV") + "  \u00B7  \u2713 Connected", 13, GREEN));
         if (!about.isTv) {
             page.addView(text("\nThis is not an Android TV or Google TV, so Muslim TV will not set it up. Nothing was changed.", 16, 0xFFFF8A80));
             button("Close", true, v -> finish());
@@ -444,40 +516,145 @@ public class MainActivity extends Activity {
             return;
         }
         final String[] mode = {about.hasMuslimTv ? "update" : "full"};
-        Spinner what = new Spinner(this);
-        List<String> modes = new ArrayList<>();
+        // Muslim TV is already on this TV: update it, set it up again, or put the TV back as it was before.
+        final Runnable[] applyMode = {() -> { }};
         if (about.hasMuslimTv) {
-            modes.add("Update Muslim TV (nothing else changes)");
-            modes.add("Set up again");
-            modes.add("Go back to the old TV");
-        } else {
-            modes.add("Set up Muslim TV");
+            LinearLayout modeCard = card();
+            TextView mt = text("Welcome back! Muslim TV is already on this TV. What would you like to do?", 17, TEXT);
+            mt.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            mt.setPadding(0, 0, 0, dp(10));
+            modeCard.addView(mt);
+            String[] modeKeys = {"update", "full", "undo"};
+            String[] modeNames = {"Update Muslim TV\nThe newest version. Your apps stay as they are",
+                    "Choose my apps again\nPick again which apps are switched off",
+                    "Remove Muslim TV\nYour TV goes back to how it was"};
+            List<TextView> opts = new ArrayList<>();
+            for (int i = 0; i < modeNames.length; i++) {
+                TextView o = text(modeNames[i], 15, TEXT);
+                o.setGravity(Gravity.CENTER_VERTICAL);
+                o.setPadding(dp(16), dp(10), dp(12), dp(10));
+                o.setLineSpacing(dp(2), 1f);
+                final int at = i;
+                o.setOnClickListener(v -> {
+                    mode[0] = modeKeys[at];
+                    for (int k = 0; k < opts.size(); k++) paintChip(opts.get(k), k == at);
+                    applyMode[0].run();
+                });
+                LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-1, -2);
+                ol.bottomMargin = dp(8);
+                modeCard.addView(o, ol);
+                opts.add(o);
+            }
+            for (int k = 0; k < opts.size(); k++) paintChip(opts.get(k), k == 0);
         }
-        what.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, modes));
-        if (about.hasMuslimTv) page.addView(what);
 
         boolean sure = about.matches.get(0).strong();
-        page.addView(text(sure ? "\nYour TV" : "\nWhich TV is this? Pick yours: each list is tested on that model", 14, sure ? DIM : GOLD));
+        // Asked only when the phone can't tell which tested TV this is.
+        if (!sure) page.addView(text("\nWhich TV is this? Pick yours: each list is tested on that model", 14, GOLD));
         Spinner list = new Spinner(this);
         List<String> names = new ArrayList<>();
         if (!sure) names.add("Choose your TV...");
         for (Lists.Match m : about.matches) names.add(m.tv + (m.os.isEmpty() ? "" : " (" + m.os + ")"));
         final int offset = sure ? 0 : 1;
         list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, names));
-        page.addView(list);
+        if (!sure) page.addView(list);
 
-        page.addView(text("\nApps to keep on (the others are switched off, not deleted)", 14, DIM));
-        LinearLayout apps = card();
+        // 1. Where the TV is: its prayer times, and the day the Islamic month starts there.
+        LinearLayout where = section(1, "YOUR CITY", "Where is this TV?");
+        TextView picked = text(city == null ? "Not chosen yet. Without it, the TV asks for the city later." : "\u2713  " + city.name, 15, city == null ? DIM : GREEN);
+        picked.setPadding(0, 0, 0, dp(8));
+        where.addView(picked);
+        TextView hijri = text("", 13, DIM);
+        Runnable showHijri = () -> {
+            if (city == null) {
+                hijri.setVisibility(View.GONE);
+                return;
+            }
+            hijri.setVisibility(View.VISIBLE);
+            hijri.setText(hijriLater
+                    ? "Islamic date: one day after Saudi Arabia, as is usual in " + countryOf(city) + ". Tap to change."
+                    : "Islamic date: the same day as Saudi Arabia. Tap to change.");
+        };
+        hijri.setOnClickListener(v -> {
+            hijriLater = !hijriLater;
+            showHijri.run();
+        });
+        TextView here = small("Use this phone's location", true, v -> askLocation(picked, showHijri));
+        where.addView(here, new LinearLayout.LayoutParams(-1, dp(46)));
+        LinearLayout searchRow = new LinearLayout(this);
+        searchRow.setPadding(0, dp(10), 0, 0);
+        EditText typed = new EditText(this);
+        typed.setSingleLine(true);
+        typed.setHint("Or type your city");
+        typed.setHintTextColor(0x60FFFFFF);
+        typed.setTextColor(TEXT);
+        typed.setTextSize(15);
+        GradientDrawable tg = new GradientDrawable();
+        tg.setColor(0x14FFFFFF);
+        tg.setCornerRadius(dp(12));
+        typed.setBackground(tg);
+        typed.setPadding(dp(12), 0, dp(12), 0);
+        searchRow.addView(typed, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        LinearLayout results = new LinearLayout(this);
+        results.setOrientation(LinearLayout.VERTICAL);
+        TextView find = small("Search", false, v -> searchCity(typed.getText().toString(), results, picked, showHijri));
+        LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(dp(96), dp(46));
+        fl.leftMargin = dp(8);
+        searchRow.addView(find, fl);
+        where.addView(searchRow);
+        where.addView(results);
+        hijri.setPadding(0, dp(10), 0, 0);
+        where.addView(hijri);
+        showHijri.run();
+
+        // 2. The language of the hadith meanings.
+        LinearLayout hadithCard = section(2, "HADITH", "Which language should hadith meanings be shown in?");
+        String tvLang = Lists.lang(about.locale);
+        int sel = 0;
+        String[] langNames = new String[LANGS.length];
+        for (int i = 0; i < LANGS.length; i++) {
+            langNames[i] = LANGS[i][1];
+            if (LANGS[i][0].equals(tvLang)) sel = i;
+        }
+        final int[] lang = {sel};
+        chips(hadithCard, langNames, sel, i -> lang[0] = i);
+        hadithCard.addView(hint("The Arabic is always shown, with its meaning under it."));
+
+        // 3. The Calendar.
+        LinearLayout calCard = section(3, "CALENDAR", "Add the Islamic Calendar app?");
+        final int[] calOn = {0};
+        chips(calCard, new String[] {"Yes", "No"}, 0, i -> calOn[0] = i);
+        calCard.addView(hint("A month at a glance, with the Islamic days and holidays."));
+
+        // 4. The apps that are switched off, folded away: most families keep the tested list as it is.
+        LinearLayout appsCard = section(4, "UNUSED APPS", "Switch off the apps you don't use?");
+        TextView count = hint("");
+        appsCard.addView(count);
+        LinearLayout apps = new LinearLayout(this);
+        apps.setOrientation(LinearLayout.VERTICAL);
+        apps.setVisibility(View.GONE);
+        TextView open = text("Choose which apps to keep  \u25BE", 14, GOLD);
+        open.setPadding(0, dp(10), 0, dp(4));
+        open.setOnClickListener(v -> {
+            boolean show = apps.getVisibility() != View.VISIBLE;
+            apps.setVisibility(show ? View.VISIBLE : View.GONE);
+            open.setText(show ? "Hide the list  \u25B4" : "Choose which apps to keep  \u25BE");
+        });
+        appsCard.addView(open);
+        appsCard.addView(apps);
         List<CheckBox> keep = new ArrayList<>();
         Runnable fill = () -> {
             apps.removeAllViews();
             keep.clear();
             try {
                 int at = list.getSelectedItemPosition() - offset;
-                if (at < 0) return;
-                for (Lists.App a : setup.apps(about.matches.get(at).folder)) {
-                    keep.add(check(apps, (a.note.isEmpty() ? a.pkg : a.note), false));
+                if (at < 0) {
+                    count.setText("Pick your TV above first.");
+                    return;
                 }
+                List<Lists.App> all = setup.apps(about.matches.get(at).folder);
+                for (Lists.App a : all) keep.add(check(apps, friendly(a), false));
+                count.setText(all.size() + " apps will be switched off, not deleted. Tick any you want to keep. \"Go back\" turns them all on again.");
             } catch (IOException e) {
                 apps.addView(text(e.getMessage(), 14, 0xFFFF8A80));
             }
@@ -492,37 +669,9 @@ public class MainActivity extends Activity {
             public void onNothingSelected(android.widget.AdapterView<?> p) {
             }
         });
-
-        page.addView(text("\nHadith pictures: the Arabic, with its meaning in", 14, DIM));
-        Spinner lang = new Spinner(this);
-        List<String> ln = new ArrayList<>();
-        String tvLang = Lists.lang(about.locale);
-        int sel = 0;
-        for (int i = 0; i < LANGS.length; i++) {
-            ln.add(LANGS[i][1]);
-            if (LANGS[i][0].equals(tvLang)) sel = i;
-        }
-        lang.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, ln));
-        lang.setSelection(sel);
-        page.addView(lang);
-        LinearLayout opts = card();
-        CheckBox google = about.hasLauncherX ? check(opts, "The Google TV way: Google's home stays on in the background, so the remote's Netflix and YouTube buttons keep working (recommended)", true) : null;
-        CheckBox behind = check(opts, "Our Hijri date is usually one day behind Saudi Arabia's (common in Bangladesh, Pakistan, India)", false);
-        CheckBox cal = check(opts, "Add the Calendar (a month with Islamic days and holidays)", true);
-        page.addView(text("\nYour city and the azan voices are chosen later on the TV, in Prayer Times.", 14, DIM));
-        what.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(android.widget.AdapterView<?> p, View v, int pos, long id) {
-                mode[0] = about.hasMuslimTv ? new String[] {"update", "full", "undo"}[pos] : "full";
-                int show = mode[0].equals("full") ? View.VISIBLE : View.GONE;
-                apps.setVisibility(show);
-            }
-
-            @Override
-            public void onNothingSelected(android.widget.AdapterView<?> p) {
-            }
-        });
-        button("Start", true, v -> {
+        fill.run();
+        page.addView(hint("The azan voices are chosen later on the TV, in Prayer Times."));
+        TextView start = button("Start setup", true, v -> {
             int at = list.getSelectedItemPosition() - offset;
             if (at < 0) {
                 android.widget.Toast.makeText(this, "Pick your TV from the list first.", android.widget.Toast.LENGTH_LONG).show();
@@ -531,13 +680,199 @@ public class MainActivity extends Activity {
             Setup.Choices c = new Setup.Choices();
             c.folder = about.matches.get(at).folder;
             for (int i = 0; i < keep.size(); i++) if (keep.get(i).isChecked()) c.keep.add(i + 1);
-            c.googleTv = google != null && google.isChecked();
-            c.lang = LANGS[lang.getSelectedItemPosition()][0];
-            c.hijriOffset = behind.isChecked() ? -1 : 0;
-            c.calendar = cal.isChecked();
+            // Google's home stays on in the background, so the remote's Netflix and YouTube buttons keep working.
+            c.googleTv = about.hasLauncherX;
+            c.lang = LANGS[lang[0]][0];
+            c.city = city;
+            c.hijriOffset = city != null && hijriLater ? -1 : 0;
+            c.calendar = calOn[0] == 0;
             c.update = mode[0].equals("update");
-            install(c, mode[0].equals("undo"));
+            if (mode[0].equals("undo")) {
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("Remove Muslim TV?")
+                        .setMessage("Your TV will look and work the way it did before: its own home screen comes back, and every app that was switched off comes back on. Nothing of yours is lost, and you can add Muslim TV again any time.")
+                        .setPositiveButton("Remove", (d, w) -> install(c, true))
+                        .setNegativeButton("Cancel", null)
+                        .show();
+                return;
+            }
+            install(c, false);
         });
+        applyMode[0] = () -> {
+            boolean undo = mode[0].equals("undo");
+            int ask = undo ? View.GONE : View.VISIBLE;
+            where.setVisibility(ask);
+            hadithCard.setVisibility(ask);
+            calCard.setVisibility(ask);
+            appsCard.setVisibility(mode[0].equals("full") ? View.VISIBLE : View.GONE);
+            start.setText(undo ? "Remove Muslim TV" : mode[0].equals("update") ? "Update Muslim TV" : "Start setup");
+        };
+        applyMode[0].run();
+    }
+
+    // ---- the city ----
+    City city;
+    boolean hijriLater;
+    static final int LOCATION_ASK = 7;
+    Runnable afterLocation;
+
+    void setCity(City c, TextView picked, Runnable showHijri) {
+        city = c;
+        hijriLater = c.hijriOffset() < 0;
+        ui.post(() -> {
+            picked.setText("\u2713  " + c.name);
+            picked.setTextColor(GREEN);
+            showHijri.run();
+        });
+    }
+
+    void askLocation(TextView picked, Runnable showHijri) {
+        afterLocation = () -> {
+            picked.setText("Finding this phone's location...");
+            picked.setTextColor(SOFT);
+            new Thread(() -> {
+                City c = null;
+                try {
+                    c = Locate.here(this);
+                } catch (Exception ignored) {
+                    // typed city instead
+                }
+                if (c != null) setCity(c, picked, showHijri);
+                else ui.post(() -> {
+                    picked.setText("The phone could not tell its location (is Location on?). Type your city instead.");
+                    picked.setTextColor(0xFFFF8A80);
+                });
+            }, "locate").start();
+        };
+        if (checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            afterLocation.run();
+        } else {
+            requestPermissions(new String[] {android.Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_ASK);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        if (code != LOCATION_ASK || afterLocation == null) return;
+        if (results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) afterLocation.run();
+        else android.widget.Toast.makeText(this, "No problem: type your city instead.", android.widget.Toast.LENGTH_LONG).show();
+    }
+
+    void searchCity(String q, LinearLayout results, TextView picked, Runnable showHijri) {
+        if (q.trim().length() < 2) return;
+        results.removeAllViews();
+        results.addView(hint("Searching..."));
+        new Thread(() -> {
+            List<City> found;
+            try {
+                found = Locate.search(q);
+            } catch (Exception e) {
+                found = null;
+            }
+            final List<City> res = found;
+            ui.post(() -> {
+                results.removeAllViews();
+                if (res == null || res.isEmpty()) {
+                    results.addView(hint(res == null ? "The phone needs the internet to search. Try again, or use this phone's location." : "Nothing found. Try another spelling, or a bigger town nearby."));
+                    return;
+                }
+                for (City c : res) {
+                    TextView row = text(c.name, 15, TEXT);
+                    row.setPadding(dp(4), dp(10), dp(4), dp(10));
+                    row.setOnClickListener(v -> {
+                        results.removeAllViews();
+                        setCity(c, picked, showHijri);
+                    });
+                    results.addView(row);
+                }
+            });
+        }, "city").start();
+    }
+
+    static String countryOf(City c) {
+        switch (c.country) {
+            case "BD": return "Bangladesh";
+            case "PK": return "Pakistan";
+            case "IN": return "India";
+            default: return "your country";
+        }
+    }
+
+    /** An app's note in plain words: its first part, before any technical detail. */
+    static String friendly(Lists.App a) {
+        String n = a.note.isEmpty() ? a.pkg : a.note.split("[;(]")[0].trim();
+        return n.isEmpty() ? a.pkg : Character.toUpperCase(n.charAt(0)) + n.substring(1);
+    }
+
+    LinearLayout section(int n, String title, String question) {
+        LinearLayout c = card();
+        TextView t = text(n + "  \u00B7  " + title, 11.5f, GOLD);
+        t.setLetterSpacing(0.08f);
+        c.addView(t);
+        TextView q = text(question, 17, TEXT);
+        q.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        q.setPadding(0, dp(4), 0, dp(10));
+        c.addView(q);
+        return c;
+    }
+
+    TextView hint(String t) {
+        TextView v = text(t, 13, DIM);
+        v.setPadding(0, dp(8), 0, 0);
+        return v;
+    }
+
+    /** A small button inside a card; main ones are gold. */
+    TextView small(String t, boolean main, View.OnClickListener click) {
+        TextView b = text(t, 15, main ? INK : TEXT);
+        b.setGravity(Gravity.CENTER);
+        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(23));
+        if (main) g.setColor(GOLD);
+        else g.setStroke(dp(1.2f), 0x50FFFFFF);
+        b.setBackground(g);
+        b.setOnClickListener(click);
+        return b;
+    }
+
+    /** Buttons in rows of up to 4, one picked at a time. */
+    void chips(LinearLayout parent, String[] names, int picked, java.util.function.IntConsumer onPick) {
+        List<TextView> all = new ArrayList<>();
+        LinearLayout row = null;
+        for (int i = 0; i < names.length; i++) {
+            if (i % 4 == 0) {
+                row = new LinearLayout(this);
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+                rl.bottomMargin = dp(8);
+                parent.addView(row, rl);
+            }
+            TextView c = text(names[i], 13.5f, TEXT);
+            c.setGravity(Gravity.CENTER);
+            c.setSingleLine(true);
+            final int at = i;
+            c.setOnClickListener(v -> {
+                for (int k = 0; k < all.size(); k++) paintChip(all.get(k), k == at);
+                onPick.accept(at);
+            });
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, dp(40), 1f);
+            if (i % 4 != 0) cl.leftMargin = dp(6);
+            row.addView(c, cl);
+            all.add(c);
+        }
+        // Keep the last row's buttons the same width as the others.
+        for (int i = names.length; i % 4 != 0; i++) row.addView(new View(this), new LinearLayout.LayoutParams(0, dp(40), 1f));
+        for (int k = 0; k < all.size(); k++) paintChip(all.get(k), k == picked);
+    }
+
+    void paintChip(TextView c, boolean on) {
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(20));
+        if (on) g.setColor(GOLD);
+        else g.setStroke(dp(1), 0x50FFFFFF);
+        c.setBackground(g);
+        c.setTextColor(on ? INK : TEXT);
     }
 
     // ---- 4. Installing, then Done ----
@@ -575,6 +910,7 @@ public class MainActivity extends Activity {
                 String why = e.getMessage() == null ? e.toString() : e.getMessage();
                 ui.post(() -> {
                     say("Stopped: " + why, 0xFFFF8A80);
+                    if (details != null && details.getParent() instanceof View) ((View) details.getParent()).setVisibility(View.VISIBLE);
                     button("Try again", true, v -> ready());
                 });
             }
@@ -582,7 +918,7 @@ public class MainActivity extends Activity {
     }
 
     void installScreen(boolean undo) {
-        screen("STEP 4 OF 4", undo ? "Going back" : "Installing", "About 5 minutes. Keep the TV on and don't touch its remote until it's done.");
+        screen("STEP 4 OF 4", undo ? "Removing Muslim TV" : "Installing", "About 5 minutes. Keep the TV on and don't touch its remote until it's done.");
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setProgressTintList(android.content.res.ColorStateList.valueOf(GOLD));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(10));
@@ -593,7 +929,20 @@ public class MainActivity extends Activity {
         page.addView(status);
         details = text("", 12.5f, DIM);
         details.setTypeface(Typeface.MONOSPACE);
-        card().addView(details);
+        // The technical log is for someone helping: hidden until asked for.
+        LinearLayout log = card();
+        log.addView(details);
+        log.setVisibility(View.GONE);
+        TextView more = text("Show details", 14, GOLD);
+        more.setPadding(0, dp(10), 0, dp(10));
+        more.setOnClickListener(v -> {
+            boolean show = log.getVisibility() != View.VISIBLE;
+            log.setVisibility(show ? View.VISIBLE : View.GONE);
+            more.setText(show ? "Hide details" : "Show details");
+        });
+        page.removeView(log);
+        page.addView(more);
+        page.addView(log);
     }
 
     void done(boolean undo) {
@@ -605,13 +954,13 @@ public class MainActivity extends Activity {
             button("Close", true, v -> finish());
             return;
         }
-        screen("DONE", "Muslim TV is on your TV", "Wireless debugging was switched off, so nothing can reach the TV this way any more.");
+        screen("DONE", "Muslim TV is on your TV", "All done. For safety, the phone's connection to the TV has been switched off.");
         LinearLayout c = card();
-        numbered(c, 1, "Press Home. For each new app choose \"Show card\" (or \"Keep hidden\").");
-        numbered(c, 2, "Open Prayer Times and pick your city. Open Weather once and pick it there too.");
+        numbered(c, 1, "Press Home on the TV remote. If the TV asks about a new app, choose \"Show card\".");
+        numbered(c, 2, "Open Prayer Times and check your city's times (pick the city there if you skipped it). Open Weather once and pick the city there too.");
         numbered(c, 3, "Try the real remote: Home, Back, the app buttons.");
         numbered(c, 4, "Restart the TV once.");
-        page.addView(text("\nTo undo it all later: open this app, turn Wireless debugging on again on the TV, connect, and choose \"Go back to the old TV\". This phone keeps the record of what was switched off.", 14, DIM));
+        page.addView(text("\nWant your old TV back later? Open this app again, do the same steps, and choose \"Remove Muslim TV\". Keep this app on your phone: it remembers what was switched off.", 14, DIM));
         button("Close", true, v -> finish());
     }
 }

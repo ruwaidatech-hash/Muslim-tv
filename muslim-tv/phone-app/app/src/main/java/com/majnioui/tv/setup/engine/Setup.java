@@ -34,6 +34,8 @@ public final class Setup {
         public String lang = "en";
         public int hijriOffset;               // -1 when the local date is a day behind Saudi Arabia's
         public boolean calendar = true;
+        /** The city picked on the phone, sent to Prayer Times so the TV does not ask; null when none was picked. */
+        public City city;
         public boolean update;                // Update: steps 5 to 7 only
     }
 
@@ -155,7 +157,7 @@ public final class Setup {
             if (a.equals("calendar") && !c.calendar) continue;
             apks.put(a, assets.read("prebuilt/" + a + ".apk"));
         }
-        Install.addons(tv, apks, c.calendar, c.lang, progress);
+        Install.addons(tv, apks, c.calendar, c.lang, c.city, progress);
 
         step(4, "Hadith pictures and your TV's buttons");
         theme(c);

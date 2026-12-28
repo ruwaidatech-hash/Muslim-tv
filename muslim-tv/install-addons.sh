@@ -177,7 +177,7 @@ P=com.majnioui.tv.prayer
 # 4. Open Prayer Times once: that loads today's times and schedules the first azan. It also takes the hadith
 #    language picked for the pictures, so its own page shows the hadith in that language too.
 case "${HADITH_LANG:-}" in
-  en|bn|ur|id|tr|fr|ar) "$PY" -I tools/tv.py "am start -n $P/.MainActivity --es hadith_lang $HADITH_LANG" ;;
+  en|bn|ur|id|tr|fr|ar) "$PY" -I tools/tv.py "am start -S -n $P/.MainActivity --es hadith_lang $HADITH_LANG" ;;
   *) "$PY" -I tools/tv.py "am start -n $P/.MainActivity" ;;
 esac
 echo
