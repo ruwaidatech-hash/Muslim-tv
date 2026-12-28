@@ -7,7 +7,7 @@ with the same checks, and it can undo it all with **Go back to the old TV**.
 | Screen | What happens |
 |---|---|
 | 1. Get the TV ready | On the TV: Developer options, Wireless debugging on, "Pair device with pairing code". |
-| 2. Type the code | The phone finds the TV on the Wi-Fi (mDNS) and pairs with the 6-digit code. A TV paired before connects without a code. |
+| 2. Type the code | The phone finds the TV on the Wi-Fi (mDNS) and pairs with the 6-digit code. A TV paired before connects without a code. Where the Wi-Fi doesn't pass mDNS on, the phone asks each device with a TV's ports open (Cast 8008/8009, remote 6466, 5555) directly, by unicast mDNS, for its pairing port; failing that, the IP address & Port the TV shows under the code is typed in. After pairing the connection port is asked for the same way, else found among the TV's open ports 32768-60999, at no more than 200 new connections a second so the phone's own system isn't overwhelmed (`adb/Address.java`). |
 | 3. Choose | The TV's tested list from `examples/`, the apps to keep on, the hadith language, the Hijri offset, the Calendar and, on Google TV, the Google TV way. |
 | 4. Installing, Done | Backup, apps switched off (disabled, never uninstalled), the home screen, Prayer Times, Calendar, Weather and the hadith pictures; then Wireless debugging is switched off. |
 

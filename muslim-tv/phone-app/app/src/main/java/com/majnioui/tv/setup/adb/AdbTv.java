@@ -84,6 +84,46 @@ public final class AdbTv extends AbsAdbConnectionManager implements Tv {
         setTimeout(20, TimeUnit.SECONDS);
     }
 
+    /**
+     * When the Wi-Fi doesn't pass on the TV's connection port: after pairing, ask the TV for it directly, else try
+     * each open port of the TV in the range Android picks from, skipping the pairing port, until one is Wireless
+     * debugging. Returns that port and
+     * leaves tv connected to it, or returns 0. A port that isn't Wireless debugging fails within a few seconds.
+     */
+    public static int connectByPorts(AdbTv tv, String host, int pairingPort) throws InterruptedException {
+        // First ask the TV itself which port; a few tries, as the TV opens it a moment after pairing.
+        for (int i = 0; i < 4; i++) {
+            int asked = Address.askTv(host, Address.CONNECT, 1500);
+            if (asked > 0) {
+                try {
+                    if (tv.connect(host, asked)) return asked;
+                } catch (Exception e) {
+                    break;
+                }
+            }
+        }
+        for (int p : Address.openPorts(host, Address.FIRST, Address.LAST, pairingPort, 1500)) {
+            tv.setTimeout(6, TimeUnit.SECONDS);
+            boolean ok = false;
+            try {
+                ok = tv.connect(host, p);
+            } catch (Exception notAdb) {
+                // another service of the TV
+            }
+            if (ok) {
+                tv.setTimeout(20, TimeUnit.SECONDS);
+                return p;
+            }
+            try {
+                tv.disconnect();
+            } catch (Exception ignored) {
+                // ready for the next port either way
+            }
+        }
+        tv.setTimeout(20, TimeUnit.SECONDS);
+        return 0;
+    }
+
     @Override
     protected PrivateKey getPrivateKey() {
         return key;

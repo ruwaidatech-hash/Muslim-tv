@@ -9,6 +9,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.InputFilter;
 import android.text.InputType;
+import android.text.method.DigitsKeyListener;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -23,6 +24,7 @@ import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import com.majnioui.tv.setup.adb.Address;
 import com.majnioui.tv.setup.adb.AdbTv;
 import com.majnioui.tv.setup.adb.Finder;
 import com.majnioui.tv.setup.engine.Lists;
@@ -55,6 +57,7 @@ public class MainActivity extends Activity {
     Setup.About about;
     LinearLayout page;
     TextView status;
+    EditText addressBox;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -265,13 +268,35 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(72));
         lp.topMargin = dp(20);
         page.addView(e, lp);
+        // Some home Wi-Fi doesn't pass on the TV's announcement, so the phone can't find it by itself: then the
+        // "IP address & Port" the TV shows under the code is typed here. Filled in when the phone finds the TV.
+        TextView addrLabel = text("IP address & Port (the TV shows it under the code)", 13, SOFT);
+        addrLabel.setPadding(0, dp(16), 0, dp(4));
+        page.addView(addrLabel);
+        EditText a = new EditText(this);
+        a.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        a.setKeyListener(DigitsKeyListener.getInstance("0123456789.:, "));
+        a.setTextSize(20);
+        a.setGravity(Gravity.CENTER);
+        a.setTextColor(TEXT);
+        a.setHint("192.168.1.50:37123");
+        a.setHintTextColor(0x40FFFFFF);
+        GradientDrawable ga = new GradientDrawable();
+        ga.setColor(0x14FFFFFF);
+        ga.setStroke(dp(1), SOFT);
+        ga.setCornerRadius(dp(14));
+        a.setBackground(ga);
+        page.addView(a, new LinearLayout.LayoutParams(-1, dp(56)));
+        addressBox = a;
         status = text("Looking for your TV on the Wi-Fi...", 15, SOFT);
         status.setPadding(0, dp(14), 0, 0);
         page.addView(status);
+        if (pairHost != null) a.setText(pairHost + ":" + pairPort);
         if (finder == null) {
             finder = new Finder(this, (h, p) -> {
                 pairHost = h;
                 pairPort = p;
+                ui.post(() -> { if (addressBox != null) addressBox.setText(h + ":" + p); });
                 say("Found your TV. Type its code.", GREEN);
             }, (h, p) -> {
                 connectHost = h;
@@ -289,17 +314,41 @@ public class MainActivity extends Activity {
                 say("The code has 6 digits.", 0xFFFF8A80);
                 return;
             }
-            if (pairHost == null) {
-                say("The phone has not found the TV yet. Check both are on the same Wi-Fi and the code is still on the TV.", 0xFFFF8A80);
+            String typed = a.getText().toString().trim();
+            final String host;
+            final int port;
+            if (!typed.isEmpty()) {
+                Object[] hp = Address.parse(typed);
+                if (hp == null) {
+                    say("Type the IP address & Port as the TV shows it, for example 192.168.1.50:37123.", 0xFFFF8A80);
+                    return;
+                }
+                host = (String) hp[0];
+                port = (Integer) hp[1];
+            } else if (pairHost != null) {
+                host = pairHost;
+                port = pairPort;
+            } else {
+                // The Wi-Fi didn't pass on the TV's announcement: search for the TV, then ask for its address.
+                if (searching) return;
+                searching = true;
+                say("Searching your Wi-Fi for the TV (up to a minute)...", SOFT);
+                work.execute(() -> {
+                    try {
+                        searchAndLook(digits);
+                    } finally {
+                        searching = false;
+                    }
+                });
                 return;
             }
             say("Connecting...", SOFT);
-            work.execute(() -> pairAndLook(digits));
+            work.execute(() -> pairAndLook(host, port, digits));
         });
         button("Back", false, v -> ready());
     }
 
-    volatile boolean looking;
+    volatile boolean looking, searching;
 
     void tryKnownTv() {
         if (looking || setup != null || connectHost == null) return;
@@ -326,12 +375,50 @@ public class MainActivity extends Activity {
         }
     }
 
-    void pairAndLook(String code) {
+    void searchAndLook(String code) {
         try {
-            if (!tv.pair(pairHost, pairPort, code)) throw new IOException("The TV did not accept the code.");
-            for (int i = 0; i < 40 && connectHost == null; i++) Thread.sleep(250);
-            if (connectHost == null) throw new IOException("Paired, but the TV did not open its connection. Close and open Wireless debugging on the TV, then try again.");
-            if (!tv.connect(connectHost, connectPort)) throw new IOException("The TV refused the connection.");
+            for (String h : Address.tvs(Address.neighbours(), 600)) {
+                if (pairHost != null) break;  // the announcement arrived after all
+                int p = Address.askTv(h, Address.PAIRING, 2000);
+                if (p > 0) {
+                    ui.post(() -> { if (addressBox != null) addressBox.setText(h + ":" + p); });
+                    say("Found your TV at " + h + ". Connecting...", SOFT);
+                    pairAndLook(h, p, code);
+                    return;
+                }
+            }
+            if (pairHost != null) {
+                pairAndLook(pairHost, pairPort, code);
+                return;
+            }
+        } catch (Exception e) {
+            // fall through to typing the address
+        }
+        say("The phone could not find the TV by itself on this Wi-Fi. Type the IP address & Port the TV shows under the code, then press Connect. If the code has changed, type the new one too.", 0xFFFF8A80);
+    }
+
+    /** Pairs with code at host:port (or, with code null, uses a pairing that was just made), connects and looks. */
+    void pairAndLook(String host, int port, String code) {
+        try {
+            try {
+                if (code != null && !tv.pair(host, port, code)) throw new IOException("The TV did not accept the code.");
+            } catch (java.net.ConnectException | java.net.SocketTimeoutException | java.net.NoRouteToHostException e) {
+                throw new IOException("The phone can't reach " + host + ":" + port + ". Check the address on the TV, and that the phone is on the same Wi-Fi as the TV (not mobile data, a guest Wi-Fi or a VPN).");
+            }
+            for (int i = 0; i < 24 && connectHost == null; i++) Thread.sleep(250);
+            if (connectHost != null && !connectHost.equals(host)) connectHost = null;  // announced by another TV
+            if (connectHost == null) {
+                // The Wi-Fi didn't pass on the TV's connection port either: try the TV's open ports, as adb would.
+                say("Paired. Looking for the TV's connection: this can take up to 3 minutes on some Wi-Fi. Keep the TV on Wireless debugging.", SOFT);
+                int found = AdbTv.connectByPorts(tv, host, port);
+                if (found > 0) {
+                    connectHost = host;
+                    connectPort = found;
+                }
+                if (connectHost == null) throw new IOException("Paired, but the TV did not open its connection. Close and open Wireless debugging on the TV, then try again.");
+            } else if (!tv.connect(connectHost, connectPort)) {
+                throw new IOException("The TV refused the connection.");
+            }
             look();
         } catch (Exception e) {
             String why = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();

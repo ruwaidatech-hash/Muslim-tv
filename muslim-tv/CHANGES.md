@@ -13,7 +13,8 @@ with the zip and the phone app.
 - The Windows setup app: finds the TV, switches off the apps you don't use (never deletes them), installs the home
   screen, Prayer Times, Calendar and Weather, makes the hadith pictures, and can undo it all with Go back.
 - A phone app for Android phones that does the same over the TV's Wireless debugging, with no computer
-  ([phone-app](phone-app/README.md)).
+  ([phone-app](phone-app/README.md)). Where the Wi-Fi hides the TV from the phone, the phone searches for it by itself,
+  then asks for the IP address & Port the TV shows under the pairing code.
 - Prayer Times: the azan at each prayer, the Azan voices screen, and the times worked out on the TV itself when the
   internet is down.
 - A simpler Prayer Times menu: your city, whose rules the times follow (picked for your city, with the Asr that goes

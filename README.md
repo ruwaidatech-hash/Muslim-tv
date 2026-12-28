@@ -107,7 +107,7 @@ no cable. Android phones only (Android 8 or newer); it does not work on an iPhon
 | 1 | On the phone, open the **[newest release](https://github.com/ruwaidatech-hash/Muslim-tv/releases/latest)** and download **MuslimTV-Phone-Setup-v….apk** (about 27 MB). Open it and allow the install. If Play Protect warns about an unknown app, tap **More details → Install anyway** |
 | 2 | On the TV: **Settings → System → About**, press **OK** on **Android TV OS build** 7 times |
 | 3 | On the TV: **Settings → System → Developer options → Wireless debugging**: turn it on and choose **Pair device with pairing code** |
-| 4 | In the phone app, tap **The TV shows a code** and type the 6 digits |
+| 4 | In the phone app, tap **The TV shows a code**, type the 6 digits and press **Connect**. The phone looks for the TV on the Wi-Fi by itself. If it can't find it, it asks you to type the **IP address & Port** the TV shows under the code (for example `192.168.1.50:37123`) |
 | 5 | Pick your TV's list, the apps your family uses and the hadith language, then **Start**. It takes about 5 minutes |
 | 6 | At the end the phone switches Wireless debugging off by itself |
 
@@ -150,6 +150,7 @@ Your TV is back exactly as it was.
 | How do I go back to the TV's old Home screen? | Run Muslim TV Setup again and choose **Go back to the TV's own Home screen**. See [the steps above](#go-back-to-the-tvs-old-home-screen). |
 | Is anything deleted? | No. Apps are only switched off, and going back switches them on again. |
 | Mac or Linux? | Use the guide for those: [muslim-tv/SETUP.md](muslim-tv/SETUP.md). |
+| The phone app says it could not find the TV | Some Wi-Fi routers hide the TV from the phone. Type the **IP address & Port** the TV shows under the pairing code into the second box and press **Connect** again. After the code is accepted, the phone finds the TV's connection by itself, which can take up to 3 minutes on such Wi-Fi. |
 | Can I set it up from my phone? | Yes, from an Android phone: see [Or set it up from an Android phone](#or-set-it-up-from-an-android-phone). Not from an iPhone. |
 | How do I get the hadith in Bangla (or another language)? | On the TV, in Prayer Times press **Menu → Hadith language**. For the hadith pictures, run the setup again, pick the language and choose **Update**. |
 
