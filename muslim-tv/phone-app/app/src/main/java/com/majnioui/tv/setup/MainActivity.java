@@ -63,6 +63,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        // Opened on a TV (a TV has no use for this phone screen): the QR code for a phone instead.
+        if (getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)) {
+            startActivity(new android.content.Intent(this, TvActivity.class));
+            finish();
+            return;
+        }
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -813,7 +819,8 @@ public class MainActivity extends Activity {
             c.lang = LANGS[lang[0]][0];
             if (!mode[0].equals("undo")) KnownTv.saveHadithLang(this, c.lang);
             c.city = city;
-            c.hijriOffset = city != null && hijriLater ? -1 : 0;
+            if (city != null) KnownTv.saveHijriLater(this, hijriLater);
+            c.hijriOffset = KnownTv.hijriLater(this) ? -1 : 0;
             c.calendar = calOn[0] == 0;
             c.update = mode[0].equals("update");
             if (mode[0].equals("undo")) {

@@ -34,6 +34,7 @@ import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 import org.conscrypt.Conscrypt;
 
 import io.github.muntashirakon.adb.AbsAdbConnectionManager;
+import io.github.muntashirakon.adb.AdbConnection;
 import io.github.muntashirakon.adb.AdbStream;
 
 /**
@@ -155,6 +156,15 @@ public final class AdbTv extends AbsAdbConnectionManager implements Tv {
         }
     }
 
+    /** For the TV itself: connects tv to one of its own ports, with the usual time limit afterwards. */
+    public static boolean connectTo(AdbTv tv, String host, int port) {
+        try {
+            return tryPort(tv, host, port);
+        } finally {
+            tv.setTimeout(20, TimeUnit.SECONDS);
+        }
+    }
+
     /** Connects to host:port if it is the TV's Wireless debugging, else leaves it, ready for the next one. */
     static boolean tryPort(AdbTv tv, String host, int port) {
         tv.setTimeout(6, TimeUnit.SECONDS);
@@ -186,6 +196,74 @@ public final class AdbTv extends AbsAdbConnectionManager implements Tv {
         return "MuslimTVSetup";
     }
 
+    /** How long the TV may take to answer that a command or file transfer is open. */
+    private static final long OPEN_SECONDS = 60;
+
+    /**
+     * libadb 3.1.1 asks the TV to open a stream and only then starts to wait for the answer. An answer that is already
+     * there by then is missed, and the wait never ends: often when the TV sets itself up, seldom over Wi-Fi. So while
+     * one is being opened, a stream that has its answer is woken again, and a TV that never answers is an error.
+     */
+    private AdbStream open(String destination) throws IOException, InterruptedException {
+        Object lock = new Object();
+        boolean[] done = {false}, late = {false};
+        Thread me = Thread.currentThread();
+        Thread watch = new Thread(() -> {
+            long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(OPEN_SECONDS);
+            while (true) {
+                synchronized (lock) {
+                    try {
+                        if (!done[0]) lock.wait(25);
+                    } catch (InterruptedException e) {
+                        return;
+                    }
+                    if (done[0]) return;
+                    if (System.nanoTime() > end) {
+                        late[0] = true;
+                        me.interrupt();
+                        return;
+                    }
+                }
+                wakeAnswered();
+            }
+        }, "adb-open");
+        watch.setDaemon(true);
+        watch.start();
+        try {
+            return openStream(destination);
+        } catch (InterruptedException e) {
+            if (late[0]) throw new IOException("The TV stopped answering. Check that it is on, then try again.", e);
+            throw e;
+        } finally {
+            synchronized (lock) {
+                done[0] = true;
+                lock.notifyAll();
+                if (late[0]) Thread.interrupted();
+            }
+        }
+    }
+
+    /** Wakes whoever waits on a stream that the TV has answered. A wake-up too many does no harm: writers check again. */
+    private void wakeAnswered() {
+        try {
+            AdbConnection c = getAdbConnection();
+            if (c == null) return;
+            java.lang.reflect.Field streams = AdbConnection.class.getDeclaredField("mOpenedStreams");
+            java.lang.reflect.Field ready = AdbStream.class.getDeclaredField("mWriteReady");
+            streams.setAccessible(true);
+            ready.setAccessible(true);
+            for (Object s : ((java.util.Map<?, ?>) streams.get(c)).values()) {
+                if (((java.util.concurrent.atomic.AtomicBoolean) ready.get(s)).get()) {
+                    synchronized (s) {
+                        s.notifyAll();
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            android.util.Log.w("AdbTv", "libadb changed: " + e);
+        }
+    }
+
     static final String END = "__MUSLIMTV_END__";
 
     /**
@@ -205,7 +283,7 @@ public final class AdbTv extends AbsAdbConnectionManager implements Tv {
 
     @Override
     public String sh(String command) throws IOException {
-        try (AdbStream s = openStream("shell:" + command + "\necho " + END)) {
+        try (AdbStream s = open("shell:" + command + "\necho " + END)) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             InputStream in = s.openInputStream();
             byte[] b = new byte[16384];
@@ -257,7 +335,7 @@ public final class AdbTv extends AbsAdbConnectionManager implements Tv {
     /** ADB sync SEND: the path with mode 0644, the data in 64 KB pieces, DONE, then the TV's OKAY or FAIL. */
     @Override
     public void write(String remotePath, byte[] data) throws IOException {
-        try (AdbStream s = openStream("sync:")) {
+        try (AdbStream s = open("sync:")) {
             OutputStream out = s.openOutputStream();
             InputStream in = s.openInputStream();
             byte[] spec = (remotePath + ",420").getBytes(StandardCharsets.UTF_8);
