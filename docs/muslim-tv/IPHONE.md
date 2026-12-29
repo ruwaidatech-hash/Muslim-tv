@@ -11,7 +11,7 @@ installed on the iPhone.
 Tap the copy button at the right of the box:
 
 ```text
-https://github.com/ruwaidatech-hash/Muslim-tv/releases/download/tv/MuslimTV-TV-Setup.apk
+https://github.com/ruwaidatech-hash/Muslim-tv/releases/download/tv/tv.apk
 ```
 
 ## Step 2: Put the app on the TV (only once)
@@ -20,7 +20,7 @@ https://github.com/ruwaidatech-hash/Muslim-tv/releases/download/tv/MuslimTV-TV-S
    choose **Allow**.
 2. **On the iPhone:** get Google's free **Google TV** app from the App Store. Open its remote and connect it to the TV.
 3. **On the TV:** select the address box in Downloader.
-4. **On the iPhone:** open the keyboard in the remote, and paste the link.
+4. **On the iPhone:** open the keyboard in the remote, and paste the link. Check that it ends with **tv.apk**.
 5. **On the TV:** choose **Go**, then **Install**. If the TV says it isn't allowed, turn on **Downloader** in the list it
    shows, press **Back**, and choose **Install** again.
 6. Choose **Open**. A square code appears on the TV.
@@ -44,6 +44,7 @@ Removing it brings back the TV's own Home screen and apps.
 
 | What you see | What to do |
 |---|---|
+| **404** in Downloader | The link was cut off. It must end with **tv.apk**. Paste it again. |
 | The iPhone page doesn't open | Put the iPhone and the TV on the same Wi-Fi. A guest Wi-Fi often doesn't work. |
 | "That code didn't match" | Close the message on the TV, choose **Pair device with pairing code** again, and type the new code. |
 | The TV shows another page | Tap **The TV shows something else** on the iPhone. |
