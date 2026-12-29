@@ -4,8 +4,8 @@ Pick what you have. All three put the same Muslim TV on your TV, and all three c
 
 | You have | Your TV needs | Start here |
 |---|---|---|
-| 🍎 **An iPhone** | Android 13 or newer | **[Set up with an iPhone](IPHONE.md)** |
-| 🤖 **An Android phone** | Android 13 or newer | **[Set up with an Android phone](ANDROID.md)** |
+| 🍎 **An iPhone** | Android 8 or newer | **[Set up with an iPhone](IPHONE.md)** |
+| 🤖 **An Android phone** | Android 8 or newer | **[Set up with an Android phone](ANDROID.md)** |
 | 💻 **A Windows computer** | Android 8 or newer | **[Set up with a Windows computer](WINDOWS.md)** |
 
 Not sure which Android your TV has? On the TV, open **Settings > System > About**.

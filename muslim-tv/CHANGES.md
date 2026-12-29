@@ -43,3 +43,6 @@ with the zip and the phone app.
 - Set up with an iPhone: the setup app runs on the TV and shows a square code; the iPhone shows the steps.
 - The Windows setup finds the lists of 105 TVs it used to miss ("No tested list matches this TV yet").
 - The phone setup no longer waits forever when the TV answers very fast.
+- The iPhone and Android phone setups also work on TVs with Android 8 to 12, which have no Wireless debugging: they use
+  USB debugging over the Wi-Fi (no cable, no code; the TV asks "Allow USB debugging?") and switch it off at the end.
+- The home screen and the Weather app show the same weather: the same forecast, words and units.

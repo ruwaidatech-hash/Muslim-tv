@@ -159,17 +159,43 @@ public final class Address {
 
     /** Of hosts, the ones that answer on a TV port, in the order given. */
     public static List<String> tvs(List<String> hosts, int timeoutMs) throws InterruptedException {
+        return answering(hosts, timeoutMs, TV_PORTS);
+    }
+
+    /** Whether host answers on port. */
+    public static boolean open(String host, int port, int timeoutMs) {
+        try (Socket s = new Socket()) {
+            s.connect(new InetSocketAddress(host, port), timeoutMs);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Whether host still answers on port after a few seconds: a TV takes a moment to close it. */
+    public static boolean staysOpen(String host, int port) {
+        for (int i = 0; i < 5; i++) {
+            try {
+                Thread.sleep(1500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+            if (!open(host, port, 1500)) return false;
+        }
+        return true;
+    }
+
+    /** Of hosts, the ones that answer on one of ports, in the order given. */
+    public static List<String> answering(List<String> hosts, int timeoutMs, int... ports) throws InterruptedException {
         List<String> found = Collections.synchronizedList(new ArrayList<>());
         ExecutorService pool = Executors.newFixedThreadPool(64);
         for (String h : hosts) {
             pool.execute(() -> {
-                for (int port : TV_PORTS) {
-                    try (Socket s = new Socket()) {
-                        s.connect(new InetSocketAddress(h, port), timeoutMs);
+                for (int port : ports) {
+                    if (open(h, port, timeoutMs)) {
                         found.add(h);
                         return;
-                    } catch (Exception e) {
-                        // not this port
                     }
                 }
             });

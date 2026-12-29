@@ -39,11 +39,11 @@ It takes about 15 minutes. Each guide shows every step with a picture.
 <tr>
 <td align="center" width="33%" valign="top">
 <a href="docs/muslim-tv/IPHONE.md"><img src="docs/muslim-tv/guide/iphone/8-choose.png" alt="With an iPhone" height="300"></a><br><br>
-<b><a href="docs/muslim-tv/IPHONE.md">With an iPhone</a></b><br>TV with Android 13 or newer
+<b><a href="docs/muslim-tv/IPHONE.md">With an iPhone</a></b><br>TV with Android 8 or newer
 </td>
 <td align="center" width="33%" valign="top">
 <a href="docs/muslim-tv/ANDROID.md"><img src="docs/muslim-tv/guide/android/3-choose.png" alt="With an Android phone" height="300"></a><br><br>
-<b><a href="docs/muslim-tv/ANDROID.md">With an Android phone</a></b><br>TV with Android 13 or newer
+<b><a href="docs/muslim-tv/ANDROID.md">With an Android phone</a></b><br>TV with Android 8 or newer
 </td>
 <td align="center" width="33%" valign="top">
 <a href="docs/muslim-tv/WINDOWS.md"><img src="docs/muslim-tv/guide/windows/2-find.png" alt="With a Windows computer" height="200"></a><br><br>
@@ -52,8 +52,8 @@ It takes about 15 minutes. Each guide shows every step with a picture.
 </tr>
 </table>
 
-**Which Android does my TV have?** On the TV, open **Settings → System → About**. With Android 8 to 12, a phone works only
-if the TV has **Wireless debugging** in Developer options; if it doesn't, use a Windows computer. Android 7 or older doesn't work.
+**Which Android does my TV have?** On the TV, open **Settings → System → About** (older TVs: **Settings → Device
+Preferences → About**). All three ways work with Android 8 or newer. Android 7 or older doesn't work.
 
 Rather have it on paper? [Download the guides as a PDF](https://github.com/ruwaidatech-hash/Muslim-tv/releases/latest/download/MuslimTV-Guide.pdf).
 

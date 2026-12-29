@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **You need** | An iPhone, the TV and its remote, on the same Wi-Fi |
-| **The TV** | Android TV or Google TV with **Android 13 or newer** (see **Settings > System > About**). An older one works only if it has **Wireless debugging**; if not, use a [Windows computer](WINDOWS.md) |
+| **The TV** | Android TV or Google TV with **Android 8 or newer** (see **Settings > System > About**, or **Settings > Device Preferences > About**) |
 | **Time** | About 15 minutes |
 
 Nothing from Muslim TV is installed on the iPhone. The app goes on the TV, and the iPhone shows you the steps.
@@ -52,14 +52,29 @@ Open the iPhone's **Camera**, point it at the square code on the TV, and tap the
 
 The iPhone now shows one step at a time and moves on by itself. The TV opens the right page for you.
 
-1. **Only the first time:** go down to **Android TV OS build** and press **OK** 7 times. Then press **Back** until you see
+1. **Only the first time:** go down to **Android TV OS build** (or **Build**) and press **OK** 7 times. Then press **Back** until you see
    Muslim TV.
-2. Turn on **Wireless debugging** and choose **Pair device with pairing code**.
-3. Type the 6 numbers from the TV on the iPhone.
+2. The iPhone then shows the way for your TV:
+
+### TV with Android 13 or newer: a code
+
+1. Turn on **Wireless debugging** and choose **Pair device with pairing code**.
+2. Type the 6 numbers from the TV on the iPhone.
 
 <p align="center"><img src="guide/iphone/5-hidden-menu.png" alt="iPhone: turn on the hidden menu of the TV" width="230"> &nbsp; <img src="guide/iphone/6-show-code.png" alt="iPhone: show the code on the TV" width="230"> &nbsp; <img src="guide/iphone/7-type-code.png" alt="iPhone: type the code from the TV" width="230"></p>
 
 <p align="center"><img src="guide/tv/3-code.png" alt="The TV showing a 6-digit pairing code" width="560"></p>
+
+> **There is no Wireless debugging on your TV?** Tap **There is no Wireless debugging** on the iPhone, and do it this way:
+
+### TV with Android 8 to 12: no code
+
+1. Turn on **USB debugging**. No cable is needed.
+2. The TV asks **Allow USB debugging?** Tick **Always allow**, then choose **Allow** or **OK**.
+
+<p align="center"><img src="guide/iphone/6-usb.png" alt="iPhone: turn on USB debugging on the TV and allow it" width="230"></p>
+
+<p align="center"><img src="guide/tv/3-allow.png" alt="The TV asking: Allow USB debugging? with Always allow ticked" width="560"></p>
 
 ## Step 6: Choose and install
 
@@ -87,6 +102,8 @@ brings back the TV's own Home screen and apps.
 | Pasting doesn't work | Type the link with the TV remote. |
 | The iPhone page doesn't open | Put the iPhone and the TV on the same Wi-Fi. A guest Wi-Fi often doesn't work. |
 | "That code didn't match" | Close the message on the TV, choose **Pair device with pairing code** again, and type the new code. |
+| The TV doesn't ask **Allow USB debugging?** | Tap **The TV isn't asking** on the iPhone. |
+| "USB debugging is on, but the TV isn't answering" | Turn on **Network debugging** or **ADB over network** too, if the TV has it. If not, restart the TV and open **Muslim TV Setup** on it again. |
 | The TV shows another page | Tap **The TV shows something else** on the iPhone. |
 
 Still stuck? [Ask for help](https://github.com/ruwaidatech-hash/Muslim-tv/issues).

@@ -16,6 +16,7 @@ import android.provider.Settings;
 import android.util.Log;
 
 import com.majnioui.tv.setup.adb.AdbTv;
+import com.majnioui.tv.setup.adb.Address;
 import com.majnioui.tv.setup.engine.City;
 import com.majnioui.tv.setup.engine.Lists;
 import com.majnioui.tv.setup.engine.Progress;
@@ -41,7 +42,8 @@ import java.util.function.Function;
 
 /**
  * Setting up from an iPhone (or any phone or computer): this runs ON THE TV and serves one page to the phone's
- * browser. The TV pairs with itself through its own Wireless debugging, then runs the same setup as the phone app.
+ * browser. The TV pairs with itself through its own Wireless debugging, or on a TV before Android 13 connects through
+ * its USB debugging, which asks "Allow USB debugging?" on the TV. Then it runs the same setup as the phone app.
  * The page shows one step at a time and moves on by itself, because the TV can see what was done on it.
  */
 public class WebSetupService extends Service implements Progress {
@@ -76,6 +78,15 @@ public class WebSetupService extends Service implements Progress {
     private volatile String phase = "connect";
     private static final int KNOWN_TRIES = 5;
     private volatile boolean busy, bad, phoneSeen, undone, askPort;
+    /** Through USB debugging, not Wireless debugging: what TVs before Android 13 have. The page can change it. */
+    private volatile boolean usb = Build.VERSION.SDK_INT < 33;
+    /** The TV is asking "Allow USB debugging?" now. */
+    private volatile boolean asking;
+    /** USB debugging is on but the TV answers nothing: since when, or 0. */
+    private volatile long closedSince;
+    /** After the setup, USB debugging still answers although it was switched off. */
+    private volatile boolean leftOpen;
+    private Thread asker;
     private volatile String text = "";
     private volatile int step, steps = 5;
     private volatile String cityName = "";
@@ -110,12 +121,13 @@ public class WebSetupService extends Service implements Progress {
         running = this;
         refresh();
         main.postDelayed(this::stopWhenIdle, 60_000);
+        main.postDelayed(this::watchUsb, 1500);
     }
 
     /** Nobody has used the page for half an hour: stop serving it. */
     private void stopWhenIdle() {
         if (running != this) return;
-        if (!busy && System.currentTimeMillis() - lastAsked > IDLE_MS) stopSelf();
+        if ((!busy || asking) && System.currentTimeMillis() - lastAsked > IDLE_MS) stopSelf();
         else main.postDelayed(this::stopWhenIdle, 60_000);
     }
 
@@ -124,6 +136,7 @@ public class WebSetupService extends Service implements Progress {
         running = null;
         ports.stop();
         web.stop();
+        askAgain();
         work.shutdown();
         if (adb != null) {
             AdbTv a = adb;
@@ -179,6 +192,15 @@ public class WebSetupService extends Service implements Progress {
         return phase.equals("install") && (busy || !bad);
     }
 
+    /** The setup, or going back to the old TV, is finished. */
+    boolean finished() {
+        return phase.equals("done");
+    }
+
+    boolean removed() {
+        return undone;
+    }
+
     boolean stopped() {
         return phase.equals("install") && !busy && bad;
     }
@@ -192,6 +214,14 @@ public class WebSetupService extends Service implements Progress {
 
     boolean developer() {
         return Settings.Global.getInt(getContentResolver(), Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1;
+    }
+
+    boolean usbOn() {
+        return Settings.Global.getInt(getContentResolver(), Settings.Global.ADB_ENABLED, 0) == 1;
+    }
+
+    boolean asking() {
+        return asking;
     }
 
     private void refresh() {
@@ -213,7 +243,8 @@ public class WebSetupService extends Service implements Progress {
                     refresh();
                     // The right page opens by itself, a moment after the person has seen that the phone is connected.
                     main.postDelayed(() -> {
-                        if (screen != null && phase.equals("connect") && !busy) screen.openSettings();
+                        // With USB debugging already on, the TV's question comes instead of a page.
+                        if (screen != null && phase.equals("connect") && !busy && !(usb && usbOn())) screen.openSettings();
                     }, 2500);
                 }
                 return new WebServer.Reply(200, "text/html; charset=utf-8", asset("web/index.html"));
@@ -236,6 +267,18 @@ public class WebSetupService extends Service implements Progress {
                     if (screen != null) screen.openSettings();
                 });
                 return WebServer.Reply.json("{\"opened\":" + can + "}");
+            case "/way":
+                if (!post) break;
+                if (!busy && phase.equals("connect")) {
+                    usb = new JSONObject(body).optBoolean("usb");
+                    closedSince = 0;
+                    say("", false);
+                }
+                return WebServer.Reply.json(state().toString());
+            case "/ask":
+                if (!post) break;
+                askAgain();
+                return WebServer.Reply.json(state().toString());
             case "/code":
                 if (!post) break;
                 code(new JSONObject(body));
@@ -270,6 +313,8 @@ public class WebSetupService extends Service implements Progress {
     private JSONObject state() throws Exception {
         return new JSONObject().put("phase", phase).put("dev", developer()).put("busy", busy).put("bad", bad).put("text", text)
                 .put("showing", !ports.of(OwnPorts.PAIRING).isEmpty()).put("askPort", askPort).put("onScreen", screen != null)
+                .put("usb", usb).put("usbOn", usbOn()).put("asking", asking).put("closed", closed()).put("leftOpen", leftOpen)
+                .put("wireless", Build.VERSION.SDK_INT >= 30)
                 .put("step", step).put("steps", steps).put("undone", undone).put("city", cityName)
                 .put("quiet", phase.equals("install") ? (System.currentTimeMillis() - lastMove) / 1000 : 0)
                 .put("log", phase.equals("install") ? log.toString() : "");
@@ -301,6 +346,7 @@ public class WebSetupService extends Service implements Progress {
                 try {
                     if (AdbTv.connectTo(adb(), SELF, p)) {
                         busy = true;
+                        usb = false;  // this is what is switched off at the end
                         try {
                             look();
                         } finally {
@@ -315,6 +361,65 @@ public class WebSetupService extends Service implements Progress {
             }
             if (more) main.postDelayed(this::portsChanged, 2000);
         });
+    }
+
+    // ---- 1b. connect through USB debugging ----
+    /** USB debugging has been on for a while and the TV still answers nothing: it wants another switch, or a restart. */
+    private boolean closed() {
+        long t = closedSince;
+        return t > 0 && System.currentTimeMillis() - t > 8000;
+    }
+
+    /** While the phone shows the USB debugging step: the moment the TV answers, connect, which makes it ask. */
+    private void watchUsb() {
+        if (running != this) return;
+        if (usb && phase.equals("connect") && phoneSeen && !busy && usbOn() && System.currentTimeMillis() - lastAsked < 15_000) {
+            busy = true;
+            work.execute(this::connectUsb);
+        } else if (!usbOn()) {
+            closedSince = 0;
+        }
+        main.postDelayed(this::watchUsb, 1500);
+    }
+
+    private void connectUsb() {
+        try {
+            if (!Address.open(SELF, AdbTv.USB_PORT, 1000)) {
+                if (closedSince == 0) closedSince = System.currentTimeMillis();
+                return;
+            }
+            closedSince = 0;
+            AdbTv a = adb();
+            synchronized (this) {
+                asker = Thread.currentThread();
+                asking = true;
+            }
+            refresh();
+            boolean ok = false;
+            try {
+                ok = AdbTv.connectAsking(a, SELF, 90);
+            } catch (InterruptedException again) {
+                Log.i(TAG, "asking the TV again");
+            } finally {
+                synchronized (this) {
+                    asking = false;
+                    asker = null;
+                    Thread.interrupted();  // a late "ask again" must not stop what comes next
+                }
+                refresh();
+            }
+            if (ok) look();
+        } catch (Exception e) {
+            Log.w(TAG, "usb", e);
+            say("That didn't work: " + (e.getMessage() == null ? e.toString() : e.getMessage()), true);
+        } finally {
+            busy = false;
+        }
+    }
+
+    /** The question was closed or cancelled on the TV: a new connection makes the TV ask once more. */
+    private synchronized void askAgain() {
+        if (asking && asker != null) asker.interrupt();
     }
 
     private AdbTv adb() throws java.io.IOException {
@@ -358,6 +463,7 @@ public class WebSetupService extends Service implements Progress {
         for (int p : at) {
             try {
                 if (adb().pair(SELF, p, code)) {
+                    usb = false;
                     used = p;
                     break;
                 }
@@ -466,6 +572,7 @@ public class WebSetupService extends Service implements Progress {
         boolean undo = mode.equals("undo");
         if (!undo) KnownTv.saveHadithLang(this, c.lang);
         undone = undo;
+        leftOpen = false;
         busy = true;
         step = 0;
         log.setLength(0);
@@ -477,7 +584,8 @@ public class WebSetupService extends Service implements Progress {
             try {
                 if (undo) setup.goBack(c.folder);
                 else setup.run(c);
-                setup.closeDebugging();
+                setup.closeDebugging(usb);
+                leftOpen = usb && Address.staysOpen(SELF, AdbTv.USB_PORT);
                 say("", false);
                 phase = "done";
             } catch (Exception e) {

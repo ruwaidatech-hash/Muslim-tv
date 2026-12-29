@@ -62,7 +62,7 @@ final class Install {
             if (KNOWN_STOCK.contains(homePkg)) {
                 stock = homePkg;
             } else if (homePkg.equals(APP)) {
-                throw new IOException("Muslim TV is already Home on this TV: use Update instead.");
+                stock = "none";   // an update, or choosing the apps again: its own home screen is already off
             } else {
                 Set<String> claimants = claimants(tv);
                 List<String> found = new ArrayList<>();
@@ -91,7 +91,8 @@ final class Install {
         }
         tv.sh("pm grant " + APP + " android.permission.ACCESS_FINE_LOCATION 2>/dev/null; echo location-granted");
         tv.sh("cmd package compile -m speed -f " + APP);
-        if (!googleTv) tv.sh("pm disable-user --user 0 " + stock);
+        boolean own = !stock.equals("none");
+        if (own) tv.sh("pm disable-user --user 0 " + stock);
         boolean setOk = tv.sh("cmd package set-home-activity --user 0 " + MAIN).contains("Success");
         String homeNow = Disable.last(tv.sh(Recovery.HOME_QUERY)).trim();
         if (homeNow.startsWith("android/") && setOk && claimants(tv).contains(APP)) homeNow = APP + "/chooser";
@@ -100,12 +101,12 @@ final class Install {
         } else if (!homeNow.isEmpty() && googleTv) {
             log.line("Google TV's Home answers the Home button; Muslim TV's helper takes it over.");
         } else {
-            if (!googleTv) {
+            if (own) {
                 tv.sh("pm enable " + stock);
                 tv.sh("cmd package set-home-activity --user 0 $(" + Recovery.HOME_QUERY + " " + stock + " | tail -n 1)");
             }
             throw new IOException("Home did not move to Muslim TV (it answers " + (homeNow.isEmpty() ? "nothing" : homeNow)
-                    + "), so the TV's own home screen was switched back on.");
+                    + ")" + (own ? ", so the TV's own home screen was switched back on." : "."));
         }
         if (googleTv) {
             String svc = APP + "/.HomeKeyService";

@@ -212,6 +212,7 @@ public class MainActivity extends Activity {
 
     // ---- 1. Get the TV ready ----
     void ready() {
+        viaUsb = false;
         screen("STEP 1 OF 4", "Get the TV ready", "Do this once on the TV with its remote. The phone and the TV must be on the same Wi-Fi.");
         // The Muslim TV logo above the first step, kept to its own shape (muslim-tv/brand).
         ImageView logo = new ImageView(this);
@@ -223,11 +224,16 @@ public class MainActivity extends Activity {
         lp.setMargins(-dp(8), 0, 0, dp(18));
         page.addView(logo, 0, lp);
         LinearLayout c = card();
-        numbered(c, 1, "Settings > System > About. Press OK on \"Android TV OS build\" 7 times, until it says you are a developer.");
-        numbered(c, 2, "Back to Settings > System > Developer options. Turn on Wireless debugging.");
-        numbered(c, 3, "Open Wireless debugging and choose \"Pair device with pairing code\". Leave the code on the screen.");
+        numbered(c, 1, "Settings > System > About (older TVs: Settings > Device Preferences > About). Press OK on \"Android TV OS build\" or \"Build\" 7 times, until it says you are a developer.");
+        numbered(c, 2, "Press Back once and open Developer options.");
+        numbered(c, 3, "Look for Wireless debugging in that list. Most TVs with Android 13 or newer have it.");
+        TextView which = text("Does your TV have Wireless debugging?", 17, TEXT);
+        which.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        which.setPadding(0, dp(22), 0, 0);
+        page.addView(which);
+        button("Yes", true, v -> code());
+        button("No, only USB debugging", false, v -> usb());
         page.addView(text("\nNothing is deleted: apps you don't use are switched off. Already have Muslim TV? Do the same steps to update it or remove it.", 14, DIM));
-        button("The TV shows a code", true, v -> code());
         TextView ver = text("\nVersion " + BuildConfig.VERSION_NAME, 13, DIM);
         page.addView(ver);
         work.execute(() -> {
@@ -285,10 +291,11 @@ public class MainActivity extends Activity {
     // to be asked for more. The phone looks for the TV as soon as this opens and fills in the IP address and Port
     // when it finds it, so usually only the code is typed.
     void code() {
+        viaUsb = false;
         screen("STEP 2 OF 4", "Copy the numbers from the TV", "The TV shows them under \"Pair device with pairing code\". Type them in the same order.");
         LinearLayout how = card();
         how.addView(text("How to get them", 12, GOLD));
-        numbered(how, 1, "On the TV: Settings > System > Developer options > Wireless debugging.");
+        numbered(how, 1, "On the TV: Settings > System > Developer options. Turn on Wireless debugging, then open it.");
         numbered(how, 2, "Choose \"Pair device with pairing code\". The TV shows the code, and under it the IP address & Port, like 192.168.1.50:37123.");
         numbered(how, 3, "Type the code in box \u2460. Boxes \u2461 and \u2462 fill in by themselves when the phone finds the TV. If they stay empty, copy them: the number before the \":\" is the IP address, the one after it is the Port.");
 
@@ -414,6 +421,96 @@ public class MainActivity extends Activity {
             }
         });
         button("Back", false, v -> ready());
+    }
+
+    // ---- 2b. A TV with only USB debugging ----
+    /** Connected through USB debugging (no cable, no code): the TV asks on its own screen instead. */
+    volatile boolean viaUsb;
+    /** The TV it was used on: the end checks that this one closed its port. */
+    volatile String usbHost;
+
+    void usb() {
+        viaUsb = true;
+        screen("STEP 2 OF 4", "Turn on USB debugging", "No cable is needed. The phone uses the Wi-Fi.");
+        LinearLayout how = card();
+        numbered(how, 1, "On the TV, in Developer options: turn on USB debugging. If the TV asks, choose OK.");
+        numbered(how, 2, "Press Connect below.");
+        numbered(how, 3, "The TV asks \"Allow USB debugging?\" Tick \"Always allow\", then choose Allow or OK.");
+        page.addView(label("TV's IP address"));
+        EditText a = box("192.168.1.50", "0123456789.,");
+        page.addView(a, new LinearLayout.LayoutParams(-1, dp(56)));
+        addressBox = a;
+        portBox = null;
+        status = text("Looking for your TV on the Wi-Fi...", 14, SOFT);
+        status.setPadding(0, dp(14), 0, 0);
+        page.addView(status);
+        connectBtn = button("Connect", true, v -> {
+            String ip = a.getText().toString().trim().replace(',', '.');
+            if (ip.isEmpty()) {
+                say("Turn on USB debugging on the TV first: the phone then finds the TV by itself. Or type the address from the TV: Settings > Network & Internet, your Wi-Fi.", 0xFFFF8A80);
+                return;
+            }
+            String bad = Address.ipProblem(ip);
+            if (bad != null) {
+                say(Character.toUpperCase(bad.charAt(0)) + bad.substring(1), 0xFFFF8A80);
+                return;
+            }
+            say("Connecting to your TV...", SOFT);
+            connecting(() -> usbAndLook(ip));
+        });
+        button("Back", false, v -> ready());
+        findUsb(a, KnownTv.here(this));
+    }
+
+    /** Fills in the address of the TV with USB debugging on, looking again until it is switched on. */
+    void findUsb(EditText box, String saved) {
+        new Thread(() -> {
+            try {
+                while (viaUsb && addressBox == box && !isDestroyed()) {
+                    List<String> hosts = new ArrayList<>();
+                    if (saved != null) hosts.add(saved);
+                    for (String h : Address.neighbours()) if (!hosts.contains(h)) hosts.add(h);
+                    List<String> found = Address.answering(hosts, 700, AdbTv.USB_PORT);
+                    if (!viaUsb || addressBox != box) return;
+                    // The TV this phone set up before wins; else only a single answer is sure to be this TV.
+                    boolean sure = found.size() == 1 || (saved != null && found.contains(saved));
+                    if (sure) {
+                        ui.post(() -> {
+                            if (addressBox != box || box.getText().length() > 0) return;
+                            box.setText(found.get(0));
+                            say("Found your TV. Press Connect.", GREEN);
+                        });
+                        return;
+                    }
+                    if (!found.isEmpty()) {
+                        say("More than one TV answers. Type the address of this one: on the TV, Settings > Network & Internet, your Wi-Fi.", SOFT);
+                        return;
+                    }
+                    Thread.sleep(2000);
+                }
+            } catch (Exception ignored) {
+                // the address can still be typed
+            }
+        }, "find-usb").start();
+    }
+
+    void usbAndLook(String ip) {
+        try {
+            if (!Address.open(ip, AdbTv.USB_PORT, 3000)) {
+                throw new IOException("The TV at " + ip + " doesn't answer. Check that USB debugging is on, and that the phone is on the same Wi-Fi as the TV. "
+                        + "If Developer options also has \"Network debugging\" or \"ADB over network\", turn that on too. If it still doesn't answer, restart the TV.");
+            }
+            say("Look at the TV: tick \"Always allow\", then choose Allow or OK.", GOLD);
+            if (!AdbTv.connectAsking(tv, ip, 60)) {
+                throw new IOException("The TV was not allowed to connect. Press Connect to be asked again.");
+            }
+            usbHost = connectHost = ip;
+            connectPort = AdbTv.USB_PORT;
+            say("Looking at your TV...", SOFT);
+            look();
+        } catch (Exception e) {
+            say(e.getMessage() == null ? e.toString() : e.getMessage(), 0xFFFF8A80);
+        }
     }
 
     TextView label(String t) {
@@ -556,7 +653,7 @@ public class MainActivity extends Activity {
     volatile boolean looking;
 
     void tryKnownTv() {
-        if (looking || setup != null || connectHost == null) return;
+        if (viaUsb || looking || setup != null || connectHost == null) return;
         try {
             if (tv.connect(connectHost, connectPort)) {
                 busy(true);
@@ -1042,8 +1139,9 @@ public class MainActivity extends Activity {
             try {
                 if (undo) setup.goBack(c.folder);
                 else setup.run(c);
-                setup.closeDebugging();
-                ui.post(() -> done(undo));
+                setup.closeDebugging(viaUsb);
+                boolean left = viaUsb && Address.staysOpen(usbHost, AdbTv.USB_PORT);
+                ui.post(() -> done(undo, left));
             } catch (Exception e) {
                 String why = e.getMessage() == null ? e.toString() : e.getMessage();
                 ui.post(() -> {
@@ -1080,7 +1178,7 @@ public class MainActivity extends Activity {
         });
         page.removeView(log);
         // Shown only if nothing has moved for a minute and a half: the one thing a person can do about it.
-        stuck = text("Taking a while? If the TV still shows the Wireless debugging screen, press Home on the TV remote once. Otherwise just wait: it carries on by itself.", 14.5f, GOLD);
+        stuck = text("Taking a while? If the TV still shows its settings, press Home on the TV remote once. Otherwise just wait: it carries on by itself.", 14.5f, GOLD);
         stuck.setPadding(0, dp(4), 0, dp(8));
         stuck.setVisibility(View.GONE);
         page.addView(stuck);
@@ -1101,16 +1199,19 @@ public class MainActivity extends Activity {
         }, 5000);
     }
 
-    void done(boolean undo) {
+    /** left: the TV still answers although its debugging was switched off, so it has to be switched off by hand. */
+    void done(boolean undo, boolean left) {
+        String way = viaUsb ? "USB debugging" : "Wireless debugging";
+        String off = "Turn " + way + " off on the TV: Settings > System (or Device Preferences) > Developer options. This TV kept it on.";
         if (undo) {
-            screen("DONE", "The TV is back as it was", "Its own home screen is back and the apps it came with are on again. Wireless debugging was switched off.");
+            screen("DONE", "The TV is back as it was", "Its own home screen is back and the apps it came with are on again." + (left ? "" : " " + way + " was switched off."));
             LinearLayout c = card();
             numbered(c, 1, "Restart the TV once.");
-            numbered(c, 2, "Check on the TV: Settings > System > Developer options > Wireless debugging is off.");
+            numbered(c, 2, left ? off : "Check on the TV: Settings > System (or Device Preferences) > Developer options > " + way + " is off.");
             button("Close", true, v -> finish());
             return;
         }
-        screen("DONE", "Muslim TV is on your TV", "All done. For safety, the phone's connection to the TV has been switched off.");
+        screen("DONE", "Muslim TV is on your TV", left ? "All done, except one thing for safety: see step 5." : "All done. For safety, the phone's connection to the TV has been switched off.");
         LinearLayout c = card();
         numbered(c, 1, "Press Home on the TV remote. If the TV asks about a new app, choose \"Show card\".");
         numbered(c, 2, city != null
@@ -1118,6 +1219,7 @@ public class MainActivity extends Activity {
                 : "Open Prayer Times and Weather once and pick your city in each.");
         numbered(c, 3, "Try the real remote: Home, Back, the app buttons.");
         numbered(c, 4, "Restart the TV once.");
+        if (left) numbered(c, 5, off);
         page.addView(text("\nWant your old TV back later? Open this app again, do the same steps, and choose \"Remove Muslim TV\". Keep this app on your phone: it remembers what was switched off.", 14, DIM));
         button("Close", true, v -> finish());
     }

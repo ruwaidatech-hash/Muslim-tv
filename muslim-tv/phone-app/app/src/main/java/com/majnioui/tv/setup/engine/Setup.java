@@ -105,8 +105,8 @@ public final class Setup {
     }
 
     /**
-     * Takes the TV from the Wireless debugging screen to its Home screen, as a press of Home on the remote would.
-     * Wireless debugging stays on, so the phone keeps its connection; but a TV left on that screen (the pairing
+     * Takes the TV from its debugging settings to its Home screen, as a press of Home on the remote would.
+     * Debugging stays on, so the phone keeps its connection; but a TV left on that screen (the pairing
      * dialog open) held up the install until Home was pressed by hand.
      */
     void leaveSettings() throws IOException {
@@ -292,10 +292,13 @@ public final class Setup {
         return pa[0] + "/" + a;
     }
 
-    /** setup.sh step 8, for the phone: wireless debugging off, which also ends this connection. */
-    public void closeDebugging() {
+    /**
+     * setup.sh step 8, for the phone: the debugging that was switched on for this goes off again (usb: USB debugging,
+     * else Wireless debugging), which also ends this connection.
+     */
+    public void closeDebugging(boolean usb) {
         try {
-            tv.sh("settings put global adb_wifi_enabled 0");
+            tv.sh("settings put global " + (usb ? "adb_enabled" : "adb_wifi_enabled") + " 0");
         } catch (IOException ignored) {
             // the connection drops as the setting takes effect
         }

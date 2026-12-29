@@ -189,7 +189,7 @@ final class Disable {
             if (!stillOn.isEmpty()) log.line("Still on, although the list switches them off: " + String.join(", ", stillOn));
         }
         if (adbSecure.isEmpty() || adbSecure.equals("0")) {
-            log.line("Note: this TV accepts debugging connections without asking. Wireless debugging is switched off at the end.");
+            log.line("Note: this TV accepts debugging connections without asking. Debugging is switched off at the end.");
         }
         return stillOn;
     }

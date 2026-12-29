@@ -114,15 +114,19 @@ public class TvActivity extends Activity implements WebSetupService.Screen {
         if (isDestroyed()) return;
         WebSetupService s = WebSetupService.running;
         String url = s == null ? null : s.url();
-        String now = s == null ? "wait" : url == null ? "offline" : s.working() ? "working" : s.stopped() ? "stopped"
-                : !s.connecting() ? "choosing" : s.phoneSeen() ? "phone " + s.developer() + url : url;
+        String now = s == null ? "wait" : url == null ? "offline" : s.working() ? "working" : s.stopped() ? "stopped" : s.finished() ? "finished"
+                : !s.connecting() ? "choosing" : s.asking() ? "asking" : s.phoneSeen() ? "phone " + s.developer() + url : url;
         if (now.equals(shown)) return;
         shown = now;
         if (now.equals("wait")) message("One moment...", "", null);
         else if (now.equals("offline")) message("This TV is not on the Wi-Fi", "Connect the TV to your Wi-Fi in its Settings, then come back here.", null);
         else if (now.equals("working")) message("Setting up your TV", "Follow it on your phone. Keep the TV on.", null);
         else if (now.equals("stopped")) message("The setup stopped", "Your phone says why, and lets you try again.", null);
+        else if (now.equals("finished")) message(s.removed() ? "\u2713  The TV is back as it was" : "\u2713  Muslim TV is ready",
+                "Press Home on the remote, then restart the TV once.", null);
         else if (now.equals("choosing")) message("\u2713  Connected", "Now answer the questions on your phone.", null);
+        else if (now.equals("asking")) message("Allow USB debugging?",
+                "Tick \"Always allow\" and choose Allow or OK. If the TV shows no question, tap \"The TV isn't asking\" on your phone.", null);
         else if (s.phoneSeen()) message("\u2713  Your phone is connected",
                     "The next page opens by itself. Follow the steps on your phone.", "Open it now");
         else qr(url);

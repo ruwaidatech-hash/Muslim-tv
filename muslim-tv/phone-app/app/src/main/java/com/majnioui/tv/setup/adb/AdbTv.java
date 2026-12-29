@@ -35,6 +35,7 @@ import org.conscrypt.Conscrypt;
 
 import io.github.muntashirakon.adb.AbsAdbConnectionManager;
 import io.github.muntashirakon.adb.AdbConnection;
+import io.github.muntashirakon.adb.AdbPairingRequiredException;
 import io.github.muntashirakon.adb.AdbStream;
 
 /**
@@ -156,6 +157,36 @@ public final class AdbTv extends AbsAdbConnectionManager implements Tv {
         }
     }
 
+    /** Where a TV with USB debugging on answers over the network. Most TVs before Android 13 have only this. */
+    public static final int USB_PORT = 5555;
+
+    /**
+     * Connects to a TV whose USB debugging is on. There is no code: the TV asks "Allow USB debugging?" on its own
+     * screen, and this waits for the answer. True once it is allowed (at once when the TV remembers this key), false
+     * when nobody answered in time or the connection ended. Each call makes the TV ask again.
+     */
+    public static boolean connectAsking(AdbTv tv, String host, int seconds) throws InterruptedException {
+        tv.setTimeout(seconds, TimeUnit.SECONDS);
+        boolean ok = false;
+        try {
+            ok = tv.connect(host, USB_PORT);
+        } catch (InterruptedException e) {
+            throw e;
+        } catch (Exception e) {
+            android.util.Log.i("AdbTv", "not allowed: " + e);
+        } finally {
+            tv.setTimeout(20, TimeUnit.SECONDS);
+            if (!ok) {
+                try {
+                    tv.disconnect();
+                } catch (Exception ignored) {
+                    // ready for the next try either way
+                }
+            }
+        }
+        return ok;
+    }
+
     /** For the TV itself: connects tv to one of its own ports, with the usual time limit afterwards. */
     public static boolean connectTo(AdbTv tv, String host, int port) {
         try {
@@ -203,8 +234,21 @@ public final class AdbTv extends AbsAdbConnectionManager implements Tv {
      * libadb 3.1.1 asks the TV to open a stream and only then starts to wait for the answer. An answer that is already
      * there by then is missed, and the wait never ends: often when the TV sets itself up, seldom over Wi-Fi. So while
      * one is being opened, a stream that has its answer is woken again, and a TV that never answers is an error.
+     * Not through openStream(): that keeps the manager locked while it waits, so nobody could reach the connection to
+     * wake it, or disconnect.
      */
     private AdbStream open(String destination) throws IOException, InterruptedException {
+        AdbConnection connection = getAdbConnection();
+        if (connection == null || !connection.isConnected()) throw new IOException("The TV is not connected any more.");
+        synchronized (opening) {
+            return open(connection, destination);
+        }
+    }
+
+    /** One stream is opened at a time: libadb numbers them without a lock. */
+    private final Object opening = new Object();
+
+    private static AdbStream open(AdbConnection connection, String destination) throws IOException, InterruptedException {
         Object lock = new Object();
         boolean[] done = {false}, late = {false};
         Thread me = Thread.currentThread();
@@ -224,13 +268,15 @@ public final class AdbTv extends AbsAdbConnectionManager implements Tv {
                         return;
                     }
                 }
-                wakeAnswered();
+                wakeAnswered(connection);
             }
         }, "adb-open");
         watch.setDaemon(true);
         watch.start();
         try {
-            return openStream(destination);
+            return connection.open(destination);
+        } catch (AdbPairingRequiredException e) {
+            throw new IOException("The TV asks to be paired again.", e);
         } catch (InterruptedException e) {
             if (late[0]) throw new IOException("The TV stopped answering. Check that it is on, then try again.", e);
             throw e;
@@ -244,10 +290,8 @@ public final class AdbTv extends AbsAdbConnectionManager implements Tv {
     }
 
     /** Wakes whoever waits on a stream that the TV has answered. A wake-up too many does no harm: writers check again. */
-    private void wakeAnswered() {
+    private static void wakeAnswered(AdbConnection c) {
         try {
-            AdbConnection c = getAdbConnection();
-            if (c == null) return;
             java.lang.reflect.Field streams = AdbConnection.class.getDeclaredField("mOpenedStreams");
             java.lang.reflect.Field ready = AdbStream.class.getDeclaredField("mWriteReady");
             streams.setAccessible(true);

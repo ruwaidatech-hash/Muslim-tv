@@ -12,16 +12,18 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * The whole setup against the pretend Sony TV of the Windows checks (scratchpad faketv), in the same six cases:
- * a stock TV set up, a TV set up from a PC updated, updated again, set up again, then both sent back. Each must end
+ * The whole setup against the pretend TVs of the Windows checks (scratchpad faketv): a Sony with Google TV in six cases,
+ * a stock TV set up, a TV set up from a PC updated, updated again, set up again, then both sent back, and a plain Android TV 9. Each must end
  * with check_tv.py's 0 problems and 0 shell errors. Runs only when -Dfaketv=<that folder> is given.
  */
 public class PretendTvTest {
@@ -168,9 +170,10 @@ public class PretendTvTest {
         JSONObject result = new JSONObject();
         try {
             Setup.About a = s.look();
-            assertTrue("the pretend Sony is a TV", a.isTv);
+            boolean sony = a.hasLauncherX;
+            assertTrue("the pretend TV is a TV", a.isTv);
             assertTrue("its own list is a strong match", !a.matches.isEmpty() && a.matches.get(0).strong()
-                    && a.matches.get(0).folder.equals("sony-bravia-vu31"));
+                    && a.matches.get(0).folder.equals(sony ? "sony-bravia-vu31" : "tcl-50ep660"));
             if (mode.equals("undo")) {
                 // As the Choose screen does: the TV's list, used when this phone has no record of its own.
                 s.goBack(a.matches.isEmpty() ? null : a.matches.get(0).folder);
@@ -210,16 +213,25 @@ public class PretendTvTest {
     }
 
     @Test
-    public void sixCasesEndClean() throws Exception {
+    public void allCasesEndClean() throws Exception {
         assumeTrue("set -Dfaketv=<pretend TV folder> to run", !FAKE.isEmpty());
-        List<String> verdicts = new ArrayList<>();
-        verdicts.add(one("A", "stock", "full", "installed"));
-        verdicts.add(one("B", "olduser", "update", "installed"));
-        verdicts.add(one("C", "keep:B", "update", "installed"));
-        verdicts.add(one("D", "keep:A", "full", "installed"));
-        verdicts.add(one("E", "keep:C", "undo", "stock"));
-        verdicts.add(one("F", "keep:D", "undo", "stock"));
-        for (String v : verdicts) clean(v);
-        assertTrue(Arrays.asList(verdicts.toArray()).size() == 6);
+        // Three TVs side by side; on each, one case starts from what the one before it left.
+        String[][][] tvs = {
+                {{"A", "stock", "full", "installed"}, {"D", "keep:A", "full", "installed"}, {"F", "keep:D", "undo", "stock"}},
+                {{"B", "olduser", "update", "installed"}, {"C", "keep:B", "update", "installed"}, {"E", "keep:C", "undo", "stock"}},
+                // A plain Android TV 9, with Android TV's own home screen instead of Google TV's.
+                {{"G", "atv9", "full", "installed"}, {"H", "keep:G", "update", "installed"}, {"I", "keep:H", "full", "installed"},
+                        {"J", "keep:I", "undo", "stock"}}};
+        ExecutorService pool = Executors.newFixedThreadPool(tvs.length);
+        List<Future<List<String>>> running = new ArrayList<>();
+        for (String[][] tv : tvs) {
+            running.add(pool.submit(() -> {
+                List<String> verdicts = new ArrayList<>();
+                for (String[] c : tv) verdicts.add(one(c[0], c[1], c[2], c[3]));
+                return verdicts;
+            }));
+        }
+        pool.shutdown();
+        for (Future<List<String>> f : running) for (String v : f.get()) clean(v);
     }
 }

@@ -54,9 +54,18 @@ pre{white-space:pre-wrap;font-size:12px;color:var(--soft);margin:8px 0 0;overflo
 
 <section id="s-dev" hidden>
 <h1>Turn on the TV's hidden menu</h1><p>Only the first time. The TV is opening the right page: take its remote.</p>
-<div class="card"><ol><li>On the TV, go down to <b>Android TV OS build</b></li><li>Press <b>OK</b> on it <b>7 times</b></li><li>Press <b>Back</b> until you see Muslim TV</li></ol></div>
+<div class="card"><ol><li>On the TV, go down to <b>Android TV OS build</b> (or <b>Build</b>)</li><li>Press <b>OK</b> on it <b>7 times</b></li><li>Press <b>Back</b> until you see Muslim TV</li></ol></div>
 <p class="msg"><span class="spin"></span>This page moves on by itself</p>
 <button class="link" data-open>The TV shows something else</button>
+</section>
+
+<section id="s-usb" hidden>
+<h1>Turn on USB debugging</h1><p>The TV is opening the right page: take its remote. No cable is needed.</p>
+<div class="card"><ol><li>Go down to <b>USB debugging</b> and press <b>OK</b>. If the TV asks, choose <b>OK</b></li><li>The TV asks <b>Allow USB debugging?</b> Tick <b>Always allow</b></li><li>Choose <b>Allow</b> or <b>OK</b></li></ol></div>
+<div class="msg" id="umsg" role="status"></div>
+<button class="link" id="ask" hidden>The TV isn’t asking</button>
+<button class="link" data-open id="uopen">The TV shows something else</button>
+<button class="link" id="towifi" hidden style="margin-top:0">Use Wireless debugging instead</button>
 </section>
 
 <section id="s-show" hidden>
@@ -65,6 +74,7 @@ pre{white-space:pre-wrap;font-size:12px;color:var(--soft);margin:8px 0 0;overflo
 <p class="msg"><span class="spin"></span>Waiting for the code on the TV</p>
 <button class="link" id="see">I can see a code on the TV</button>
 <button class="link" data-open style="margin-top:0">The TV shows something else</button>
+<button class="link" id="tousb" style="margin-top:0">There is no Wireless debugging</button>
 </section>
 
 <section id="s-code" hidden>
@@ -125,6 +135,15 @@ function draw(){
   if(!st)return;
   if(st.phase==='connect'){
     tv=null;
+    if(st.usb){
+      if(!st.dev&&!st.usbOn)return show('s-dev',1);
+      show('s-usb',1);
+      const m=$('umsg'),bad=st.bad||st.closed;m.className='msg'+(bad?' bad':'');
+      const t=st.bad?st.text:st.closed?'USB debugging is on, but the TV isn\u2019t answering. If the list also has \u201cNetwork debugging\u201d or \u201cADB over network\u201d, turn that on too. If not, restart the TV and open Muslim TV Setup on it again.':st.asking?'Look at the TV: it is asking now':st.busy&&st.text?st.text:'This page moves on by itself';
+      if(m.dataset.t!==t){m.dataset.t=t;m.replaceChildren(...(bad?[]:[Object.assign(el('span'),{className:'spin'})]),t)}
+      $('ask').hidden=!st.asking;$('uopen').hidden=st.asking;$('towifi').hidden=!(st.closed&&st.wireless);
+      return;
+    }
     const typing=st.busy||manual===true||(st.showing&&manual!==false);
     if(!st.dev&&!typing)return show('s-dev',1);
     if(!typing)return show('s-show',1);
@@ -144,6 +163,7 @@ function draw(){
     $('dtitle').textContent=st.undone?'The TV is back as it was':'Muslim TV is ready';
     $('dtext').textContent=st.undone?'Its own home screen is back, and its apps are on again.':'All done. You can close this page.';
     const l=st.undone?['Restart the TV once.']:['Press Home on the TV remote.','Open Prayer Times'+(st.city?' and check the times for '+st.city+'.':' and pick your city.'),'Restart the TV once.'];
+    if(st.leftOpen)l.push('Turn USB debugging off on the TV: Settings > System (or Device Preferences) > Developer options.');
     if($('dlist').children.length!==l.length)$('dlist').replaceChildren(...l.map(x=>el('li',x)));
   }
 }
@@ -198,6 +218,8 @@ document.querySelectorAll('#cal button').forEach(b=>b.onclick=()=>{cal=!!b.datas
 document.querySelectorAll('#hijri button').forEach(b=>b.onclick=()=>{later=!!b.dataset.v;draw()});
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{const t='The TV shows something else';try{const r=await post('/open');b.textContent=r.opened?'\u2713 Look at the TV':'On the TV, open Muslim TV Setup, then tap here again'}catch(e){}setTimeout(()=>b.textContent=t,7000)});
 document.querySelectorAll('[data-again]').forEach(b=>b.onclick=async()=>{try{st=await post('/again');draw()}catch(e){}});
+$('ask').onclick=()=>post('/ask').catch(()=>{});
+for(const[i,usb]of[['tousb',true],['towifi',false]])$(i).onclick=async()=>{try{manual=null;st=await post('/way',{usb});draw()}catch(e){}};
 $('see').onclick=()=>{manual=true;draw()};$('nocode').onclick=()=>{manual=false;st.text='';draw()};
 let sent='';
 $('code').oninput=()=>{const c=$('code').value=$('code').value.replace(/\D/g,'');draw();if(c.length<6)sent='';else if(c!==sent&&!st.busy&&!st.askPort)connect()};

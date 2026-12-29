@@ -1,16 +1,17 @@
 # Muslim TV Setup for phones
 
 An Android phone app that sets up Muslim TV on an Android TV or Google TV over the TV's own **Wireless
-debugging**: no computer, no cable. The same app also runs on the TV itself, to set it up with an iPhone. It does on the TV what the Windows setup (`muslim-tv/setup.sh`) does,
+debugging**, or over **USB debugging** on TVs before Android 13: no computer, no cable. The same app also runs on the TV itself, to set it up with an iPhone. It does on the TV what the Windows setup (`muslim-tv/setup.sh`) does,
 with the same checks, and it can undo it all with **Remove Muslim TV**. People should start with the
 [step-by-step guide](../../docs/muslim-tv/GUIDE.md).
 
 | Screen | What happens |
 |---|---|
-| 1. Get the TV ready | On the TV: Developer options, Wireless debugging on, "Pair device with pairing code". |
+| 1. Get the TV ready | On the TV: unlock Developer options, then say whether it has Wireless debugging. |
 | 2. Type the code | Three boxes: the code, the IP address and the Port, filled in by the search below when it finds the TV; the TV is remembered (only on the same network). The phone finds the TV on the Wi-Fi (mDNS) and pairs with the 6-digit code. A TV paired before connects without a code. Where the Wi-Fi doesn't pass mDNS on, the phone asks each device with a TV's ports open (Cast 8008/8009, remote 6466, 5555) directly, by unicast mDNS, for its pairing port; failing that, the IP address & Port the TV shows under the code is typed in. After pairing the connection port is asked for the same way, else found among the TV's open ports 32768-60999, at no more than 200 new connections a second so the phone's own system isn't overwhelmed (`adb/Address.java`). |
+| 2b. USB debugging | For a TV without Wireless debugging. With USB debugging on, the TV answers on port 5555: the phone looks for it there, or the TV's IP address is typed. No code: the TV asks "Allow USB debugging?" and the phone waits for the answer (`AdbTv.connectAsking`). On the TV itself (iPhone setup) the app connects to its own port 5555 the same way. |
 | 3. Choose | Your city (the phone's location or a search; it also sets the Hijri offset), the hadith language, the Calendar and the apps to keep on. A TV that already has Muslim TV is offered Update Muslim TV, Choose my apps again (the full setup), or Remove Muslim TV (Go back). |
-| 4. Installing, Done | Backup, apps switched off (disabled, never uninstalled), the home screen, Prayer Times, Calendar, Weather and the hadith pictures; then Wireless debugging is switched off. |
+| 4. Installing, Done | Backup, apps switched off (disabled, never uninstalled), the home screen, Prayer Times, Calendar, Weather and the hadith pictures; then the debugging that was used is switched off. Port 5555 is not encrypted, so the app checks that the TV closed it, and says so if it didn't. |
 
 The city is sent to Prayer Times; the azan voices are picked on the TV.
 

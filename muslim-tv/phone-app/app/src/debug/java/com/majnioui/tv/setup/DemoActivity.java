@@ -54,9 +54,15 @@ public class DemoActivity extends MainActivity {
             showAddress("192.168.1.50", 37123);
             busy(true);
             searching(9600, 28231, 94);
+        } else if ("usb".equals(screen)) {
+            // A TV with only USB debugging, found on the Wi-Fi.
+            usb();
+            viaUsb = false;  // no real search behind a demo
+            addressBox.setText("192.168.1.50");
+            say("Found your TV. Press Connect.", GREEN);
         } else if ("done".equals(screen)) {
             city = new com.majnioui.tv.setup.engine.City(51.5074, -0.1278, "GB", "London");
-            done(false);
+            done(false, false);
         } else {
             choose();
         }
