@@ -46,3 +46,4 @@ with the zip and the phone app.
 - The iPhone and Android phone setups also work on TVs with Android 8 to 12, which have no Wireless debugging: they use
   USB debugging over the Wi-Fi (no cable, no code; the TV asks "Allow USB debugging?") and switch it off at the end.
 - The home screen and the Weather app show the same weather: the same forecast, words and units.
+- The phone setups can update a TV whose own home screen is Android TV's (not Google TV's); before, Update stopped there.
