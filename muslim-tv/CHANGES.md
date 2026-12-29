@@ -37,6 +37,9 @@ with the zip and the phone app.
 - The hadith source is in the hadith's language (Bangla "সহীহ বুখারী ৪৫০", Urdu, Arabic…), and Bangla and Urdu lines no
   longer clip.
 - Azan voices in groups (Fajr, regular, Shia), A to Z, with "Fajr adhan (default)" as the built-in Fajr voice.
-  ◀ ▶ skip 15 seconds while a voice is tried and while the azan plays.
+  ◀ ▶ skip 15 seconds while a voice is tried.
 - The Calendar tile says "Calendar" under its picture.
-- A [step-by-step guide](../docs/muslim-tv/GUIDE.md) with pictures, also as a PDF on the release.
+- [Step-by-step guides](../docs/muslim-tv/GUIDE.md) with pictures for all three ways, also as a PDF on the release.
+- Set up with an iPhone: the setup app runs on the TV and shows a square code; the iPhone shows the steps.
+- The Windows setup finds the lists of 105 TVs it used to miss ("No tested list matches this TV yet").
+- The phone setup no longer waits forever when the TV answers very fast.

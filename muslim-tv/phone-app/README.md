@@ -1,7 +1,7 @@
 # Muslim TV Setup for phones
 
 An Android phone app that sets up Muslim TV on an Android TV or Google TV over the TV's own **Wireless
-debugging**: no computer, no cable. It does on the TV what the Windows setup (`muslim-tv/setup.sh`) does,
+debugging**: no computer, no cable. The same app also runs on the TV itself, to set it up with an iPhone. It does on the TV what the Windows setup (`muslim-tv/setup.sh`) does,
 with the same checks, and it can undo it all with **Remove Muslim TV**. People should start with the
 [step-by-step guide](../../docs/muslim-tv/GUIDE.md).
 
