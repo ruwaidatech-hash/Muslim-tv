@@ -98,7 +98,8 @@ public class HomeLineProvider extends ContentProvider {
             out.addRow(new Object[] {pname + " " + clock(ctx, adhan[k]), word, startMs, startMs + 60_000L,
                     ctx.getColor(R.color.accent), "prayer", 30, weather, "", dayLine});
         }
-        // Redraw at the next change: an azan, an iqamah, or the end of a "Pray now".
+        // Redraw at the next change: an azan, an iqamah, the end of a "Pray now", or newer weather. The home screen
+        // reads this only while it is on screen, so nothing repeats behind another app.
         int change = Integer.MAX_VALUE;
         for (int i : HomeLineStage.DAY) {
             for (int t : new int[] {adhan[i], iq[i], (iq[i] > adhan[i] ? iq[i] : adhan[i]) + live}) {
@@ -106,7 +107,7 @@ public class HomeLineProvider extends ContentProvider {
             }
         }
         if (change == Integer.MAX_VALUE) change = 1440;   // midnight: tomorrow's times
-        scheduleTick(ctx, at(day, change) + 2_000L);
+        scheduleTick(ctx, Math.min(at(day, change), HomeWeather.next(System.currentTimeMillis())) + 2_000L);
         return out;
     }
 

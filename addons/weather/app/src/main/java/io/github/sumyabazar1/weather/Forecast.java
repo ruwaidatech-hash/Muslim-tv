@@ -280,6 +280,12 @@ final class Forecast {
         return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colours);
     }
 
+    /** The countries that get degrees Fahrenheit and mph: the same as Prayer Times' HomeWeather. */
+    static boolean usesFahrenheit(String country) {
+        String c = country.trim().toUpperCase(Locale.ROOT);
+        return c.equals("US") || c.equals("LR") || c.equals("MM");
+    }
+
     /**
      * The city Muslim TV's setup passes in (am start --es city_lat .. --es city_lon .. --es city_name ..), so Weather
      * doesn't ask for it again; null when any part is missing or out of range.

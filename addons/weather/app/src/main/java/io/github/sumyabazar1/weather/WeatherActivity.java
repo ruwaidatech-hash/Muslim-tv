@@ -77,7 +77,7 @@ public final class WeatherActivity extends Activity {
         }
     }
 
-    /** Keeps the city picked during Muslim TV's setup, and degrees Fahrenheit for a city in the United States. */
+    /** Keeps the city picked during Muslim TV's setup, and degrees Fahrenheit where Prayer Times' home line shows them. */
     private void fromSetup() {
         if (getIntent() == null) return;
         Forecast.Place p = Forecast.fromSetup(getIntent().getStringExtra("city_lat"),
@@ -90,7 +90,7 @@ public final class WeatherActivity extends Activity {
                 .apply();
         String cc = getIntent().getStringExtra("city_cc");
         if (cc != null && !options.contains("fahrenheit")) {
-            options.edit().putBoolean("fahrenheit", "US".equalsIgnoreCase(cc.trim())).apply();
+            options.edit().putBoolean("fahrenheit", Forecast.usesFahrenheit(cc)).apply();
         }
     }
 

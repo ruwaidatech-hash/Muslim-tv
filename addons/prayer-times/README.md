@@ -104,7 +104,7 @@ so an update keeps it).
 
 | Permission | Why |
 |---|---|
-| `INTERNET` | Aladhan: today's times for the chosen city's coordinates; Open-Meteo: the city search, and the current weather for the home screen's prayer line (every 30 minutes). |
+| `INTERNET` | Aladhan: today's times for the chosen city's coordinates; Open-Meteo: the city search, and the current weather for the home screen's prayer line (every 15 minutes while Home is on screen, from the same model as the Weather add-on). |
 | `com.gathin.tvhome.permission.WRITE_WALLPAPERS` | Redraws the hadith pictures on the Muslim TV home screen when the hadith language changes. The home screen gives it only to apps signed with its own key. |
 | `SCHEDULE_EXACT_ALARM` | Exact alarm scheduling for prayer time reminders. |
 | `RECEIVE_BOOT_COMPLETED` | Reschedules prayer alarms automatically when the TV boots. |
