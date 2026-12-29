@@ -6,6 +6,10 @@
 You need an Android TV or Google TV, its remote, and an iPhone on the same Wi-Fi. Nothing from Muslim TV is
 installed on the iPhone.
 
+**The TV needs Android 13 or newer** (on the TV: **Settings → System → About**). An older one works only if it has
+**Wireless debugging** in Developer options. If not, a
+[Windows computer](../../README.md#set-it-up-in-10-minutes-windows) works from Android 8.
+
 ## Step 1: Copy this link
 
 Tap the copy button at the right of the box:
@@ -45,6 +49,7 @@ Removing it brings back the TV's own Home screen and apps.
 | What you see | What to do |
 |---|---|
 | **404** in Downloader | The link was cut off. It must end with **tv.apk**. Paste it again. |
+| "There was a problem parsing the package" | The download is probably not complete. Choose **OK**, delete the file in Downloader (**Files**), and load the link again. Wait until the download reaches the end. Free some space if the TV is almost full. Android 7 or older shows this message too, and can't run Muslim TV. |
 | The iPhone page doesn't open | Put the iPhone and the TV on the same Wi-Fi. A guest Wi-Fi often doesn't work. |
 | "That code didn't match" | Close the message on the TV, choose **Pair device with pairing code** again, and type the new code. |
 | The TV shows another page | Tap **The TV shows something else** on the iPhone. |

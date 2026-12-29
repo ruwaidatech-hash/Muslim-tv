@@ -10,6 +10,8 @@ to print it or keep it open on another screen.
 
 - Your phone and your TV are on the **same Wi-Fi**.
 - You have the TV remote in your hand.
+- Your TV has **Android 13 or newer** (on the TV: **Settings → System → About**). With Android 8 to 12, use a
+  [Windows computer](../../README.md#set-it-up-in-10-minutes-windows) if **Wireless debugging** is missing in Part 2.
 - Nothing on your TV is deleted. Apps you don't use are only switched off, and you can bring the TV back to
   how it was at any time ([Part 5](#part-5-update-or-remove-muslim-tv-if-you-change-your-mind)).
 

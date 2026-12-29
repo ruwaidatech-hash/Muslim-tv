@@ -29,6 +29,16 @@ off. Nothing is deleted from the TV, and it can all be undone.
   <img src="docs/muslim-tv/hadith.jpg" alt="Six hadith pictures: Arabic text with its English meaning over mountains, a mosque, a night city, a crescent moon, a lit prayer hall and a starry sky." width="800">
 </p>
 
+## Which Android version does the TV need?
+
+| You set it up with | Android version on the TV |
+|---|---|
+| A Windows computer | **Android 8 or newer** |
+| An Android phone, or an iPhone (test version) | **Android 13 or newer**, or an older one that has **Wireless debugging** in Developer options |
+| Android 7 or older | Doesn't work |
+
+To see yours, open **Settings → System → About** on the TV and look for **Android version** or **Android TV OS version**.
+
 ## Set it up in 10 minutes (Windows)
 
 Prefer a phone? See [Or set it up from an Android phone](#or-set-it-up-from-an-android-phone).
@@ -156,7 +166,7 @@ Your TV is back exactly as it was.
 
 | Question | Answer |
 |---|---|
-| Which TVs work? | Android TV and Google TV (Sony, TCL, Hisense, Philips, Chromecast with Google TV and others). Not Samsung, LG or Roku: they don't run Android. |
+| Which TVs work? | Android TV and Google TV (Sony, TCL, Hisense, Philips, Chromecast with Google TV and others) with [Android 8 or newer](#which-android-version-does-the-tv-need). Not Samsung, LG or Roku: they don't run Android. |
 | Does it need the internet? | Only for the weather, the city search and new azan voices. Without it the TV works the prayer times out itself, and the azan still plays. |
 | Can I stop the azan? | Only the volume works while it plays. It stops by itself when it ends. |
 | How do I go back to the TV's old Home screen? | Run Muslim TV Setup again and choose **Go back to the TV's own Home screen**. See [the steps above](#go-back-to-the-tvs-old-home-screen). |
