@@ -6,8 +6,8 @@
 #   TV_HOST=<tv ip> LIST=examples/<your tv>/debloat.txt muslim-tv/go-back.sh
 #
 # LIST is the list you switched off in step 4 of muslim-tv/SETUP.md (your own copy, if you edited one).
-# STOCK is your TV's own home app; Google TV's is the default (com.google.android.apps.tv.launcherx). The
-# "Stock launcher:" line at the top of your list names it.
+# STOCK is your TV's own home app: the "Stock launcher:" line at the top of your list names it. Without it, or when
+# this TV doesn't have that app, it is the known one that is on the TV, Google TV's first.
 #
 # Keep Prayer Times, Calendar and Weather installed (only the home screen goes back): KEEP_APPS=1
 # Nothing built-in was ever deleted, so this puts the TV back as it was. Your screensaver is not touched.
@@ -22,6 +22,12 @@ PY=tools/venv/bin/python
 [ -x "$PY" ] || { echo "Run first: python3 -m venv tools/venv && tools/venv/bin/pip install -r tools/requirements.txt"; exit 2; }
 
 : "${LIST:?Set LIST to the debloat list you applied, e.g. LIST=examples/sony-bravia-vu31/debloat.txt}"
+have=$("$PY" -I tools/tv.py "pm list packages --user 0" | tr -d '\r') || have=""
+if [ -z "${STOCK:-}" ] || ! grep -qxF "package:$STOCK" <<<"$have"; then
+  for p in com.google.android.apps.tv.launcherx com.google.android.tvlauncher com.google.android.leanbacklauncher com.mitv.tvhome com.droidlogic.mboxlauncher; do
+    if grep -qxF "package:$p" <<<"$have"; then STOCK=$p; break; fi
+  done
+fi
 STOCK=${STOCK:-com.google.android.apps.tv.launcherx}
 NEW_HOME=com.gathin.tvhome
 

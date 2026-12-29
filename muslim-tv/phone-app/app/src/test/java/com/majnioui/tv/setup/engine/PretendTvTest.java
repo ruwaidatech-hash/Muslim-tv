@@ -162,6 +162,14 @@ public class PretendTvTest {
             run(List.of(py, FAKE + "/make_state.py", tvDir.getPath(), from), null, Map.of());
             phone.mkdirs();
         }
+        if (name.equals("K")) {
+            // As many lists are: the TV's own home screen is not named in it, and the record is gone too.
+            File list = new File(phone, Setup.MY_LIST);
+            String t = new String(Files.readAllBytes(list.toPath()), StandardCharsets.UTF_8);
+            assertTrue(t.contains("# Stock launcher:"));
+            Files.write(list.toPath(), t.replace("# Stock launcher:", "# Home:").getBytes(StandardCharsets.UTF_8));
+            assertTrue(new File(phone, Setup.RECORD).delete());
+        }
         String scratch = new File(FAKE).getParent();
         Assets assets = new DirAssets(Map.of("examples", new File(REPO, "examples"),
                 "prebuilt", new File(scratch, "win/out/prebuilt"), "hadith", new File(scratch, "phone-assets/hadith")));
@@ -224,7 +232,7 @@ public class PretendTvTest {
     public void plainAndroidTvCasesEndClean() throws Exception {
         run(new String[][][] {
                 {{"G", "atv9", "full", "installed"}, {"H", "keep:G", "update", "installed"}, {"I", "keep:H", "full", "installed"},
-                        {"J", "keep:I", "undo", "stock"}}});
+                        {"J", "keep:I", "undo", "stock"}, {"K", "keep:I", "undo", "stock"}}});
     }
 
     /** The TVs side by side; on each, one case starts from what the one before it left. */

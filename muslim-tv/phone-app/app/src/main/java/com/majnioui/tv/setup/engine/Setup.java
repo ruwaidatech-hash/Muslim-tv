@@ -234,8 +234,6 @@ public final class Setup {
             if (folder == null) throw new IOException("This phone has no record of what it switched off, and no TV list was chosen.");
             listText = assets.text("examples/" + folder + "/debloat.txt");
         }
-        String stock = Lists.stock(listText);
-        if (stock.isEmpty()) stock = Install.LAUNCHERX;
         List<String> names = Lists.names(listText);
         JSONObject record = null;
         String saved = store.read(RECORD);
@@ -246,6 +244,7 @@ public final class Setup {
                 throw new IOException("The backup record on this phone cannot be read, so nothing was changed.");
             }
         }
+        String stock = Recovery.ownHome(tv, Lists.stock(listText), record);
         List<String> plan = Recovery.restoreCommands(names, stock, record, progress);
         List<String> wantOn = new ArrayList<>();
         String wantHome = null;

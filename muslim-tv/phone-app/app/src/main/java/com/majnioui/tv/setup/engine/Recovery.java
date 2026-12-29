@@ -136,6 +136,21 @@ public final class Recovery {
         }
     }
 
+    /**
+     * This TV's own home screen, which Go back gives Home to: the one recorded before the setup, else the one the
+     * list names. Many lists name none, and the closest list can name one this TV doesn't have; then it is the known
+     * one that is on the TV, Google TV's first.
+     */
+    static String ownHome(Tv tv, String named, JSONObject record) throws IOException {
+        Set<String> installed = query(tv).get(0);
+        String before = record == null || record.isNull("home") ? "" : record.optString("home", "").split("/", 2)[0];
+        if (!before.equals(CUSTOM_LAUNCHER) && installed.contains(before)) return before;
+        if (installed.contains(named)) return named;
+        if (installed.contains(Install.LAUNCHERX)) return Install.LAUNCHERX;
+        for (String s : STOCK_LAUNCHERS) if (installed.contains(s)) return s;
+        return named.isEmpty() ? Install.LAUNCHERX : named;
+    }
+
     /** The commands that put the recorded states back (recovery.restore_commands), one per line. */
     public static List<String> restoreCommands(List<String> names, String stock, JSONObject record, Progress log) {
         List<String> commands = new ArrayList<>();
