@@ -27,6 +27,15 @@ final class KnownTv {
         prefs(c).edit().putString("host", host).putString("net", net).apply();
     }
 
+    /** The Islamic date a day after Saudi Arabia's, as chosen last time: an update without a city keeps it. */
+    static boolean hijriLater(Context c) {
+        return prefs(c).getBoolean("hijri_later", false);
+    }
+
+    static void saveHijriLater(Context c, boolean later) {
+        prefs(c).edit().putBoolean("hijri_later", later).apply();
+    }
+
     /** The hadith language picked last time, so an update keeps it; null before the first setup. */
     static String hadithLang(Context c) {
         return prefs(c).getString("hadith_lang", null);

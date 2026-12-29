@@ -71,7 +71,7 @@ final class Install {
                     stock = found.get(0);
                 } else {
                     throw new IOException("Could not tell which app is this TV's own home screen (Home is " + homePkg
-                            + "), so Muslim TV did not touch it. Choose \"Set it up the Google TV way\" or ask for help.");
+                            + "), so Muslim TV did not touch it. Please ask for help on Muslim TV's GitHub page, and name your TV.");
                 }
             }
         }
