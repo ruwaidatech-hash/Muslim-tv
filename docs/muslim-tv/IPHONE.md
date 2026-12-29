@@ -21,7 +21,7 @@ https://github.com/ruwaidatech-hash/Muslim-tv/releases/download/tv/tv.apk
 2. **On the iPhone:** get Google's free **Google TV** app from the App Store. Open its remote and connect it to the TV.
 3. **On the TV:** select the address box in Downloader.
 4. **On the iPhone:** open the keyboard in the remote, and paste the link. Check that it ends with **tv.apk**.
-5. **On the TV:** choose **Go**, then **Install**. If the TV says it isn't allowed, turn on **Downloader** in the list it
+5. **On the TV:** choose **Load** (or **Go**), then **Install**. If the TV says it isn't allowed, turn on **Downloader** in the list it
    shows, press **Back**, and choose **Install** again.
 6. Choose **Open**. A square code appears on the TV.
 
