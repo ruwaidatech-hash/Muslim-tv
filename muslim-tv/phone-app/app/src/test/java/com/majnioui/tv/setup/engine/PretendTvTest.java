@@ -213,15 +213,23 @@ public class PretendTvTest {
     }
 
     @Test
-    public void allCasesEndClean() throws Exception {
-        assumeTrue("set -Dfaketv=<pretend TV folder> to run", !FAKE.isEmpty());
-        // Three TVs side by side; on each, one case starts from what the one before it left.
-        String[][][] tvs = {
+    public void googleTvCasesEndClean() throws Exception {
+        run(new String[][][] {
                 {{"A", "stock", "full", "installed"}, {"D", "keep:A", "full", "installed"}, {"F", "keep:D", "undo", "stock"}},
-                {{"B", "olduser", "update", "installed"}, {"C", "keep:B", "update", "installed"}, {"E", "keep:C", "undo", "stock"}},
-                // A plain Android TV 9, with Android TV's own home screen instead of Google TV's.
+                {{"B", "olduser", "update", "installed"}, {"C", "keep:B", "update", "installed"}, {"E", "keep:C", "undo", "stock"}}});
+    }
+
+    /** A plain Android TV 9, with Android TV's own home screen instead of Google TV's. */
+    @Test
+    public void plainAndroidTvCasesEndClean() throws Exception {
+        run(new String[][][] {
                 {{"G", "atv9", "full", "installed"}, {"H", "keep:G", "update", "installed"}, {"I", "keep:H", "full", "installed"},
-                        {"J", "keep:I", "undo", "stock"}}};
+                        {"J", "keep:I", "undo", "stock"}}});
+    }
+
+    /** The TVs side by side; on each, one case starts from what the one before it left. */
+    private void run(String[][][] tvs) throws Exception {
+        assumeTrue("set -Dfaketv=<pretend TV folder> to run", !FAKE.isEmpty());
         ExecutorService pool = Executors.newFixedThreadPool(tvs.length);
         List<Future<List<String>>> running = new ArrayList<>();
         for (String[][] tv : tvs) {
