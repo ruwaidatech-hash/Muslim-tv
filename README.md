@@ -106,7 +106,7 @@ Change the hadith language once, and the home screen follows: the TV redraws its
 ## Or set it up from an Android phone
 
 **Muslim TV Setup for phones** does the same as the Windows app, with no computer and no cable. Android phones only
-(Android 8 or newer); it does not work on an iPhone.
+(Android 8 or newer); for an iPhone, see the [iPhone way](docs/muslim-tv/IPHONE.md) (test version).
 
 > **New to this? Follow the [step-by-step guide with pictures](docs/muslim-tv/GUIDE.md)**, or
 > [download it as a PDF](https://github.com/ruwaidatech-hash/Muslim-tv/releases/download/v1.0/MuslimTV-Guide.pdf) to print.
@@ -163,7 +163,7 @@ Your TV is back exactly as it was.
 | Is anything deleted? | No. Apps are only switched off, and going back switches them on again. |
 | Mac or Linux? | Use the guide for those: [muslim-tv/SETUP.md](muslim-tv/SETUP.md). |
 | The phone app says it could not find the TV | Some Wi-Fi routers hide the TV from the phone. Type the **IP address & Port** the TV shows under the pairing code into the second box and press **Connect** again. After the code is accepted, the phone finds the TV's connection by itself, which can take up to 3 minutes on such Wi-Fi. |
-| Can I set it up from my phone? | Yes, from an Android phone: see [Or set it up from an Android phone](#or-set-it-up-from-an-android-phone). Not from an iPhone. |
+| Can I set it up from my phone? | Yes, from an Android phone: see [Or set it up from an Android phone](#or-set-it-up-from-an-android-phone). With an iPhone there is a [test version](docs/muslim-tv/IPHONE.md). |
 | How do I get the hadith in Bangla (or another language)? | On the TV, in Prayer Times choose **Settings → Hadith language**. The Prayer Times page changes at once, and the TV redraws the home-screen pictures while you wait. |
 
 ## For developers
