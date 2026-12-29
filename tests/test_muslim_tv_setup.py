@@ -86,6 +86,15 @@ class SetupHelperTest(unittest.TestCase):
     def test_find_on_the_real_examples(self):
         self.assertEqual(helper.find(["sony", "bravia", "vu31"])[0][1][:16], "sony-bravia-vu31")
 
+    def test_find_and_apps_print_any_alphabet(self):
+        """As the Windows app runs them: python -I into a pipe, where Windows would use its old code page."""
+        env = dict(os.environ, PYTHONIOENCODING="cp1252", LC_ALL="C")
+        for args in (["find", "TCL", "TCL", "43S5K"], ["apps", "examples/tcl-43s5k/debloat.txt"]):
+            out = subprocess.run([sys.executable, "-I", "muslim-tv/setup_helper.py", *args], cwd=ROOT, env=env,
+                                 capture_output=True)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertTrue(out.stdout.decode("utf-8").strip())
+
     def test_places_from_a_geocoding_answer(self):
         answer = {"results": [{"name": "Dhanmondi", "admin1": "Dhaka Division", "country": "Bangladesh",
                                "country_code": "bd", "latitude": 23.7461, "longitude": 90.3742},

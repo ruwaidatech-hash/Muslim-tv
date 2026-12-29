@@ -158,4 +158,8 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    # Lists name TVs in many alphabets. On Windows a pipe would use the PC's old code page and stop at the first letter
+    # it lacks, so the setup window said "No tested list". (python -I also ignores PYTHONIOENCODING.)
+    for _stream in (sys.stdout, sys.stderr):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main(sys.argv))
