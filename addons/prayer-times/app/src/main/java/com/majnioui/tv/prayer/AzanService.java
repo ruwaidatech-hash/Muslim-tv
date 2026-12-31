@@ -75,7 +75,7 @@ public class AzanService extends Service {
     };
     private boolean screenOffRegistered;
 
-    /** Mandatory azan: only the volume keys work while it plays, and nothing else can take the sound. */
+    /** Mandatory azan: nothing but the remote stops it while it plays, and no other app can take the sound. */
     public static boolean mandatory(Context ctx) {
         return ctx.getResources().getBoolean(R.bool.azan) && ctx.getResources().getBoolean(R.bool.azan_mandatory);
     }

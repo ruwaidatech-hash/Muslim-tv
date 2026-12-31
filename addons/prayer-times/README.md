@@ -51,11 +51,12 @@ With `azan` set to `true` in `config.xml` (it is, along with `reminders`), the a
 but **only while the TV is on**: in standby nothing plays and the TV is not woken (`azan_only_when_screen_on`).
 Whatever is playing (Netflix, YouTube, live TV) pauses or goes quiet for the azan and resumes after it.
 
-With `azan_mandatory` (`true` in this copy) the azan can't be skipped: a centred box shows the prayer and its time,
-and the picture behind it is blurred (where the TV allows window blur; otherwise it is dimmed). Only the
-volume keys work until the recording ends. Back does nothing, and if Home or an app button pushes the box away it comes
-straight back. Another app can't take the sound from it. Switching the TV off still stops it. With `azan_mandatory`
-`false`, a small card shows in the corner and any remote key except volume stops the azan.
+With `azan_mandatory` (`true` in this copy) a centred box shows the prayer and its time, and the picture behind it is
+blurred (where the TV allows window blur; otherwise it is dimmed). The volume keys change the volume, Left and Right skip
+15 seconds, and any other button on the remote, Back and Home included, stops the azan. Buttons pressed before the box has
+been up for a second are ignored, so a press meant for the film doesn't stop it. Another app can't take the sound from it.
+Switching the TV off stops it too. With `azan_mandatory` `false`, a small card shows in the corner instead, with the same
+buttons, and another app may take the sound.
 
 On the Prayer Times page, **OK** plays it now, to try the sound and the volume (`azan_volume` in `config.xml` is the
 starting value, 0 to 100, relative to the TV volume; the slider on the Azan voices screen changes it); OK again stops

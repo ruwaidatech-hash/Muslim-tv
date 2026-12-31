@@ -14,6 +14,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -37,9 +38,12 @@ public class PrayerAlertActivity extends Activity {
     private TextView timerView;
     /** While the azan plays the card stays up; its end closes the card. Not mandatory: any key stops it. */
     private boolean azanMode;
-    /** Mandatory azan: a centred box over the blurred picture, only the volume keys work, and it comes back if pushed away. */
+    /** Mandatory azan: a centred box over the blurred picture; it comes back if something other than the remote pushes it away. */
     private boolean mandatory;
     private boolean azanEnded;
+    /** A button already going down when the card came up was meant for the film: it does not stop the azan. */
+    private static final long SETTLE_MS = 1000;
+    private long shownAt;
     private final BroadcastReceiver azanDone = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
@@ -91,6 +95,7 @@ public class PrayerAlertActivity extends Activity {
         int iconRes = idx >= 0 ? PrayerScheduler.ICONS[idx] : R.drawable.icon;
         String arabicText = "";   // English names only on this TV
 
+        shownAt = SystemClock.uptimeMillis();
         azanMode = getResources().getBoolean(R.bool.azan);
         mandatory = azanMode && AzanService.mandatory(this);
         if (azanMode) {
@@ -246,6 +251,7 @@ public class PrayerAlertActivity extends Activity {
 
         TextView badge = new TextView(this);
         badge.setText(getString(R.string.prayer_alert_badge));
+        badge.setGravity(Gravity.CENTER_HORIZONTAL);
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         badge.setLetterSpacing(0.3f);
         badge.setTextColor(accent);
@@ -254,6 +260,7 @@ public class PrayerAlertActivity extends Activity {
 
         TextView nameView = new TextView(this);
         nameView.setText(name);
+        nameView.setGravity(Gravity.CENTER_HORIZONTAL);
         nameView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 60);
         nameView.setTextColor(Color.WHITE);
         nameView.setIncludeFontPadding(false);
@@ -263,6 +270,7 @@ public class PrayerAlertActivity extends Activity {
 
         TextView line = new TextView(this);
         line.setText(time);   // the prayer and its time only, no place name
+        line.setGravity(Gravity.CENTER_HORIZONTAL);
         line.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         line.setTextColor(0xCCFFFFFF);
         line.setTypeface(Build.VERSION.SDK_INT >= 28 ? Typeface.create(font, 400, false) : font);
@@ -276,7 +284,8 @@ public class PrayerAlertActivity extends Activity {
         box.addView(rule, dl);
 
         TextView hint = new TextView(this);
-        hint.setText(getString(R.string.azan_volume_only));
+        hint.setText(getString(R.string.azan_keys));
+        hint.setGravity(Gravity.CENTER_HORIZONTAL);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         hint.setTextColor(0x73FFFFFF);
         hint.setTypeface(Build.VERSION.SDK_INT >= 28 ? Typeface.create(font, 400, false) : font);
@@ -347,15 +356,28 @@ public class PrayerAlertActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        // Mandatory: every key but volume is swallowed, Back included, and the azan keeps playing.
-        if (mandatory && !volumeKey(event.getKeyCode())) return true;
+        // Down time, not event time: a button held since before the card came up keeps repeating.
+        if (azanMode && !volumeKey(event.getKeyCode()) && event.getDownTime() < shownAt + SETTLE_MS) return true;
         return super.dispatchKeyEvent(event);
+    }
+
+    /** Home or an app button on the remote: stops the azan like any other button. */
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (azanMode && SystemClock.uptimeMillis() >= shownAt + SETTLE_MS) stopAzan();
+    }
+
+    private void stopAzan() {
+        azanEnded = true;   // the service stops a moment later: onStop must not bring the card back
+        AzanService.stop(this);
+        finish();
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        // Home or an app button pushed the card away while the azan plays: bring it back on top.
+        // Something pushed the card away while the azan plays, not the remote: bring it back on top.
         if (mandatory && !azanEnded && AzanService.isPlaying() && AzanService.screenOn(this)) {
             try {
                 startActivity(new Intent(getIntent()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
@@ -374,7 +396,10 @@ public class PrayerAlertActivity extends Activity {
                 && AzanService.seek(keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ? Voices.SKIP_MS : -Voices.SKIP_MS)) {
             return true;
         }
-        if (azanMode) AzanService.stop(this);
+        if (azanMode) {
+            stopAzan();
+            return true;   // Pause or Play stops the azan only; it is not passed on to the film
+        }
         finish();
         return super.onKeyDown(keyCode, event);
     }

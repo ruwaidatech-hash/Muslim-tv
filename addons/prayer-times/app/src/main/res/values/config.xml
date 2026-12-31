@@ -35,8 +35,9 @@
     <bool name="azan">true</bool>
     <!-- Only when the TV is on: in standby nothing plays and the TV is not woken. -->
     <bool name="azan_only_when_screen_on">true</bool>
-    <!-- Mandatory azan: a centred card over a blurred, paused picture (videos and live TV pause) and only the
-         volume keys work until the recording ends. Switching the TV off still stops it. false: any key stops it. -->
+    <!-- Mandatory azan: a centred card over a blurred, paused picture (videos and live TV pause), and no other
+         app can end it. Volume keys adjust, Left and Right skip 15 s, any other button on the remote stops it.
+         false: a small card in the corner, and another app may take the sound. -->
     <bool name="azan_mandatory">true</bool>
     <!-- Azan loudness relative to the TV volume, 0 to 100. -->
     <integer name="azan_volume">100</integer>

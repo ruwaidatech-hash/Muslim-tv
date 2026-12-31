@@ -20,7 +20,7 @@
     <string name="azan_playing">Adhan: %1$s</string>
     <string name="azan_stop">Ferma adhan</string>
     <string name="azan_press_to_stop">Un tasto ferma l\’adhan</string>
-    <string name="azan_volume_only">I tasti volume regolano l\’audio · ◀ ▶ salta 15 s</string>
+    <string name="azan_keys">◀ ▶ salta 15 secondi\nOgni altro tasto ferma l\’adhan</string>
     <string name="button_test_azan">Prova adhan</string>
     <string name="city_title">Scegli la città</string>
     <string name="city_hint">Nome della città</string>

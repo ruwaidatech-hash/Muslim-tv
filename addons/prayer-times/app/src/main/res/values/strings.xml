@@ -20,7 +20,7 @@
     <string name="azan_playing">Azan: %1$s</string>
     <string name="azan_stop">Stop azan</string>
     <string name="azan_press_to_stop">Any key stops azan</string>
-    <string name="azan_volume_only">Volume keys adjust · ◀ ▶ skip 15 s · any other key stops</string>
+    <string name="azan_keys">◀ ▶ skip 15 seconds\nAny other button stops the azan</string>
     <string name="button_test_azan">Test azan</string>
     <string name="city_title">Choose your city</string>
     <string name="city_hint">City name, e.g. Dhaka</string>

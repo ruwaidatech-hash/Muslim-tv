@@ -20,7 +20,7 @@
     <string name="azan_playing">Azan: %1$s</string>
     <string name="azan_stop">Hentikan azan</string>
     <string name="azan_press_to_stop">Tombol apa pun menghentikan azan</string>
-    <string name="azan_volume_only">Tombol volume mengatur suara · ◀ ▶ lompat 15 detik</string>
+    <string name="azan_keys">◀ ▶ lompat 15 detik\nTombol lain menghentikan azan</string>
     <string name="button_test_azan">Coba azan</string>
     <string name="city_title">Pilih kota Anda</string>
     <string name="city_hint">Nama kota</string>
