@@ -9,7 +9,7 @@ every prayer, hadith pictures, the Hijri date and a Calendar of the Islamic days
 off. Nothing is deleted from the TV, and it can all be undone.
 
 <p align="center">
-  <img src="docs/muslim-tv/home.jpg" alt="The Muslim TV Home screen: the time, the date with the Hijri date under it, a glass card with the next prayer, today's five prayer times and the weather, and a row of apps, over a mosque at dusk." width="800">
+  <img src="docs/muslim-tv/home.jpg" alt="The Muslim TV Home screen: the time, the date with the Hijri date under it, a glass card with the next prayer, today's five prayer times and the weather, and a row of apps, over a picture of a mosque with a hadith." width="800">
 </p>
 
 <p align="center"><b>Set it up with:</b> &nbsp; <a href="docs/muslim-tv/IPHONE.md">iPhone</a> &nbsp;·&nbsp; <a href="docs/muslim-tv/ANDROID.md">Android phone</a> &nbsp;·&nbsp; <a href="docs/muslim-tv/WINDOWS.md">Windows computer</a></p>
@@ -26,6 +26,10 @@ off. Nothing is deleted from the TV, and it can all be undone.
 | 📱 **Set up your way** | With an iPhone, an Android phone or a Windows computer. |
 | 🧹 **A clean TV** | The ads and the apps your family doesn't use are switched off (not deleted). |
 | ↩️ **Easy to undo** | One step puts the TV back exactly as it was. |
+
+<p align="center">
+  <img src="docs/muslim-tv/azan-playing.jpg" alt="Maghrib: the azan playing in a card over the blurred picture of what was on." width="800">
+</p>
 
 <p align="center">
   <img src="docs/muslim-tv/hadith.jpg" alt="Six hadith pictures: Arabic text with its English meaning over mountains, a mosque, a night city, a crescent moon, a lit prayer hall and a starry sky." width="800">

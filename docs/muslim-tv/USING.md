@@ -31,8 +31,17 @@ Open **Prayer Times** on the TV. The **Settings** button is at the top right.
 | Hear the azan now | Choose the **Test azan** button at the top right. Choose it again to stop. |
 | Make it louder or quieter | Use the azan volume at the bottom of **Azan voices**, or the volume buttons while it plays. |
 
-At prayer time the azan plays to the end: only the volume buttons work until then. It plays only while the TV is on, and
-switching the TV off stops it.
+At prayer time the azan plays by itself, only while the TV is on.
+
+<p align="center"><img src="azan-playing.jpg" alt="Maghrib: the azan playing in a card over the blurred picture of what was on, with the prayer, its time and the buttons that work" width="700"></p>
+
+While it plays:
+
+| You want to | Do this |
+|---|---|
+| Change the volume | Press the volume buttons. |
+| Skip ahead or go back 15 seconds | Press **▶** or **◀**. |
+| Stop it | Press any other button, such as **Back** or **OK**. |
 
 ## Hadith language
 
